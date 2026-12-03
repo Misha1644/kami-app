@@ -1,6 +1,6 @@
 // Показ новой вещи в стиле «открытия награды» из мобильных игр:
-// • вещь влетает, быстро крутится вокруг своей оси и дальше медленно вращается на подставке
-//   с лучами за спиной;
+// • вещь влетает, быстро крутится вокруг своей оси и дальше медленно вращается на подставке,
+//   с объёмом (видно «ребро» вещи) и без лучей;
 // • награды-наборы (ежедневная награда, лига, серия) сначала приходят капсулой-сюрпризом:
 //   ребёнок нажимает на неё, она трясётся и может повыситься в редкости (цвет и надпись),
 //   на последнее нажатие лопается, и награды выскакивают по очереди.
@@ -20,7 +20,6 @@ import { BgSwatch } from './Background';
 import { Button } from './ui';
 import { tr, itemTitle } from '../i18n';
 
-const RAYS = 14;
 const SPARKS = 12;
 
 // Цвет лучей по цене вещи — те же ступени, что у редкости в сундуке.
@@ -36,20 +35,33 @@ function tint(price = 0, exclusive, pack) {
 
 const HEADLINE = { avatar: 'НОВЫЙ АВАТАР!', color: 'НОВЫЙ ЦВЕТ КАМИ!', bg: 'НОВЫЙ ФОН!', music: 'НОВАЯ МУЗЫКА!' };
 
-function Rays({ color, size }) {
-  const c = size / 2;
-  const r = size / 2;
-  const half = Math.PI / RAYS / 2;
-  const d = Array.from({ length: RAYS }, (_, i) => {
-    const a = (i / RAYS) * Math.PI * 2;
-    const x1 = c + r * Math.cos(a - half), y1 = c + r * Math.sin(a - half);
-    const x2 = c + r * Math.cos(a + half), y2 = c + r * Math.sin(a + half);
-    return `M${c} ${c} L${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
-  }).join(' ');
+// Объёмное вращение: за лицевой стороной лежат затемнённые копии вещи — «толщина».
+// При повороте они расходятся вбок на sin(угла), и видно ребро, как у монеты.
+const DEPTH_LAYERS = 14;
+const DEPTH_STEP = 1.5;
+const TURN_STEPS = Array.from({ length: 65 }, (_, i) => i / 16); // 0…4 оборота
+const sinOut = (mult) => TURN_STEPS.map((x) => Math.round(Math.sin(2 * Math.PI * x) * mult * 100) / 100);
+
+function Spinner({ turn, children }) {
+  const rotateY = turn.interpolate({ inputRange: [0, 4], outputRange: ['0deg', '1440deg'] });
+  const layers = [];
+  for (let k = DEPTH_LAYERS; k >= 1; k -= 1) {
+    const dx = turn.interpolate({ inputRange: TURN_STEPS, outputRange: sinOut(-k * DEPTH_STEP) });
+    layers.push(
+      <Animated.View
+        key={k}
+        pointerEvents="none"
+        style={[styles.depth, { filter: k === DEPTH_LAYERS ? 'brightness(0.75)' : 'brightness(0.5)', transform: [{ perspective: 800 }, { translateX: dx }, { rotateY }] }]}
+      >
+        {children}
+      </Animated.View>,
+    );
+  }
   return (
-    <Svg width={size} height={size}>
-      <Path d={d} fill={color} opacity={0.55} />
-    </Svg>
+    <View style={styles.spinner}>
+      {layers}
+      <Animated.View style={{ transform: [{ perspective: 800 }, { rotateY }] }}>{children}</Animated.View>
+    </View>
   );
 }
 
@@ -164,26 +176,24 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
   const orbScale = useRef(new Animated.Value(1)).current;
   const hint = useRef(new Animated.Value(0)).current;
   const flash = useRef(new Animated.Value(0)).current;
-  const spin = useRef(new Animated.Value(0)).current;
+  const bob = useRef(new Animated.Value(0)).current;
   const turn = useRef(new Animated.Value(0)).current; // вращение вещи вокруг своей оси (в оборотах)
   const pop = useRef(new Animated.Value(0)).current;
   const burst = useRef(new Animated.Value(0)).current;
   const drop = useRef(new Animated.Value(0)).current;
-  const pulse = useRef(new Animated.Value(0)).current;
 
   const t = isPack && withDrop
     ? { ray: DROP_LEVELS[target].color, glow: '#FFFFFF', label: tr(DROP_LEVELS[target].label) }
     : tint(item?.price, item?.exclusive, isPack);
-  const legendary = (item?.price || 0) >= 10000 || !!item?.exclusive || (isPack && target === 3);
 
-  // Лучи крутятся и свечение «дышит» всё время, пока открыто окно.
+  // Пока открыто окно: вещь парит, подсказка у капсулы мигает.
   useEffect(() => {
     if (!item) return;
     const loops = [
-      Animated.loop(Animated.timing(spin, { toValue: 1, duration: legendary ? 5000 : 8000, easing: Easing.linear, useNativeDriver: false })),
+      // вещь мягко покачивается вверх-вниз, будто парит
       Animated.loop(Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
-        Animated.timing(pulse, { toValue: 0, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+        Animated.timing(bob, { toValue: 1, duration: 1300, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
+        Animated.timing(bob, { toValue: 0, duration: 1300, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
       ])),
       Animated.loop(Animated.sequence([
         Animated.timing(hint, { toValue: 1, duration: 500, useNativeDriver: false }),
@@ -268,10 +278,8 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
 
   if (!item) return null;
 
-  const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
-  const glowScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.08] });
   const wiggle = shake.interpolate({ inputRange: [-1, 1], outputRange: ['-14deg', '14deg'] });
-  const rotateY = turn.interpolate({ inputRange: [0, 4], outputRange: ['0deg', '1440deg'] });
+  const bobY = bob.interpolate({ inputRange: [0, 1], outputRange: [6, -6] });
   const titleY = drop.interpolate({ inputRange: [0, 1], outputRange: [-80, 0] });
   const lvl = DROP_LEVELS[level];
 
@@ -284,9 +292,6 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
               <Text style={[styles.rarity, { color: lvl.color }]}>{tr(lvl.label)}</Text>
               <Text style={styles.headline}>{item.headline || tr('НАГРАДА!')}</Text>
               <View style={styles.stage}>
-                <Animated.View style={[styles.layer, { transform: [{ rotate }] }]}>
-                  <Rays color={lvl.color} size={420} />
-                </Animated.View>
                 <Pressable
                   onPress={tapDrop}
                   accessibilityRole="button"
@@ -310,10 +315,6 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
               </Animated.View>
 
               <View style={styles.stage}>
-                <Animated.View style={[styles.layer, { transform: [{ rotate }] }]}>
-                  <Rays color={t.ray} size={420} />
-                </Animated.View>
-                <Animated.View style={[styles.glow, { backgroundColor: t.glow, transform: [{ scale: glowScale }] }]} />
                 {!isPack && <View style={styles.pedestal} />}
                 {Array.from({ length: SPARKS }, (_, i) => {
                   const a = (i / SPARKS) * Math.PI * 2;
@@ -334,8 +335,10 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
                     </Animated.View>
                   );
                 })}
-                <Animated.View style={{ transform: [{ perspective: 800 }, { scale: pop }, { rotateY }] }}>
-                  <ItemArt item={item} kamiColor={kamiColor} />
+                <Animated.View style={{ transform: [{ translateY: isPack ? 0 : bobY }, { scale: pop }] }}>
+                  {isPack ? <ItemArt item={item} kamiColor={kamiColor} /> : (
+                    <Spinner turn={turn}><ItemArt item={item} kamiColor={kamiColor} /></Spinner>
+                  )}
                 </Animated.View>
               </View>
 
@@ -375,8 +378,8 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(10,14,30,0.88)' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
   stage: { width: 300, height: 300, alignItems: 'center', justifyContent: 'center' },
-  layer: { position: 'absolute', width: 420, height: 420, alignItems: 'center', justifyContent: 'center' },
-  glow: { position: 'absolute', width: 190, height: 190, borderRadius: 95, opacity: 0.75 },
+  spinner: { alignItems: 'center', justifyContent: 'center' },
+  depth: { position: 'absolute' },
   spark: { position: 'absolute' },
   bg: { width: 170, height: 120, borderRadius: 14, borderWidth: 3, borderColor: '#FFFFFF' },
   title: { alignItems: 'center', gap: 2 },
