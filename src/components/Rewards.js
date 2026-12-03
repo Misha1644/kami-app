@@ -133,7 +133,7 @@ export function DailyRewardModal({ day, reset, onClaim, onOpenChest, onClose }) 
     return <View key={r.day} style={[styles.cell, big && styles.cellBig]}>{t}</View>;
   }
 
-  // Награда получена — показываем её большой анимацией (как в Subway Surfers).
+  // Награда получена — показываем её большой анимацией (капсула-сюрприз, см. RewardReveal).
   if (claimed && showReveal) {
     return (
       <RewardReveal

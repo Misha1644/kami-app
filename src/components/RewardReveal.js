@@ -1,11 +1,17 @@
-// Показ новой вещи «как в Subway Surfers»: тёмный фон, крутящиеся лучи,
-// вещь выпрыгивает с отскоком, разлетаются звёздочки, сверху падает надпись.
-// intro='box' — сначала трясётся коробка-сюрприз и лопается вспышкой (покупка в магазине);
-// intro='flash' — сразу вспышка (после рулетки сундука).
+// Показ новой вещи в стиле «открытия награды» из мобильных игр:
+// • вещь влетает, быстро крутится вокруг своей оси и дальше медленно вращается на подставке
+//   с лучами за спиной;
+// • награды-наборы (ежедневная награда, лига, серия) сначала приходят капсулой-сюрпризом:
+//   ребёнок нажимает на неё, она трясётся и может повыситься в редкости (цвет и надпись),
+//   на последнее нажатие лопается, и награды выскакивают по очереди.
+//   Повышения честные: итоговая редкость капсулы зависит только от того, что в ней уже лежит.
+// intro='flash' — без капсулы, сразу вспышка (после рулетки сундука).
 // Всё на Animated без нативного драйвера — работает и в Snack (веб), и на телефоне.
 import { useEffect, useRef, useState } from 'react';
-import { Modal, View, Text, StyleSheet, Animated, Easing } from 'react-native';
-import Svg, { Path, Rect, Circle } from 'react-native-svg';
+import { Modal, View, Text, StyleSheet, Animated, Easing, Pressable } from 'react-native';
+import Svg, { Path, Circle, Ellipse } from 'react-native-svg';
+import haptic from '../lib/haptics';
+import { playSfx } from './LessonFx';
 import Kami from './Kami';
 import Chest from './Chest';
 import { Coin, Snowflake } from './icons';
@@ -55,20 +61,50 @@ function Star({ color, size = 18 }) {
   );
 }
 
-// Коробка-сюрприз (рисуем сами, чтобы не путать с сундуком).
-function GiftBox({ size = 130 }) {
+// Капсула-сюрприз для наборов. Уровни редкости — от обычной до легендарной.
+const DROP_LEVELS = [
+  { color: '#4F8EF7', dark: '#2F64C4', label: 'ОБЫЧНАЯ' },
+  { color: '#9B6BFF', dark: '#6A3FD6', label: 'РЕДКАЯ' },
+  { color: '#E35BEA', dark: '#A9309F', label: 'ЭПИЧЕСКАЯ' },
+  { color: '#FFC83D', dark: '#D18F00', label: 'ЛЕГЕНДАРНАЯ' },
+];
+
+// Какой редкости капсула — только по её содержимому.
+function dropLevel(item) {
+  const value = (item.coins || 0) + (item.freeze || 0) * 60 + (item.chests || 0) * 120;
+  if (value >= 150) return 3;
+  if (value >= 80) return 2;
+  if (value >= 30) return 1;
+  return 0;
+}
+
+function DropOrb({ level, size = 170 }) {
+  const l = DROP_LEVELS[level];
   return (
     <Svg width={size} height={size} viewBox="0 0 120 120">
-      <Rect x={20} y={50} width={80} height={56} rx={8} fill="#2E90FA" />
-      <Rect x={14} y={36} width={92} height={20} rx={6} fill="#53B1FD" />
-      <Rect x={53} y={36} width={14} height={70} fill="#FDB022" />
-      <Path d="M60 36 C46 14 26 20 34 32 C38 37 50 36 60 36 Z" fill="#FDB022" />
-      <Path d="M60 36 C74 14 94 20 86 32 C82 37 70 36 60 36 Z" fill="#FDB022" />
-      <Circle cx={60} cy={36} r={6} fill="#F79009" />
-      <Path d="M40 66 L48 74 M48 66 L40 74" stroke="#FFFFFF" strokeWidth={4} strokeLinecap="round" opacity={0.8} />
-      <Path d="M72 82 L80 90 M80 82 L72 90" stroke="#FFFFFF" strokeWidth={4} strokeLinecap="round" opacity={0.8} />
+      <Ellipse cx={60} cy={112} rx={34} ry={6} fill="#000000" opacity={0.25} />
+      <Circle cx={60} cy={58} r={50} fill={l.dark} />
+      <Circle cx={60} cy={54} r={46} fill={l.color} />
+      <Path d="M18 60 Q60 78 102 60" fill="none" stroke={l.dark} strokeWidth={6} opacity={0.6} />
+      <Ellipse cx={42} cy={32} rx={14} ry={9} fill="#FFFFFF" opacity={0.55} />
+      <Circle cx={60} cy={60} r={17} fill="#FFFFFF" />
+      <Path d="M54 55 Q54 48 60 48 Q66 48 66 54 Q66 58 61 60 L61 64" fill="none" stroke={l.dark} strokeWidth={5} strokeLinecap="round" />
+      <Circle cx={61} cy={71} r={3} fill={l.dark} />
     </Svg>
   );
+}
+
+// Награды из капсулы выскакивают по очереди.
+function PopIn({ index, children }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.sequence([
+      Animated.delay(index * 380),
+      Animated.spring(v, { toValue: 1, friction: 4, tension: 80, useNativeDriver: false }),
+    ]).start();
+  }, []);
+  const y = v.interpolate({ inputRange: [0, 1], outputRange: [40, 0] });
+  return <Animated.View style={{ opacity: v, transform: [{ translateY: y }, { scale: v }] }}>{children}</Animated.View>;
 }
 
 function CountUp({ to, style }) {
@@ -89,19 +125,19 @@ function ItemArt({ item, kamiColor }) {
     return (
       <View style={styles.pack}>
         {!!item.coins && (
-          <View style={styles.packRow}><Coin size={many ? 64 : 96} /><CountUp to={item.coins} style={styles.packText} /></View>
+          <PopIn index={0}><View style={styles.packRow}><Coin size={many ? 64 : 96} /><CountUp to={item.coins} style={styles.packText} /></View></PopIn>
         )}
         {!!item.freeze && (
-          <View style={styles.packRow}>
+          <PopIn index={item.coins ? 1 : 0}><View style={styles.packRow}>
             <View style={[styles.freeze, many && { width: 64, height: 64, borderRadius: 32 }]}><Snowflake size={many ? 38 : 60} color="#FFFFFF" /></View>
             <Text style={styles.packText}>+{item.freeze}</Text>
-          </View>
+          </View></PopIn>
         )}
         {!!item.chests && (
-          <View style={styles.packRow}>
+          <PopIn index={(item.coins ? 1 : 0) + (item.freeze ? 1 : 0)}><View style={styles.packRow}>
             <Chest type={item.chestType || 'skin'} size={many ? 80 : 130} />
             {item.chests > 1 && <Text style={styles.packText}>×{item.chests}</Text>}
-          </View>
+          </View></PopIn>
         )}
       </View>
     );
@@ -114,21 +150,31 @@ function ItemArt({ item, kamiColor }) {
 }
 
 export default function RewardReveal({ item, kamiColor, intro = 'flash', showPrice = false, onEquip, action, onClose }) {
-  const [stage, setStage] = useState(intro === 'box' ? 'box' : 'reveal'); // box | reveal
+  const isPack = item?.kind === 'pack';
+  const withDrop = isPack && intro !== 'flash';
+  const [stage, setStage] = useState(withDrop ? 'drop' : 'reveal'); // drop | reveal
   const [error, setError] = useState('');
+  const target = isPack ? dropLevel(item) : 0;
+  const [level, setLevel] = useState(0);
+  const [taps, setTaps] = useState(0);
+  const busyTap = useRef(false);
 
   const fade = useRef(new Animated.Value(0)).current;
   const shake = useRef(new Animated.Value(0)).current;
-  const boxScale = useRef(new Animated.Value(1)).current;
+  const orbScale = useRef(new Animated.Value(1)).current;
+  const hint = useRef(new Animated.Value(0)).current;
   const flash = useRef(new Animated.Value(0)).current;
   const spin = useRef(new Animated.Value(0)).current;
+  const turn = useRef(new Animated.Value(0)).current; // вращение вещи вокруг своей оси (в оборотах)
   const pop = useRef(new Animated.Value(0)).current;
   const burst = useRef(new Animated.Value(0)).current;
   const drop = useRef(new Animated.Value(0)).current;
   const pulse = useRef(new Animated.Value(0)).current;
 
-  const t = tint(item?.price, item?.exclusive, item?.kind === 'pack');
-  const legendary = (item?.price || 0) >= 10000 || !!item?.exclusive;
+  const t = isPack && withDrop
+    ? { ray: DROP_LEVELS[target].color, glow: '#FFFFFF', label: tr(DROP_LEVELS[target].label) }
+    : tint(item?.price, item?.exclusive, isPack);
+  const legendary = (item?.price || 0) >= 10000 || !!item?.exclusive || (isPack && target === 3);
 
   // Лучи крутятся и свечение «дышит» всё время, пока открыто окно.
   useEffect(() => {
@@ -139,62 +185,123 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
         Animated.timing(pulse, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
         Animated.timing(pulse, { toValue: 0, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
       ])),
+      Animated.loop(Animated.sequence([
+        Animated.timing(hint, { toValue: 1, duration: 500, useNativeDriver: false }),
+        Animated.timing(hint, { toValue: 0, duration: 500, useNativeDriver: false }),
+      ])),
     ];
     loops.forEach((l) => l.start());
     return () => loops.forEach((l) => l.stop());
   }, [item?.id]);
 
-  // Сценарий: фон → (коробка трясётся и раздувается) → вспышка → вещь.
+  // Появление: фон, затем капсула (наборы) или сразу вещь.
   useEffect(() => {
     if (!item) return;
     fade.setValue(0); flash.setValue(0); pop.setValue(0); burst.setValue(0); drop.setValue(0);
-    shake.setValue(0); boxScale.setValue(intro === 'box' ? 0.3 : 1);
+    shake.setValue(0); turn.setValue(0); orbScale.setValue(withDrop ? 0.2 : 1);
+    setLevel(0); setTaps(0); busyTap.current = false;
+    setStage(withDrop ? 'drop' : 'reveal');
     const steps = [Animated.timing(fade, { toValue: 1, duration: 220, useNativeDriver: false })];
-    if (intro === 'box') {
-      setStage('box');
-      const wobble = (to) => Animated.timing(shake, { toValue: to, duration: 70, useNativeDriver: false });
-      steps.push(
-        Animated.spring(boxScale, { toValue: 1, friction: 5, useNativeDriver: false }),
-        Animated.sequence([wobble(1), wobble(-1), wobble(1), wobble(-1), wobble(1), wobble(-1), wobble(0)]),
-        Animated.parallel([
-          Animated.sequence([wobble(1), wobble(-1), wobble(1), wobble(-1), wobble(0)]),
-          Animated.timing(boxScale, { toValue: 1.35, duration: 350, easing: Easing.in(Easing.quad), useNativeDriver: false }),
-        ]),
-      );
+    if (withDrop) {
+      steps.push(Animated.spring(orbScale, { toValue: 1, friction: 4, tension: 60, useNativeDriver: false }));
+      Animated.sequence(steps).start();
+    } else {
+      Animated.sequence(steps).start(reveal);
     }
-    Animated.sequence(steps).start(() => {
-      setStage('reveal');
-      Animated.parallel([
-        Animated.sequence([
-          Animated.timing(flash, { toValue: 1, duration: 90, useNativeDriver: false }),
-          Animated.timing(flash, { toValue: 0, duration: 380, useNativeDriver: false }),
-        ]),
-        Animated.spring(pop, { toValue: 1, friction: 4, tension: 70, useNativeDriver: false }),
-        Animated.timing(burst, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
-        Animated.sequence([
-          Animated.delay(180),
-          Animated.spring(drop, { toValue: 1, friction: 5, useNativeDriver: false }),
-        ]),
-      ]).start();
-    });
   }, [item?.id]);
+
+  // Вспышка → вещь влетает, делает несколько быстрых оборотов и дальше медленно крутится.
+  function reveal() {
+    setStage('reveal');
+    haptic.success();
+    playSfx('correct');
+    Animated.parallel([
+      Animated.sequence([
+        Animated.timing(flash, { toValue: 1, duration: 90, useNativeDriver: false }),
+        Animated.timing(flash, { toValue: 0, duration: 380, useNativeDriver: false }),
+      ]),
+      Animated.spring(pop, { toValue: 1, friction: 5, tension: 60, useNativeDriver: false }),
+      Animated.timing(burst, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+      Animated.sequence([
+        Animated.delay(250),
+        Animated.spring(drop, { toValue: 1, friction: 5, useNativeDriver: false }),
+      ]),
+    ]).start();
+    if (!isPack) {
+      Animated.timing(turn, { toValue: 3, duration: 1500, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(({ finished }) => {
+        if (!finished) return;
+        // 3 и 4 оборота — одно и то же положение, поэтому круг замыкается без рывка.
+        Animated.loop(Animated.timing(turn, { toValue: 4, duration: 4500, easing: Easing.linear, useNativeDriver: false })).start();
+      });
+    }
+  }
+
+  // Нажатие на капсулу: тряска; пока не дошли до её настоящей редкости — повышение,
+  // иначе капсула лопается.
+  function tapDrop() {
+    if (busyTap.current) return;
+    busyTap.current = true;
+    const n = taps + 1;
+    setTaps(n);
+    const wobble = (to) => Animated.timing(shake, { toValue: to, duration: 55, useNativeDriver: false });
+    const upgrade = level < target;
+    haptic.drop();
+    Animated.parallel([
+      Animated.sequence([wobble(1), wobble(-1), wobble(1), wobble(-1), wobble(0)]),
+      Animated.sequence([
+        Animated.timing(orbScale, { toValue: upgrade ? 1.25 : 1.4, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: false }),
+        Animated.spring(orbScale, { toValue: upgrade ? 1.05 : 1.4, friction: 4, useNativeDriver: false }),
+      ]),
+    ]).start(() => {
+      if (upgrade) {
+        setLevel((l) => l + 1);
+        haptic.success();
+        playSfx('combo');
+        flash.setValue(0.7);
+        Animated.timing(flash, { toValue: 0, duration: 350, useNativeDriver: false }).start();
+        busyTap.current = false;
+      } else {
+        reveal();
+      }
+    });
+  }
 
   if (!item) return null;
 
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   const glowScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.08] });
-  const wiggle = shake.interpolate({ inputRange: [-1, 1], outputRange: ['-12deg', '12deg'] });
-  const itemRotate = pop.interpolate({ inputRange: [0, 1], outputRange: ['-25deg', '0deg'] });
+  const wiggle = shake.interpolate({ inputRange: [-1, 1], outputRange: ['-14deg', '14deg'] });
+  const rotateY = turn.interpolate({ inputRange: [0, 4], outputRange: ['0deg', '1440deg'] });
   const titleY = drop.interpolate({ inputRange: [0, 1], outputRange: [-80, 0] });
+  const lvl = DROP_LEVELS[level];
 
   return (
     <Modal transparent animationType="none" visible onRequestClose={onClose}>
       <Animated.View style={[styles.backdrop, { opacity: fade }]}>
         <View style={styles.center}>
-          {stage === 'box' ? (
-            <Animated.View style={{ transform: [{ rotate: wiggle }, { scale: boxScale }] }}>
-              <GiftBox />
-            </Animated.View>
+          {stage === 'drop' ? (
+            <>
+              <Text style={[styles.rarity, { color: lvl.color }]}>{tr(lvl.label)}</Text>
+              <Text style={styles.headline}>{item.headline || tr('НАГРАДА!')}</Text>
+              <View style={styles.stage}>
+                <Animated.View style={[styles.layer, { transform: [{ rotate }] }]}>
+                  <Rays color={lvl.color} size={420} />
+                </Animated.View>
+                <Pressable
+                  onPress={tapDrop}
+                  accessibilityRole="button"
+                  accessibilityLabel={tr('Открыть награду')}
+                  hitSlop={30}
+                >
+                  <Animated.View style={{ transform: [{ rotate: wiggle }, { scale: orbScale }] }}>
+                    <DropOrb level={level} />
+                  </Animated.View>
+                </Pressable>
+              </View>
+              <Animated.Text style={[styles.tapHint, { opacity: hint.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }]}>
+                {taps === 0 ? tr('Нажми на капсулу!') : tr('Ещё!')}
+              </Animated.Text>
+            </>
           ) : (
             <>
               <Animated.View style={[styles.title, { opacity: drop, transform: [{ translateY: titleY }] }]}>
@@ -207,6 +314,7 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
                   <Rays color={t.ray} size={420} />
                 </Animated.View>
                 <Animated.View style={[styles.glow, { backgroundColor: t.glow, transform: [{ scale: glowScale }] }]} />
+                {!isPack && <View style={styles.pedestal} />}
                 {Array.from({ length: SPARKS }, (_, i) => {
                   const a = (i / SPARKS) * Math.PI * 2;
                   const dist = 110 + (i % 3) * 25;
@@ -226,7 +334,7 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
                     </Animated.View>
                   );
                 })}
-                <Animated.View style={{ transform: [{ scale: pop }, { rotate: itemRotate }] }}>
+                <Animated.View style={{ transform: [{ perspective: 800 }, { scale: pop }, { rotateY }] }}>
                   <ItemArt item={item} kamiColor={kamiColor} />
                 </Animated.View>
               </View>
@@ -291,4 +399,6 @@ const styles = StyleSheet.create({
   packRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   packText: { fontSize: 40, fontWeight: '900', color: '#FDE68A', textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 0 },
   flash: { backgroundColor: '#FFFFFF' },
+  tapHint: { fontSize: 20, fontWeight: '900', color: '#FFFFFF', marginTop: 8 },
+  pedestal: { position: 'absolute', bottom: 34, width: 170, height: 34, borderRadius: 85, backgroundColor: 'rgba(255,255,255,0.18)' },
 });
