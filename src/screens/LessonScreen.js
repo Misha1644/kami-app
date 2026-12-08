@@ -48,7 +48,8 @@ function pickLessonWords(all, learned, plain) {
 
 // Подтверждение выхода из урока.
 const SPEED_ORDER = ['slow', 'normal', 'fast'];
-const SPEED_LABEL = { slow: '🐢 Медленно', normal: '🔊 Обычно', fast: '🐇 Быстрее' };
+const SPEED_ICON = { slow: '🐢', normal: '1×', fast: '🐇' };
+const SPEED_NAME = { slow: 'медленно', normal: 'обычно', fast: 'быстрее' };
 
 function ExitDialog({ resumable, onStay, onLeave }) {
   return (
@@ -122,15 +123,12 @@ function SpeakButton({ text, lang, label = tr('Послушать'), slow }) {
   );
 }
 
-// Большая кнопка «послушать» + «медленно», как в Duolingo.
+// Большая кнопка «послушать». Скорость голоса — переключатель вверху урока.
 function ListenButtons({ text, lang }) {
   return (
     <View style={styles.listenRow}>
       <Pressable accessibilityRole="button" accessibilityLabel={tr('Послушать ещё раз')} onPress={() => speak(text, { lang })} style={styles.bigSpeak}>
         <Text style={styles.bigSpeakText}>🔊</Text>
-      </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={tr('Послушать медленно')} onPress={() => speak(text, { slow: true, lang })} style={styles.slowSpeak}>
-        <Text style={styles.slowText}>{tr('🐢 медленно')}</Text>
       </Pressable>
     </View>
   );
@@ -465,22 +463,30 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
         <Text style={[styles.caps, { flex: 1 }]}>
           {test ? tr('ПРОБНАЯ КОНТРОЛЬНАЯ · {0}', topic.subject.toUpperCase()) : review ? tr('ПОВТОРЕНИЕ') : `${topic.subject.toUpperCase()} · ${topic.title.toUpperCase()}`}
         </Text>
-        {/* Скорость голоса учителя: нажатие переключает медленно → обычно → быстрее и сразу озвучивает слово. */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr('Скорость голоса: {0}. Нажми, чтобы поменять', tr(SPEED_LABEL[voiceSpeed]))}
-          onPress={() => {
-            const next = SPEED_ORDER[(SPEED_ORDER.indexOf(voiceSpeed) + 1) % SPEED_ORDER.length];
-            setVoiceSpeed(next);
-            setVoiceSpeedState(next);
-            onSetVoiceSpeed?.(next);
-            if (word) speak(phase === 'exercise' && kind === 'phrase' ? word.teacher : word.es, { lang: word.lang });
-          }}
-          hitSlop={8}
-          style={styles.speedChip}
-        >
-          <Text style={styles.speedText}>{tr(SPEED_LABEL[voiceSpeed])}</Text>
-        </Pressable>
+        {/* Скорость голоса учителя: три маленькие кнопки 🐢 · 1× · 🐇; выбор сразу озвучивает слово. */}
+        <View style={styles.speedGroup} accessibilityRole="radiogroup" accessibilityLabel={tr('Скорость голоса учителя')}>
+          {SPEED_ORDER.map((sp) => {
+            const on = voiceSpeed === sp;
+            return (
+              <Pressable
+                key={sp}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={tr('Голос: {0}', tr(SPEED_NAME[sp]))}
+                hitSlop={{ top: 8, bottom: 8 }}
+                onPress={() => {
+                  setVoiceSpeed(sp);
+                  setVoiceSpeedState(sp);
+                  if (!on) onSetVoiceSpeed?.(sp);
+                  if (word) speak(phase === 'exercise' && kind === 'phrase' ? word.teacher : word.es, { lang: word.lang });
+                }}
+                style={[styles.speedBtn, on && styles.speedBtnOn]}
+              >
+                <Text style={[styles.speedText, on && styles.speedTextOn]}>{SPEED_ICON[sp]}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
 
       {!!resumed && (
@@ -506,7 +512,6 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
             <View style={styles.wordRow}>
               <Text style={styles.word}>{word.es}</Text>
               <View style={styles.speakPair}>
-                <SpeakButton text={word.es} lang={word.lang} slow />
                 <SpeakButton text={word.es} lang={word.lang} />
               </View>
             </View>
@@ -731,7 +736,6 @@ function SpeakExercise({ word, answered, onResult, onSkip }) {
             <Text style={styles.word}>{word.es}</Text>
           )}
           <View style={styles.speakPair}>
-            <SpeakButton text={word.es} lang={word.lang} slow />
             <SpeakButton text={word.es} lang={word.lang} label={tr('Послушать Ками')} />
           </View>
         </View>
@@ -984,10 +988,11 @@ const styles = StyleSheet.create({
   listenRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 },
   bigSpeak: { width: 96, height: 96, borderRadius: 48, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
   bigSpeakText: { fontSize: 40 },
-  speedChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1.5, borderColor: colors.green, justifyContent: 'center' },
-  speedText: { fontSize: 13, fontWeight: '800', color: colors.green },
-  slowSpeak: { minHeight: 44, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.green, justifyContent: 'center' },
-  slowText: { fontSize: 14, fontWeight: '700', color: colors.green },
+  speedGroup: { flexDirection: 'row', borderRadius: 999, borderWidth: 1.5, borderColor: colors.green, overflow: 'hidden' },
+  speedBtn: { minWidth: 40, minHeight: 36, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
+  speedBtnOn: { backgroundColor: colors.green },
+  speedText: { fontSize: 14, fontWeight: '800', color: colors.green },
+  speedTextOn: { color: '#FFFFFF' },
   question: { fontSize: 18, fontWeight: '700', color: colors.text },
   option: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4, borderColor: '#D0D5DD', backgroundColor: colors.card },
   optionPressed: { borderBottomWidth: 2, transform: [{ translateY: 2 }] },
