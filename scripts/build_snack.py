@@ -30,6 +30,8 @@ MODULES = [
     ('src/components/Kami.js', ['Kami', 'KamiHatContext', 'Hat']),
     ('src/components/MapScenery.js', ['MapScenery', 'hashKey', 'WORLDS']),
     ('src/components/Snow.js', ['Snow', 'isWinter']),
+    ('src/lib/dayPath.js', ['upcomingSchoolDays', 'loadDayPath', 'saveDayPath', 'markLessonDone']),
+    ('src/components/DayPath.js', ['DayPath']),
     ('src/components/Teacher.js', ['Teacher']),
     ('src/components/Animals.js', ['ANIMALS', 'AnimalFace']),
     ('src/components/TabIcons.js', ['TabIcon']),

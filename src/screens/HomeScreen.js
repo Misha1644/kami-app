@@ -16,6 +16,8 @@ import { Button, Card, ProgressBar } from '../components/ui';
 import { colors, radius } from '../theme';
 import { learnedCount, nextSchoolDay, subjectByCode, plural } from '../data/content';
 import { tr } from '../i18n';
+import DayPath from '../components/DayPath';
+import { upcomingSchoolDays } from '../lib/dayPath';
 
 const DAY_LETTERS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 
@@ -26,6 +28,7 @@ export default function HomeScreen({
   onStartTopic, onOpenTask, onOpenSchedule, onOpenChest, exams = [], examsDone = {}, onOpenExams, onStartExam, newCheers = [], cheerLabels = {}, onOpenFriends, refreshing, onRefresh,
   rewards, onOpenStreakRewards, onOpenDaily, onStartHoliday, onOpenClassroom, onOpenLeague, league,
   currentTopics, onOpenTopics, onOpenCurrentTopics, dueCount, onStartReview,
+  dayPath, holidays = [], scenery = 'meadow',
 }) {
   const next = nextSchoolDay();
   const codes = schedule[next.weekday] || [];
@@ -49,6 +52,11 @@ export default function HomeScreen({
     );
   };
   const shownTopics = shownCodes.map(currentFor).filter(Boolean);
+  // Ближайшие учебные дни для пути: только дни, где есть предметы с темами.
+  const pathDays = upcomingSchoolDays(6, holidays)
+    .map((d) => ({ ...d, codes: [...new Set(schedule[d.weekday] || [])].filter((c) => currentFor(c)) }))
+    .filter((d) => d.codes.length > 0)
+    .slice(0, 5);
   const firstUnfinished = shownTopics.find((t) => learnedCount(t, learned) < t.words.length) || shownTopics[0];
 
   // Основная реплика зависит от ситуации, а по нажатию Ками рассказывает факт о себе или Испании.
@@ -421,50 +429,21 @@ export default function HomeScreen({
 
       {top.map((k) => <View key={k}>{promo(k)}</View>)}
 
-      {hasSchedule && subjects.length > 0 && (
+      {/* Путь по дням (как в Duolingo): завтра, послезавтра и дальше — день открывается после предыдущего. */}
+      {hasSchedule && !resting && pathDays.length > 0 && (
         <>
-          <Text style={styles.h2}>{tr('{0} в школе', next.label)}</Text>
-          {shownCodes.map((code) => {
-            const subj = subjectByCode(code);
-            const t = currentFor(code);
-            if (!t) {
-              return (
-                <Card key={code} style={styles.subjectRow}>
-                  <Teacher teacher={teacherFor(code)} size={36} kamiColor={kamiColor} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.subject}>{subj.es}</Text>
-                    <Text style={styles.small}>
-                      {subj.custom ? tr('Свой предмет — готовых слов для него нет.') : tr('Слова по этому предмету скоро появятся.')}
-                    </Text>
-                  </View>
-                </Card>
-              );
-            }
-            const done = learnedCount(t, learned);
-            const all = done === t.words.length;
-            return (
-              // Вся карточка — одна большая кнопка «учить»; тема меняется отдельной ссылкой.
-              <Pressable key={code} accessibilityRole="button" accessibilityLabel={tr('Учить: {0}', subj.es)} onPress={() => onStartTopic(t.id)} style={styles.subjectCard}>
-                <View style={styles.subjectRow}>
-                  <Teacher teacher={teacherFor(code)} size={40} kamiColor={kamiColor} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.subject}>{subj.es}</Text>
-                    <Text style={styles.small} numberOfLines={1}>{t.title}{t.titleRu ? ` · ${t.titleRu}` : ''}</Text>
-                  </View>
-                  <Text style={styles.subjectGo}>{savedLessons?.[t.id] ? tr('Продолжить') : all ? tr('Повторить') : tr('Учить')} ›</Text>
-                </View>
-                <ProgressBar value={done / t.words.length} />
-                <View style={styles.rowBetween}>
-                  <Text style={styles.small}>{all ? tr('✓ Тема выучена') : tr('{0} из {1} слов', done, t.words.length)}</Text>
-                  {onOpenCurrentTopics && (
-                    <Pressable accessibilityRole="button" onPress={() => onOpenCurrentTopics(code)} hitSlop={8} style={styles.smallButton}>
-                      <Text style={styles.smallButtonText}>{all ? tr('Новая тема в школе? ›') : tr('Сменить тему ›')}</Text>
-                    </Pressable>
-                  )}
-                </View>
-              </Pressable>
-            );
-          })}
+          <Text style={styles.h2}>{tr('Путь по дням')}</Text>
+          <DayPath
+            days={pathDays}
+            doneMap={dayPath || {}}
+            currentFor={currentFor}
+            learned={learned}
+            savedLessons={savedLessons}
+            scenery={scenery}
+            kamiColor={kamiColor}
+            onStart={onStartTopic}
+            onOpenTopics={onOpenCurrentTopics}
+          />
         </>
       )}
 

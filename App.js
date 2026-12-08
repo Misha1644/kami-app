@@ -39,6 +39,7 @@ import ErrorBoundary from './src/components/ErrorBoundary';
 import { PLUS_ENABLED } from './src/config';
 import TopicsScreen from './src/screens/TopicsScreen';
 import Snow, { isWinter } from './src/components/Snow';
+import { loadDayPath, saveDayPath, markLessonDone, upcomingSchoolDays } from './src/lib/dayPath';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors } from './src/theme';
 import { supabase } from './src/lib/supabase';
@@ -96,6 +97,7 @@ export default function App() {
   const [firstLesson, setFirstLesson] = useState(false);
   const [league, setLeague] = useState(null);
   const [holidays, setHolidays] = useState([]); // каникулы ученика
+  const [dayPath, setDayPath] = useState({}); // путь по дням: какие уроки каких дней пройдены
   const [holidaySession, setHolidaySession] = useState(null); // { title, words, quiz } — каникулярное повторение
   const [newCheers, setNewCheers] = useState([]); // непрочитанные реакции от друзей
   const [rewards, setRewards] = useState(null); // { daily: { claimed_today, day }, streak_claimed: [...] }
@@ -163,6 +165,7 @@ export default function App() {
 
   // Когда ученик известен: прогресс, серия, расписание, магазин.
   const studentId = student?.id;
+  useEffect(() => { if (studentId) loadDayPath(studentId).then(setDayPath); }, [studentId]);
 
   // Всё, что относится к ученику. Вызывается при входе и по кнопке «Обновить».
   const loadStudentData = useCallback(async (id) => {
@@ -388,6 +391,12 @@ export default function App() {
       return extra;
     }
     const res = await completeLesson(studentId);
+    // Путь по дням: урок по предмету закрывает ближайший день, где этот предмет ещё не пройден.
+    const done = allTopics.find((t) => t.id === topicId);
+    if (done?.subjectCode) {
+      const next = markLessonDone(dayPath, upcomingSchoolDays(6, holidays), schedule, done.subjectCode);
+      if (next !== dayPath) setDayPath(await saveDayPath(studentId, next));
+    }
     if (res?.chest) setStudent((s) => ({ ...s, chests_lesson: (s.chests_lesson || 0) + 1 }));
     setStreakInfo(await loadStreak(studentId));
     setDueWords(await loadDueWords(studentId).catch(() => []));
@@ -811,6 +820,9 @@ export default function App() {
           rewards={rewards}
           onOpenStreakRewards={() => setShowStreakRewards(true)}
           onOpenDaily={() => setShowDaily(true)}
+          dayPath={dayPath}
+          holidays={holidays}
+          scenery={(prefs.world || 'meadow') === 'meadow' && isWinter() && prefs.winterMap !== false ? 'winter' : prefs.world || 'meadow'}
         />
       );
     }
