@@ -224,6 +224,51 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
       )}
 
       {/* Головные уборы: всегда в продаже. Без покупки Ками ходит без шапки. */}
+      <Text style={styles.h2}>{tr('🧢 Головные уборы')}</Text>
+      <Text style={styles.small}>{tr('Всегда в продаже. Надетый головной убор Ками носит везде в приложении.')}</Text>
+      <View style={styles.grid}>
+        {shop.items.filter((i) => i.kind === 'hat').sort((a, b) => a.price - b.price || a.sort - b.sort).map((item) => {
+          const owned = shop.owned.has(item.id);
+          const isWorn = student.hat === item.id;
+          // новинка агента — первые 3 дня с меткой «НОВИНКА»
+          const fresh = item.added_at && Date.now() - new Date(item.added_at).getTime() < 3 * 86400000 && item.id.startsWith('new-');
+          return (
+            <Card key={item.id} style={[styles.colorCard, isWorn && styles.colorCardWorn, item.price >= 5000 && styles.legendCard]}>
+              <Tag tag={fresh ? 'new' : null} />
+              {item.price >= 5000 && <Text style={styles.legend}>{tr('ЛЕГЕНДАРНОЕ')}</Text>}
+              <Kami size={88} color={kamiColor} hat={item.value} />
+              <Text style={styles.itemTitle} numberOfLines={1}>{itemTitle(item)}</Text>
+              {isWorn ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={tr('Снять: {0}', itemTitle(item))}
+                  disabled={busy === item.id}
+                  onPress={() => run(item.id, () => onEquip('hat-off'), tr('Ками снял головной убор.'))}
+                  style={styles.equip}
+                >
+                  <Text style={styles.equipText}>{tr('Снять')}</Text>
+                </Pressable>
+              ) : owned ? (
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={busy === item.id}
+                  onPress={() => run(item.id, () => onEquip(item.id), tr('Ками переоделся!'))}
+                  style={styles.equip}
+                >
+                  <Text style={styles.equipText}>{tr('Надеть')}</Text>
+                </Pressable>
+              ) : (
+                <PriceButton
+                  price={item.price}
+                  disabled={busy === item.id || student.coins < item.price}
+                  onPress={() => run(item.id, () => onBuy(item.id), tr('Куплено!'), item)}
+                />
+              )}
+            </Card>
+          );
+        })}
+      </View>
+
       {/* Миры карты тем: всегда в продаже. Поляна и Апельсиновая роща — бесплатно. */}
       <Text style={styles.h2}>{tr('🗺 Миры карты тем')}</Text>
       <Text style={styles.small}>{tr('Мир — это пейзаж вокруг дорожки с уроками на главной и на карте тем. Всегда в продаже.')}</Text>
@@ -270,51 +315,6 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
                   price={item.price}
                   disabled={busy === item.id || student.coins < item.price}
                   onPress={() => run(item.id, async () => { await onBuy(item.id); onSelectWorld(item.value); }, tr('Куплено!'), item)}
-                />
-              )}
-            </Card>
-          );
-        })}
-      </View>
-
-      <Text style={styles.h2}>{tr('🧢 Головные уборы')}</Text>
-      <Text style={styles.small}>{tr('Всегда в продаже. Надетый головной убор Ками носит везде в приложении.')}</Text>
-      <View style={styles.grid}>
-        {shop.items.filter((i) => i.kind === 'hat').sort((a, b) => a.price - b.price || a.sort - b.sort).map((item) => {
-          const owned = shop.owned.has(item.id);
-          const isWorn = student.hat === item.id;
-          // новинка агента — первые 3 дня с меткой «НОВИНКА»
-          const fresh = item.added_at && Date.now() - new Date(item.added_at).getTime() < 3 * 86400000 && item.id.startsWith('new-');
-          return (
-            <Card key={item.id} style={[styles.colorCard, isWorn && styles.colorCardWorn, item.price >= 5000 && styles.legendCard]}>
-              <Tag tag={fresh ? 'new' : null} />
-              {item.price >= 5000 && <Text style={styles.legend}>{tr('ЛЕГЕНДАРНОЕ')}</Text>}
-              <Kami size={88} color={kamiColor} hat={item.value} />
-              <Text style={styles.itemTitle} numberOfLines={1}>{itemTitle(item)}</Text>
-              {isWorn ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={tr('Снять: {0}', itemTitle(item))}
-                  disabled={busy === item.id}
-                  onPress={() => run(item.id, () => onEquip('hat-off'), tr('Ками снял головной убор.'))}
-                  style={styles.equip}
-                >
-                  <Text style={styles.equipText}>{tr('Снять')}</Text>
-                </Pressable>
-              ) : owned ? (
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={busy === item.id}
-                  onPress={() => run(item.id, () => onEquip(item.id), tr('Ками переоделся!'))}
-                  style={styles.equip}
-                >
-                  <Text style={styles.equipText}>{tr('Надеть')}</Text>
-                </Pressable>
-              ) : (
-                <PriceButton
-                  price={item.price}
-                  disabled={busy === item.id || student.coins < item.price}
-                  onPress={() => run(item.id, () => onBuy(item.id), tr('Куплено!'), item)}
                 />
               )}
             </Card>

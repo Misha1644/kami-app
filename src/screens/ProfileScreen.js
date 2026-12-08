@@ -80,7 +80,7 @@ export default function ProfileScreen({
   const avatarValue = valueOf(student.avatar) || 'person';
   // В сетке сначала 8 вещей (надетая — всегда видна), остальные — по кнопке «Показать все».
   const [expanded, setExpanded] = useState({});
-  const wornId = { avatar: student.avatar, bg: student.bg, color: student.kami_color };
+  const wornId = { avatar: student.avatar, bg: student.bg, color: student.kami_color, hat: student.hat };
   function limit(list, kind) {
     if (expanded[kind] || list.length <= 8) return list;
     const first = list.slice(0, 8);
@@ -231,6 +231,41 @@ export default function ProfileScreen({
         })}
       </View>
       {moreButton('color')}
+
+      {/* Головной убор: купленные в магазине + «Без головного убора». */}
+      <Text style={styles.h2}>{tr('Головной убор')}</Text>
+      <View style={styles.grid}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr('Без головного убора')}
+          accessibilityState={{ selected: !student.hat }}
+          onPress={() => student.hat && act(() => onEquip('hat-off'))}
+          style={[styles.pick, !student.hat && styles.pickActive]}
+        >
+          <Kami size={56} color={kamiColor} hat={null} />
+        </Pressable>
+        {limit(ownedOf('hat'), 'hat').map((i) => {
+          const worn = student.hat === i.id;
+          return (
+            <Pressable
+              key={i.id}
+              accessibilityRole="button"
+              accessibilityLabel={itemTitle(i)}
+              accessibilityState={{ selected: worn }}
+              onPress={() => !worn && act(() => onEquip(i.id))}
+              style={[styles.pick, worn && styles.pickActive]}
+            >
+              <Kami size={56} color={kamiColor} hat={i.value} />
+            </Pressable>
+          );
+        })}
+      </View>
+      {moreButton('hat')}
+      {!!onOpenShop && (
+        <Pressable accessibilityRole="button" onPress={onOpenShop} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
+          <Text style={styles.worldMore}>{ownedOf('hat').length ? tr('Больше головных уборов — в магазине ›') : tr('Головные уборы продаются в магазине ›')}</Text>
+        </Pressable>
+      )}
 
       {/* Учёба */}
       <Text style={styles.h2}>{tr('Учёба')}</Text>
