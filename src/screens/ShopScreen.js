@@ -7,6 +7,7 @@ import { BgSwatch } from '../components/Background';
 import Chest from '../components/Chest';
 import RewardReveal from '../components/RewardReveal';
 import Kami from '../components/Kami';
+import { MapScenery, WORLDS } from '../components/MapScenery';
 import { Coin, Snowflake } from '../components/icons';
 import { Card } from '../components/ui';
 import { colors, radius } from '../theme';
@@ -14,7 +15,7 @@ import { tr, itemTitle } from '../i18n';
 import { plural } from '../data/content';
 import { togglePreview, stopPreview, usePreviewState } from '../lib/music';
 
-export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEquip, onOpenPlus, onOpenChest, refreshing, onRefresh }) {
+export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEquip, onOpenPlus, onOpenChest, refreshing, onRefresh, world = 'meadow', onSelectWorld }) {
   const [busy, setBusy] = useState(null);
   const [listening, setListening] = useState(null); // трек, который сейчас слушаем
   usePreviewState(setListening);
@@ -223,6 +224,59 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
       )}
 
       {/* Головные уборы: всегда в продаже. Без покупки Ками ходит без шапки. */}
+      {/* Миры карты тем: всегда в продаже. Поляна и Апельсиновая роща — бесплатно. */}
+      <Text style={styles.h2}>{tr('🗺 Миры карты тем')}</Text>
+      <Text style={styles.small}>{tr('Мир — это пейзаж вокруг дорожки с уроками на главной и на карте тем. Всегда в продаже.')}</Text>
+      <View style={styles.grid}>
+        {[
+          ...WORLDS.filter((w) => w.free).map((w) => ({ id: `free-${w.id}`, value: w.id, title_ru: w.title, free: true })),
+          ...shop.items.filter((i) => i.kind === 'world').sort((a, b) => (a.plus_only - b.plus_only) || a.price - b.price),
+        ].map((item) => {
+          const owned = item.free || shop.owned.has(item.id);
+          const locked = item.plus_only && !plan.plus;
+          const chosen = world === item.value;
+          const fresh = item.added_at && Date.now() - new Date(item.added_at).getTime() < 3 * 86400000 && String(item.id).startsWith('new-');
+          const title = item.free ? tr(item.title_ru) : itemTitle(item);
+          return (
+            <Card key={item.id} style={[styles.colorCard, chosen && styles.colorCardWorn, item.price >= 5000 && styles.legendCard]}>
+              <Tag tag={fresh ? 'new' : null} />
+              <View style={styles.worldPic}>
+                <MapScenery width={112} height={76} points={[]} kind={item.value} dark={false} seed={7} preview />
+              </View>
+              <Text style={styles.itemTitle} numberOfLines={1}>{title}</Text>
+              {item.free && !chosen && <Text style={styles.small}>{tr('Бесплатно')}</Text>}
+              {item.plus_only && !chosen && <Text style={styles.small}>{tr('С Плюсом')}</Text>}
+              {chosen ? (
+                <Text style={styles.worn}>{tr('✓ Выбран')}</Text>
+              ) : locked ? (
+                <Pressable accessibilityRole="button" onPress={onOpenPlus} style={styles.plusLock}>
+                  <Text style={styles.plusLockText}>{tr('Только с Плюсом')}</Text>
+                </Pressable>
+              ) : owned ? (
+                <Pressable accessibilityRole="button" accessibilityLabel={tr('Выбрать мир: {0}', title)} onPress={() => onSelectWorld(item.value)} style={styles.equip}>
+                  <Text style={styles.equipText}>{tr('Выбрать')}</Text>
+                </Pressable>
+              ) : item.price === 0 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={busy === item.id}
+                  onPress={() => run(item.id, async () => { await onBuy(item.id); onSelectWorld(item.value); }, tr('Получено!'), item)}
+                  style={styles.equip}
+                >
+                  <Text style={styles.equipText}>{tr('Получить')}</Text>
+                </Pressable>
+              ) : (
+                <PriceButton
+                  price={item.price}
+                  disabled={busy === item.id || student.coins < item.price}
+                  onPress={() => run(item.id, async () => { await onBuy(item.id); onSelectWorld(item.value); }, tr('Куплено!'), item)}
+                />
+              )}
+            </Card>
+          );
+        })}
+      </View>
+
       <Text style={styles.h2}>{tr('🧢 Головные уборы')}</Text>
       <Text style={styles.small}>{tr('Всегда в продаже. Надетый головной убор Ками носит везде в приложении.')}</Text>
       <View style={styles.grid}>
@@ -423,4 +477,5 @@ const styles = StyleSheet.create({
   plusLockText: { fontSize: 13, fontWeight: '700', color: '#6B3FB8' },
   price: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: radius.sm, backgroundColor: colors.green },
   priceText: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
+  worldPic: { width: 112, height: 76, borderRadius: 12, overflow: 'hidden' },
 });

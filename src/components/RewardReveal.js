@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Modal, View, Text, StyleSheet, Animated, Easing, Pressable } from 'react-native';
 import Svg, { Path, Circle, Ellipse } from 'react-native-svg';
 import haptic from '../lib/haptics';
+import { MapScenery } from './MapScenery';
 import { playSfx } from './LessonFx';
 import Kami from './Kami';
 import Chest from './Chest';
@@ -33,7 +34,7 @@ function tint(price = 0, exclusive, pack) {
   return { ray: '#6FA8FF', glow: '#D6E6FF', label: '' };
 }
 
-const HEADLINE = { avatar: 'НОВЫЙ АВАТАР!', color: 'НОВЫЙ ЦВЕТ КАМИ!', bg: 'НОВЫЙ ФОН!', music: 'НОВАЯ МУЗЫКА!' };
+const HEADLINE = { avatar: 'НОВЫЙ АВАТАР!', color: 'НОВЫЙ ЦВЕТ КАМИ!', bg: 'НОВЫЙ ФОН!', music: 'НОВАЯ МУЗЫКА!', hat: 'НОВЫЙ ГОЛОВНОЙ УБОР!', world: 'НОВЫЙ МИР!' };
 
 // Объёмное вращение: за лицевой стороной лежат затемнённые копии вещи — «толщина».
 // При повороте они расходятся вбок на sin(угла), и видно ребро, как у монеты.
@@ -158,6 +159,13 @@ function ItemArt({ item, kamiColor }) {
   if (item.kind === 'avatar') return <UserAvatar value={item.value} size={130} kamiColor={kamiColor} />;
   if (item.kind === 'color') return <Kami size={150} color={item.value} />;
   if (item.kind === 'hat') return <Kami size={150} color={kamiColor} hat={item.value} />;
+  if (item.kind === 'world') {
+    return (
+      <View style={{ width: 200, height: 136, borderRadius: 18, overflow: 'hidden', borderWidth: 3, borderColor: '#FFFFFF' }}>
+        <MapScenery width={200} height={136} points={[]} kind={item.value} dark={false} seed={7} preview />
+      </View>
+    );
+  }
   return <BgSwatch value={item.value} style={styles.bg} />;
 }
 
@@ -353,7 +361,7 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
                 )}
                 {!!error && <Text style={styles.error}>{error}</Text>}
                 <View style={styles.buttons}>
-                  {onEquip && item.kind !== 'pack' && item.kind !== 'music' && (
+                  {onEquip && item.kind !== 'pack' && item.kind !== 'music' && item.kind !== 'world' && (
                     <Button
                       title={item.kind === 'color' || item.kind === 'hat' ? tr('Надеть на Ками') : tr('Поставить')}
                       onPress={async () => {

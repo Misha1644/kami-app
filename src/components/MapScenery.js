@@ -645,14 +645,23 @@ const DRAW = {
     castle: Castle,
     ball: Ball,
 };
-export const MapScenery = memo(function MapScenery({ width, height, points, kind, dark, seed, preview = false, }) {
+// Мир в своих цветах (их добавляет агент новинок магазина): 'w:<основа>~#ВЕРХ~#НИЗ~#ТРОПИНКА'.
+export function parseWorld(value) {
+    const m = /^w:([a-z]+)~(#[0-9A-Fa-f]{6})~(#[0-9A-Fa-f]{6})~(#[0-9A-Fa-f]{6})$/.exec(value || '');
+    if (!m) return { kind: value || 'meadow', colors: null };
+    return { kind: m[1], colors: [m[2], m[3], m[4]] };
+}
+
+export const MapScenery = memo(function MapScenery({ width, height, points, kind: value, dark, seed, preview = false, }) {
     if (width <= 0 || height <= 0)
         return null;
-    const w = worldOf(kind, dark);
+    const { kind, colors: custom } = parseWorld(value);
+    const base = worldOf(kind, dark);
+    const w = custom ? { ...base, bg: [custom[0], custom[1]], trail: { ...base.trail, fill: custom[2] } } : base;
     const scene = preview ? layoutPreview(width, height, w, seed) : { items: layout(points, width, height, w, seed), points };
     const trail = trailPath(scene.points);
     const snowy = kind === 'winter';
-    const id = `bg${kind}${seed}`;
+    const id = `bg${kind}${seed}${custom ? custom.join('').replace(/#/g, '') : ''}`;
     const sr = rng(seed ^ 0x9e3779b9);
     const starCount = w.stars ? Math.max(preview ? 10 : 0, Math.round((w.stars * width * height) / (350 * 900))) : 0;
     const tw = preview ? 14 : 24;
@@ -681,8 +690,8 @@ export const MapScenery = memo(function MapScenery({ width, height, points, kind
     </Svg>);
 });
 
-// Миры карты тем. free — есть у всех; остальные покупаются в магазине (за монеты или «с Плюсом»,
-// см. shop_items kind='world', id 'world-<id>'). Зима меняет только поляну.
+// Миры карты тем. free — есть у всех; остальные — в магазине (shop_items kind='world': за монеты
+// или «с Плюсом»; агент новинок иногда добавляет миры в своих цветах). Зима меняет только поляну.
 export const WORLDS = [
   { id: 'meadow', title: 'Поляна', free: true },
   { id: 'orchard', title: 'Апельсиновая роща', free: true },

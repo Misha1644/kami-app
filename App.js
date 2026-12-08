@@ -18,6 +18,7 @@ import { DailyRewardModal } from './src/components/Rewards';
 import { holidayWords, prepWords, nextGrade, HOLIDAY_TITLE } from './src/data/holidays';
 import { useBackgroundMusic } from './src/lib/music';
 import { KamiHatContext } from './src/components/Kami';
+import { WORLDS } from './src/components/MapScenery';
 import { CLASSROOM_TOPICS, isClassroomTopic } from './src/data/classroom';
 import ClassroomScreen from './src/screens/ClassroomScreen';
 import LeagueScreen from './src/screens/LeagueScreen';
@@ -542,6 +543,10 @@ export default function App() {
   const itemValue = (id) => shop?.items.find((i) => i.id === id)?.value;
   // Фоновая музыка: выбранный трек играет в меню, на уроках — тишина.
   useBackgroundMusic(student?.music && prefs.music !== false ? itemValue(student.music) : null, !!studentId && !lessonTopic);
+  // Мир карты: бесплатный или купленный (иначе — поляна). Зимой поляна в снегу.
+  const worldOwned = (v) => WORLDS.some((w) => w.free && w.id === v) || !!shop?.items?.some((i) => i.kind === 'world' && i.value === v && shop.owned.has(i.id));
+  const world = worldOwned(prefs.world) ? prefs.world : 'meadow';
+  const scenery = world === 'meadow' && isWinter() && prefs.winterMap !== false ? 'winter' : world;
   const kamiHat = student?.hat ? itemValue(student.hat) || student.hat.replace('hat-', '') : null; // головной убор (по умолчанию нет)
   const kamiColor = KAMI_COLORS[student?.kami_color] || (student && itemValue(student.kami_color)) || KAMI_COLORS['color-green'];
   const bg = parseBg((student && itemValue(student.bg)) || colors.bg);
@@ -716,7 +721,7 @@ export default function App() {
         onBack={() => setTopicsFor(null)}
         view={prefs.topicsView || 'map'}
         onSetView={(v) => onSavePrefs({ ...prefs, topicsView: v })}
-        scenery={(prefs.world || 'meadow') === 'meadow' && isWinter() && prefs.winterMap !== false ? 'winter' : prefs.world || 'meadow'}
+        scenery={scenery}
         kamiColor={kamiColor}
       />
     );
@@ -737,6 +742,8 @@ export default function App() {
           onOpenPlus={openPlus}
           refreshing={refreshing}
           onRefresh={refresh}
+          world={world}
+          onSelectWorld={(v) => onSavePrefs({ ...prefs, world: v })}
         />
       );
     } else if (tab === 'league') {
@@ -771,6 +778,8 @@ export default function App() {
     } else if (tab === 'profile') {
       screen = (
         <ProfileScreen
+          world={world}
+          worldOwned={worldOwned}
           student={student}
           plan={plan}
           shop={shop}
@@ -839,7 +848,7 @@ export default function App() {
           onOpenDaily={() => setShowDaily(true)}
           dayPath={dayPath}
           holidays={holidays}
-          scenery={(prefs.world || 'meadow') === 'meadow' && isWinter() && prefs.winterMap !== false ? 'winter' : prefs.world || 'meadow'}
+          scenery={scenery}
         />
       );
     }

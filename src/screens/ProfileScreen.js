@@ -57,6 +57,7 @@ function SwitchRow({ title, note, value, onChange }) {
 }
 
 export default function ProfileScreen({
+  world = 'meadow', worldOwned,
   student, plan, shop, kamiColor, streak, todayDone, learnedTotal,
   prefs, onSavePrefs, onEquip, onChangeGrade, onUpdateStudent,
   reminders, remindersSupported, onToggleReminders,
@@ -275,22 +276,30 @@ export default function ProfileScreen({
         <SwitchRow title={tr('Упражнения «Скажи вслух»')} note={tr('Выключи, если занимаешься там, где нельзя говорить')} value={prefs.speaking} onChange={(v) => onSavePrefs({ ...prefs, speaking: v })} />
         <View style={{ gap: 8, paddingVertical: 6 }}>
           <Text style={styles.worldTitle}>{tr('Мир карты тем')}</Text>
+          {!!onOpenShop && (
+            <Pressable accessibilityRole="button" onPress={onOpenShop} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
+              <Text style={styles.worldMore}>{tr('Больше миров — в магазине ›')}</Text>
+            </Pressable>
+          )}
           <View style={styles.worlds}>
-            {WORLDS.map((w) => {
-              const on = (prefs.world || 'meadow') === w.id;
+            {[
+              ...WORLDS.filter((w) => w.free).map((w) => ({ value: w.id, title: tr(w.title) })),
+              ...(shop?.items || []).filter((i) => i.kind === 'world' && worldOwned?.(i.value)).map((i) => ({ value: i.value, title: itemTitle(i) })),
+            ].map((w) => {
+              const on = world === w.value;
               return (
                 <Pressable
-                  key={w.id}
+                  key={w.value}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: on }}
-                  accessibilityLabel={tr(w.title)}
-                  onPress={() => onSavePrefs({ ...prefs, world: w.id })}
+                  accessibilityLabel={w.title}
+                  onPress={() => onSavePrefs({ ...prefs, world: w.value })}
                   style={[styles.world, on && styles.worldOn]}
                 >
                   <View style={styles.worldPic}>
-                    <MapScenery width={96} height={64} points={[]} kind={w.id} dark={false} seed={7} preview />
+                    <MapScenery width={96} height={64} points={[]} kind={w.value} dark={false} seed={7} preview />
                   </View>
-                  <Text style={[styles.worldName, on && { color: colors.greenDark }]} numberOfLines={2}>{on ? '✓ ' : ''}{tr(w.title)}</Text>
+                  <Text style={[styles.worldName, on && { color: colors.greenDark }]} numberOfLines={2}>{on ? '✓ ' : ''}{w.title}</Text>
                 </Pressable>
               );
             })}
@@ -407,5 +416,6 @@ const styles = StyleSheet.create({
   world: { width: 100, padding: 2, borderRadius: 14, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', gap: 4, minHeight: 44 },
   worldOn: { borderColor: colors.green },
   worldPic: { width: 96, height: 64, borderRadius: 12, overflow: 'hidden' },
+  worldMore: { fontSize: 14, fontWeight: '800', color: colors.green },
   worldName: { fontSize: 12, fontWeight: '700', color: colors.text, textAlign: 'center' },
 });
