@@ -18,16 +18,16 @@ import { tr, itemTitle } from '../i18n';
 const INFO = {
   lesson: {
     title: 'Сундук за урок',
-    odds: 'Шансы: 99% — от 1 до 15 монет · 1% — вещь до 500 монет · 0,005% — редкая вещь дороже 500.',
+    odds: 'Шансы: 97,5% — от 1 до 15 монет · 1% — вещь до 500 монет · 1,5% — редкая вещь дороже 500.',
   },
   skin: {
     title: 'Сундук со скинами',
-    odds: 'Шансы: 99,995% — вещь до 500 монет · 0,005% — редкая вещь дороже 500. Вещей, которые уже есть, не бывает. Если все вещи до 500 уже собраны — вернём 600 монет.',
+    odds: 'Шансы: 98,5% — вещь до 500 монет · 1,5% — редкая вещь дороже 500. Вещей, которые уже есть, не бывает. Если все вещи до 500 уже собраны — вернём 600 монет.',
   },
 };
 
 // Повышенный шанс вещи в сундуке за урок (новичкам — первые 7 дней, вернувшимся — 3 дня).
-const BOOST_ODDS = 'Шансы сейчас: 88% — от 1 до 15 монет · 12% — вещь до 500 монет · 0,005% — редкая вещь дороже 500.';
+const BOOST_ODDS = 'Шансы сейчас: 86,5% — от 1 до 15 монет · 12% — вещь до 500 монет · 1,5% — редкая вещь дороже 500.';
 const BOOST_TITLE = { new: '🎁 Бонус новичка: шанс вещи 12% вместо 1%', back: '🎁 С возвращением! Шанс вещи 12% вместо 1%' };
 
 const KIND_RU = { avatar: 'Аватар', color: 'Цвет Ками', bg: 'Фон' };
@@ -210,7 +210,7 @@ export default function ChestScreen({ type, left, shopItems = [], onOpen, onEqui
       {/* Результат */}
       {phase === 'opened' && win && (
         <Animated.View style={[styles.reward, legendary && styles.rewardLegend, { transform: [{ scale: pop }] }]}>
-          {legendary && <Text style={styles.legend}>{tr('★ РЕДКОЕ — ШАНС 0,005% ★')}</Text>}
+          {legendary && <Text style={styles.legend}>{tr('★ РЕДКОЕ — ШАНС 1,5% ★')}</Text>}
           <TileArt tile={win} big />
           {win.type === 'coins' ? (
             <Text style={styles.itemTitle}>{win.amount} {plural(win.amount, tr('монета'), tr('монеты'), tr('монет'))}</Text>
