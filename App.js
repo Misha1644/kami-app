@@ -709,7 +709,7 @@ export default function App() {
   } else {
     showTabs = true;
     if (tab === 'schedule') {
-      screen = <ScheduleScreen onOpenMap={setTopicsFor} onDone={() => { setReturnTo(null); setTab('home'); }} topics={allTopics} currentTopics={currentTopics} onSetTopic={setCurrentTopic} schedule={schedule} onSaveDay={onSaveDay} holidays={holidays} onAddHoliday={onAddHoliday} onDeleteHoliday={onDeleteHoliday} />;
+      screen = <ScheduleScreen learned={learned} onOpenMap={setTopicsFor} onDone={() => { setReturnTo(null); setTab('home'); }} topics={allTopics} currentTopics={currentTopics} onSetTopic={setCurrentTopic} schedule={schedule} onSaveDay={onSaveDay} holidays={holidays} onAddHoliday={onAddHoliday} onDeleteHoliday={onDeleteHoliday} />;
     } else if (tab === 'shop') {
       screen = (
         <ShopScreen

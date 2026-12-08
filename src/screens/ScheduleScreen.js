@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ScrollView, View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { Button, Card } from '../components/ui';
 import { colors, radius } from '../theme';
-import { subjectsForGrade, WEEKDAYS, subjectByCode, nextSchoolDay, customCode, isCustom, CUSTOM_MAX } from '../data/content';
+import { learnedCount, subjectsForGrade, WEEKDAYS, subjectByCode, nextSchoolDay, customCode, isCustom, CUSTOM_MAX } from '../data/content';
 import { tr } from '../i18n';
 import { suggestions, fmtDate, parseDate, todayIso } from '../data/holidays';
 
@@ -140,7 +140,7 @@ function Holidays({ holidays = [], onAdd, onDelete }) {
   );
 }
 
-export default function ScheduleScreen({ topics = [], currentTopics = {}, onSetTopic, onOpenMap, onDone, schedule, onSaveDay, holidays, onAddHoliday, onDeleteHoliday }) {
+export default function ScheduleScreen({ topics = [], learned, currentTopics = {}, onSetTopic, onOpenMap, onDone, schedule, onSaveDay, holidays, onAddHoliday, onDeleteHoliday }) {
   const [day, setDay] = useState(nextSchoolDay().weekday);
   const [adding, setAdding] = useState(false);
   const [picking, setPicking] = useState(null); // номер урока, у которого раскрыт выбор темы
@@ -272,16 +272,28 @@ export default function ScheduleScreen({ topics = [], currentTopics = {}, onSetT
                   )}
                   {list.map((t) => {
                     const on = t.id === currentTopics[code];
+                    // Статус темы: выучена / начата / не начата — текстом и цветом, не только цветом.
+                    const n = learned ? learnedCount(t, learned) : 0;
+                    const st = n >= t.words.length ? 'done' : n > 0 ? 'started' : 'new';
+                    const stText = st === 'done' ? tr('✓ Пройдено') : st === 'started' ? tr('Начато · {0}/{1}', n, t.words.length) : tr('Не пройдено');
                     return (
                       <Pressable
                         key={t.id}
                         accessibilityRole="radio"
                         accessibilityState={{ selected: on }}
+                        accessibilityLabel={`${t.title}. ${t.titleRu || ''}. ${stText}${on ? '. ' + tr('проходим сейчас') : ''}`}
                         onPress={() => { onSetTopic(code, t.id); setPicking(null); }}
-                        style={[styles.topicItem, on && styles.topicItemOn]}
+                        style={[styles.topicItem, styles.topicRow, on && styles.topicItemOn]}
                       >
-                        <Text style={[styles.topicTitle, on && { color: '#FFFFFF' }]}>{on ? '✓ ' : ''}{t.title}</Text>
-                        {!!t.titleRu && <Text style={[styles.small, on && { color: '#E6F4EC' }]}>{t.titleRu}</Text>}
+                        <Text style={[styles.radio, on && { color: '#FFFFFF' }]}>{on ? '●' : '○'}</Text>
+                        <View style={{ flex: 1, gap: 2 }}>
+                          <Text style={[styles.topicTitle, on && { color: '#FFFFFF' }]}>{t.title}</Text>
+                          {!!t.titleRu && <Text style={[styles.small, on && { color: '#E6F4EC' }]}>{t.titleRu}</Text>}
+                          {on && <Text style={styles.nowText}>{tr('проходим сейчас')}</Text>}
+                        </View>
+                        <View style={[styles.status, st === 'done' ? styles.statusDone : st === 'started' ? styles.statusStarted : styles.statusNew]}>
+                          <Text style={[styles.statusText, { color: st === 'done' ? colors.greenDark : st === 'started' ? '#9A4A10' : colors.muted }]}>{stText}</Text>
+                        </View>
                       </Pressable>
                     );
                   })}
@@ -291,7 +303,10 @@ export default function ScheduleScreen({ topics = [], currentTopics = {}, onSetT
                     onPress={() => { onSetTopic(code, null); setPicking(null); }}
                     style={[styles.topicItem, styles.topicUnknown]}
                   >
-                    <Text style={styles.topicTitle}>{!chosen ? '✓ ' : ''}{tr('Не знаю — по порядку программы')}</Text>
+                    <View style={styles.topicRowInner}>
+                      <Text style={styles.radio}>{!chosen ? '●' : '○'}</Text>
+                      <Text style={[styles.topicTitle, { flex: 1 }]}>{tr('Не знаю — по порядку программы')}</Text>
+                    </View>
                   </Pressable>
                 </View>
               )}
@@ -387,6 +402,15 @@ const styles = StyleSheet.create({
   topicItemOn: { backgroundColor: colors.green },
   topicUnknown: { borderWidth: 1, borderColor: colors.border, backgroundColor: 'transparent' },
   topicTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  topicRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  topicRowInner: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  radio: { fontSize: 18, color: colors.green, width: 20, textAlign: 'center' },
+  nowText: { fontSize: 12, fontWeight: '800', color: '#FFFFFF', textTransform: 'uppercase' },
+  status: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, maxWidth: 120 },
+  statusDone: { backgroundColor: '#E3F4EA' },
+  statusStarted: { backgroundColor: '#FDEBD9' },
+  statusNew: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  statusText: { fontSize: 12, fontWeight: '800', color: '#FFFFFF', textAlign: 'center' },
   h1: { fontSize: 24, fontWeight: '800', color: colors.text },
   h2: { fontSize: 20, fontWeight: '800', color: colors.text, marginTop: 10 },
   holidayIcon: { fontSize: 22, width: 28, textAlign: 'center' },
