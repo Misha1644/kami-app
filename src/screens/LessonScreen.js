@@ -16,7 +16,7 @@ import Teacher from '../components/Teacher';
 import Chest from '../components/Chest';
 import RewardReveal from '../components/RewardReveal';
 import { LessonProgress, FeedbackSheet, Bounce, ComboCelebration, AlmostBanner, playSfx } from '../components/LessonFx';
-import { speak, checkTyped, spokenMatch, phraseTokens, tokenKey, isNearTyped, isNearPhrase } from '../lib/speech';
+import { speak, setVoiceSpeed, getVoiceSpeed, checkTyped, spokenMatch, phraseTokens, tokenKey, isNearTyped, isNearPhrase } from '../lib/speech';
 import PhraseBuilder from '../components/PhraseBuilder';
 import haptic from '../lib/haptics';
 import { useVoiceRecorder, canAutoCheck, recognizeLive } from '../lib/voice';
@@ -47,6 +47,9 @@ function pickLessonWords(all, learned, plain) {
 }
 
 // Подтверждение выхода из урока.
+const SPEED_ORDER = ['slow', 'normal', 'fast'];
+const SPEED_LABEL = { slow: '🐢 Медленно', normal: '🔊 Обычно', fast: '🐇 Быстрее' };
+
 function ExitDialog({ resumable, onStay, onLeave }) {
   return (
     <View style={styles.dialogWrap} accessibilityViewIsModal>
@@ -133,7 +136,7 @@ function ListenButtons({ text, lang }) {
   );
 }
 
-export default function LessonScreen({ topics, topicId, review, test, kamiColor, prefs = {}, learned, onSavedChange, onAnswer, onComplete, onClose, onOpenChest, onTestScore }) {
+export default function LessonScreen({ topics, topicId, review, test, kamiColor, prefs = {}, onSetVoiceSpeed, learned, onSavedChange, onAnswer, onComplete, onClose, onOpenChest, onTestScore }) {
   // test — пробная контрольная: без карточек и «найди пару», в конце оценка от 0 до 10.
   const quiz = review || test;
   const topic = topics.find((t) => t.id === topicId);
@@ -148,6 +151,7 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   const [typedResult, setTypedResult] = useState(null); // 'exact' | 'accents' | 'wrong'
   const [verdict, setVerdict] = useState(null); // null | 'right' | 'wrong' — ответ на текущее упражнение
   const [gotChest, setGotChest] = useState(false); // за урок выдан сундук
+  const [voiceSpeed, setVoiceSpeedState] = useState(getVoiceSpeed());
   const [speakOff, setSpeakOff] = useState(prefs.speaking === false); // выключено в профиле или «не могу говорить сейчас»
   const [mistakes, setMistakes] = useState(0);
   const [combo, setCombo] = useState(0); // верных ответов подряд — для шкалы
@@ -461,6 +465,22 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
         <Text style={[styles.caps, { flex: 1 }]}>
           {test ? tr('ПРОБНАЯ КОНТРОЛЬНАЯ · {0}', topic.subject.toUpperCase()) : review ? tr('ПОВТОРЕНИЕ') : `${topic.subject.toUpperCase()} · ${topic.title.toUpperCase()}`}
         </Text>
+        {/* Скорость голоса учителя: нажатие переключает медленно → обычно → быстрее и сразу озвучивает слово. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr('Скорость голоса: {0}. Нажми, чтобы поменять', tr(SPEED_LABEL[voiceSpeed]))}
+          onPress={() => {
+            const next = SPEED_ORDER[(SPEED_ORDER.indexOf(voiceSpeed) + 1) % SPEED_ORDER.length];
+            setVoiceSpeed(next);
+            setVoiceSpeedState(next);
+            onSetVoiceSpeed?.(next);
+            if (word) speak(phase === 'exercise' && kind === 'phrase' ? word.teacher : word.es, { lang: word.lang });
+          }}
+          hitSlop={8}
+          style={styles.speedChip}
+        >
+          <Text style={styles.speedText}>{tr(SPEED_LABEL[voiceSpeed])}</Text>
+        </Pressable>
       </View>
 
       {!!resumed && (
@@ -964,6 +984,8 @@ const styles = StyleSheet.create({
   listenRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 },
   bigSpeak: { width: 96, height: 96, borderRadius: 48, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
   bigSpeakText: { fontSize: 40 },
+  speedChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1.5, borderColor: colors.green, justifyContent: 'center' },
+  speedText: { fontSize: 13, fontWeight: '800', color: colors.green },
   slowSpeak: { minHeight: 44, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.green, justifyContent: 'center' },
   slowText: { fontSize: 14, fontWeight: '700', color: colors.green },
   question: { fontSize: 18, fontWeight: '700', color: colors.text },

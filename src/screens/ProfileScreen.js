@@ -12,6 +12,7 @@ import { colors, radius } from '../theme';
 import { GRADES } from '../data/content';
 import { deleteAccount, loadWeeklyEmail, setWeeklyEmail } from '../lib/api';
 import { PLUS_ENABLED, SUPPORT_EMAIL } from '../config';
+import { speak, setVoiceSpeed } from '../lib/speech';
 import { tr, itemTitle, UI_LANGS, uiLangFor, setLang } from '../i18n';
 
 const DEFAULTS = new Set(['color-green', 'avatar-person', 'bg-default', 'music-kami']);
@@ -307,7 +308,15 @@ export default function ProfileScreen({
         </View>
         <SwitchRow title={tr('Озвучивать новые слова')} note={tr('Ками сам произносит слово на карточке')} value={prefs.autoplay} onChange={(v) => onSavePrefs({ ...prefs, autoplay: v })} />
         <SwitchRow title={tr('Звуки ответов')} note={tr('Звонкий сигнал за верный ответ, мягкий — за ошибку')} value={prefs.sfx !== false} onChange={(v) => onSavePrefs({ ...prefs, sfx: v })} />
-        <SwitchRow title={tr('Медленный голос')} note={tr('Для начала так проще расслышать')} value={prefs.slowVoice} onChange={(v) => onSavePrefs({ ...prefs, slowVoice: v })} />
+        <View style={{ gap: 8 }}>
+          <Text style={styles.label}>{tr('Скорость голоса учителя')}</Text>
+          <Chips
+            options={[{ value: 'slow', label: tr('🐢 Медленно') }, { value: 'normal', label: tr('Обычно') }, { value: 'fast', label: tr('🐇 Быстрее') }]}
+            value={prefs.voiceSpeed || 'normal'}
+            onChange={(v) => { onSavePrefs({ ...prefs, voiceSpeed: v }); setVoiceSpeed(v); speak(tr('Hola, ¿qué tal?')); }}
+          />
+          <Text style={styles.small}>{tr('Для начала медленнее проще расслышать. Менять можно и прямо в уроке.')}</Text>
+        </View>
         <SwitchRow title={tr('Упражнения «Скажи вслух»')} note={tr('Выключи, если занимаешься там, где нельзя говорить')} value={prefs.speaking} onChange={(v) => onSavePrefs({ ...prefs, speaking: v })} />
         <View style={{ gap: 8, paddingVertical: 6 }}>
           <Text style={styles.worldTitle}>{tr('Мир карты тем')}</Text>

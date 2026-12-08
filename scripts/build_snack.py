@@ -42,7 +42,7 @@ MODULES = [
     ('src/components/ErrorBoundary.js', ['ErrorBoundary']),
     ('src/components/ParentalGate.js', ['ParentalGate']),
     ('src/lib/supabase.js', ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'supabase']),
-    ('src/lib/speech.js', ['setVoiceSlow', 'speak', 'checkTyped', 'checkSpoken', 'phraseTokens', 'tokenKey', 'editDistance', 'isNearTyped', 'isNearPhrase', 'spokenMatch']),
+    ('src/lib/speech.js', ['setVoiceSpeed', 'getVoiceSpeed', 'VOICE_SPEEDS', 'speak', 'checkTyped', 'checkSpoken', 'phraseTokens', 'tokenKey', 'editDistance', 'isNearTyped', 'isNearPhrase', 'spokenMatch']),
     ('src/lib/exams.js', ['daysUntil', 'whenText', 'examWords', 'todayTask', 'isDoneToday', 'markDoneToday', 'isoDay']),
     ('src/lib/prefs.js', ['DEFAULT_PREFS', 'loadPrefs', 'savePrefs']),
     ('src/lib/voice.js', ['useVoiceRecorder', 'canAutoCheck', 'recognizeOnce', 'recognizeLive']),

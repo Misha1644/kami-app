@@ -2,14 +2,21 @@
 // в браузере — через голос браузера).
 import * as Speech from 'expo-speech';
 
-// Скорость голоса (17 ноя: всё медленнее — обычный голос теперь как прежний «медленный»).
-// Обычно 0.7; «Медленный голос» в Профиле — 0.55; кнопка 🐢 «ещё раз медленно» — ещё медленнее.
+// Скорость голоса учителя: медленно / обычно / быстрее (выбор в Профиле и прямо в уроке).
+// Первое число — обычное озвучивание, второе — кнопка 🐢 «ещё раз медленно».
+export const VOICE_SPEEDS = {
+  slow: [0.55, 0.42],
+  normal: [0.7, 0.5],
+  fast: [0.9, 0.6],
+};
+let voiceSpeed = 'normal';
 let normalRate = 0.7;
 let slowRate = 0.5;
-export function setVoiceSlow(on) {
-  normalRate = on ? 0.55 : 0.7;
-  slowRate = on ? 0.42 : 0.5;
+export function setVoiceSpeed(level) {
+  voiceSpeed = VOICE_SPEEDS[level] ? level : 'normal';
+  [normalRate, slowRate] = VOICE_SPEEDS[voiceSpeed];
 }
+export const getVoiceSpeed = () => voiceSpeed;
 
 export function speak(text, { slow = false, lang = 'es-ES' } = {}) {
   if (!text) return;

@@ -590,6 +590,7 @@ export default function App() {
         }}
         kamiColor={kamiColor}
         prefs={prefs}
+        onSetVoiceSpeed={(v) => onSavePrefs({ ...prefs, voiceSpeed: v })}
         learned={learned}
         onSavedChange={(id, on) => setSavedLessons((m) => (!!m[id] === on ? m : { ...m, [id]: on }))}
         onAnswer={onAnswer}
