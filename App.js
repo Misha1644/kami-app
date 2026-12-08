@@ -700,7 +700,7 @@ export default function App() {
   } else {
     showTabs = true;
     if (tab === 'schedule') {
-      screen = <ScheduleScreen onDone={() => { setReturnTo(null); setTab('home'); }} topics={allTopics} currentTopics={currentTopics} onSetTopic={setCurrentTopic} schedule={schedule} onSaveDay={onSaveDay} holidays={holidays} onAddHoliday={onAddHoliday} onDeleteHoliday={onDeleteHoliday} />;
+      screen = <ScheduleScreen onOpenMap={setTopicsFor} onDone={() => { setReturnTo(null); setTab('home'); }} topics={allTopics} currentTopics={currentTopics} onSetTopic={setCurrentTopic} schedule={schedule} onSaveDay={onSaveDay} holidays={holidays} onAddHoliday={onAddHoliday} onDeleteHoliday={onDeleteHoliday} />;
     } else if (tab === 'shop') {
       screen = (
         <ShopScreen
@@ -801,7 +801,7 @@ export default function App() {
           onRefresh={refresh}
           currentTopics={currentTopics}
           onOpenTopics={setTopicsFor}
-          onOpenCurrentTopics={() => goTab('schedule')}
+          onOpenCurrentTopics={(code) => (code ? setTopicsFor(code) : goTab('schedule'))}
           dueCount={dueWords.length}
           onStartReview={() => setLessonTopic('review')}
           onStartHoliday={startHoliday}

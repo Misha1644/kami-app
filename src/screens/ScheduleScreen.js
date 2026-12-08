@@ -140,7 +140,7 @@ function Holidays({ holidays = [], onAdd, onDelete }) {
   );
 }
 
-export default function ScheduleScreen({ topics = [], currentTopics = {}, onSetTopic, onDone, schedule, onSaveDay, holidays, onAddHoliday, onDeleteHoliday }) {
+export default function ScheduleScreen({ topics = [], currentTopics = {}, onSetTopic, onOpenMap, onDone, schedule, onSaveDay, holidays, onAddHoliday, onDeleteHoliday }) {
   const [day, setDay] = useState(nextSchoolDay().weekday);
   const [adding, setAdding] = useState(false);
   const [picking, setPicking] = useState(null); // номер урока, у которого раскрыт выбор темы
@@ -265,6 +265,11 @@ export default function ScheduleScreen({ topics = [], currentTopics = {}, onSetT
               {open && (
                 <View style={styles.topicList}>
                   <Text style={styles.small}>{tr('Что сейчас проходите по предмету {0}?', s.es)}</Text>
+                  {onOpenMap && (
+                    <Pressable accessibilityRole="button" onPress={() => { setPicking(null); onOpenMap(code); }} style={styles.mapLink}>
+                      <Text style={styles.mapLinkText}>{tr('🗺 Открыть карту тем ›')}</Text>
+                    </Pressable>
+                  )}
                   {list.map((t) => {
                     const on = t.id === currentTopics[code];
                     return (
@@ -417,4 +422,6 @@ const styles = StyleSheet.create({
   saveText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
   link: { fontSize: 15, fontWeight: '700', color: colors.green, paddingVertical: 12 },
   error: { color: colors.danger, fontSize: 14 },
+  mapLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  mapLinkText: { fontSize: 15, fontWeight: '800', color: colors.green },
 });

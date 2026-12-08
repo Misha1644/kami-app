@@ -94,6 +94,33 @@ const CRYSTAL = {
     colors: { crystal: '#B78CFF', crystal2: '#6FE3FF', rock: '#2C2340', stalk: '#D8C9FF', cap0: '#6FE3FF', cap1: '#FF8AD8', snow: '#FFFFFF' },
     accents: ['#B78CFF', '#6FE3FF', '#FF8AD8', '#9CFFB8'],
 };
+// Свои миры Ками (не из Tutto): апельсиновая роща Валенсии и пляж.
+const ORCHARD = (dark) => ({
+    bg: dark ? ['#1F3020', '#162416'] : ['#F1F6D6', '#DDEBB4'],
+    trail: dark ? { edge: 'rgba(0,0,0,0.25)', fill: '#5A3E2A', dots: '#76533A' } : { edge: 'rgba(120,70,30,0.15)', fill: '#E9C49B', dots: '#CFA273' },
+    shadow: dark ? 'rgba(0,0,0,0.28)' : 'rgba(80,60,20,0.14)',
+    big: [['orangeTree', 0.7], ['bush', 0.15], ['crate', 0.15]],
+    small: [['flower', 0.4], ['fallenOrange', 0.3], ['grass', 0.3]],
+    edge: 'grass',
+    edgeEvery: 100,
+    colors: dark
+        ? { trunk: '#5E3F28', leaf0: '#245E33', leaf1: '#2E7340', leaf2: '#3E8C52', bush: '#2B6B3B', grass: '#2F7A43', rock: '#4D5A50', orange: '#E08A1E', orangeHi: '#F2B25A', crate: '#7A5230', crateDark: '#5A3B22', snow: '#FFFFFF', snowShade: '#D6E6F2' }
+        : { trunk: '#8B5E3C', leaf0: '#3E9A4E', leaf1: '#4FB05E', leaf2: '#7ACB72', bush: '#4FA556', grass: '#6BB65E', rock: '#B9B9AA', orange: '#F7931E', orangeHi: '#FFC266', crate: '#C08A55', crateDark: '#94653A', snow: '#FFFFFF', snowShade: '#D6E6F2' },
+    accents: ['#FFFFFF', '#FFF4D6', '#FFE08A'],
+});
+const BEACH = (dark) => ({
+    bg: dark ? ['#2B2A3E', '#3A3348'] : ['#FFF3D6', '#F6DCA6'],
+    trail: dark ? { edge: 'rgba(0,0,0,0.3)', fill: '#6B5238', dots: '#86684A' } : { edge: 'rgba(120,80,30,0.16)', fill: '#D9AE77', dots: '#B9884F' },
+    shadow: dark ? 'rgba(0,0,0,0.3)' : 'rgba(120,80,20,0.14)',
+    big: [['umbrella', 0.45], ['palm', 0.35], ['castle', 0.2]],
+    small: [['shell', 0.3], ['starfish', 0.3], ['ball', 0.4]],
+    edge: 'shell',
+    edgeEvery: 110,
+    colors: dark
+        ? { trunk: '#6B4A2A', leaf: '#3F7D4A', shell: '#D9C2B2', sand: '#B89A6A', sandDark: '#8F7448', pole: '#D8D8D8' }
+        : { trunk: '#9A6A3A', leaf: '#4E9E5B', shell: '#FFE3D3', sand: '#E8C384', sandDark: '#C99B55', pole: '#FFFFFF' },
+    accents: ['#FF6B6B', '#4FA3F7', '#FFD23F', '#FF8FC8', '#3CC79A'],
+});
 function worldOf(kind, dark) {
     switch (kind) {
         case 'winter':
@@ -108,6 +135,10 @@ function worldOf(kind, dark) {
             return SEA(dark);
         case 'crystal':
             return CRYSTAL;
+        case 'orchard':
+            return ORCHARD(dark);
+        case 'beach':
+            return BEACH(dark);
         default:
             return MEADOW(dark);
     }
@@ -466,6 +497,82 @@ function Starfish({ x, y, s, color }) {
     }).join(' ');
     return <Polygon points={pts} fill={color}/>;
 }
+/* Апельсиновая роща */
+function OrangeTree(p) {
+    const { x, y, s, w, flip } = p;
+    const c = w.colors;
+    const fruits = flip ? [[-0.25, -0.6], [0.18, -0.82], [0.3, -0.5], [-0.05, -0.95]] : [[0.25, -0.6], [-0.18, -0.82], [-0.3, -0.5], [0.05, -0.95]];
+    return (<G>
+      {shadow(p)}
+      <Rect x={x - s * 0.07} y={y - s * 0.45} width={s * 0.14} height={s * 0.45} rx={s * 0.05} fill={c.trunk}/>
+      <Circle cx={x} cy={y - s * 0.72} r={s * 0.42} fill={c.leaf0}/>
+      <Circle cx={x - s * 0.12} cy={y - s * 0.82} r={s * 0.26} fill={c.leaf1}/>
+      {fruits.map(([dx, dy], i) => (<G key={i}>
+          <Circle cx={x + s * dx} cy={y + s * dy} r={s * 0.085} fill={c.orange}/>
+          <Circle cx={x + s * dx - s * 0.025} cy={y + s * dy - s * 0.025} r={s * 0.025} fill={c.orangeHi}/>
+        </G>))}
+    </G>);
+}
+function Crate(p) {
+    const { x, y, s, w } = p;
+    const c = w.colors;
+    const bw = s * 0.7;
+    const bh = s * 0.36;
+    return (<G>
+      {shadow(p, 0.9)}
+      {[-0.22, 0, 0.22].map((dx, i) => (<Circle key={i} cx={x + s * dx} cy={y - bh - s * 0.04} r={s * 0.11} fill={c.orange}/>))}
+      <Rect x={x - bw / 2} y={y - bh} width={bw} height={bh} rx={s * 0.03} fill={c.crate}/>
+      <Path d={`M${x - bw / 2} ${y - bh * 0.5} L${x + bw / 2} ${y - bh * 0.5}`} stroke={c.crateDark} strokeWidth={s * 0.04}/>
+      <Path d={`M${x - bw / 2 + s * 0.04} ${y - bh} L${x - bw / 2 + s * 0.04} ${y} M${x + bw / 2 - s * 0.04} ${y - bh} L${x + bw / 2 - s * 0.04} ${y}`} stroke={c.crateDark} strokeWidth={s * 0.04}/>
+    </G>);
+}
+function FallenOrange({ x, y, s, w }) {
+    return (<G>
+      <Circle cx={x} cy={y - s * 0.18} r={s * 0.2} fill={w.colors.orange}/>
+      <Circle cx={x - s * 0.06} cy={y - s * 0.24} r={s * 0.06} fill={w.colors.orangeHi}/>
+      <Path d={`M${x} ${y - s * 0.38} Q${x + s * 0.15} ${y - s * 0.5} ${x + s * 0.25} ${y - s * 0.42}`} stroke={w.colors.leaf1} strokeWidth={s * 0.08} strokeLinecap="round" fill="none"/>
+    </G>);
+}
+/* Пляж */
+function Umbrella(p) {
+    const { x, y, s, w, color, flip } = p;
+    const c = w.colors;
+    const tilt = flip ? -12 : 12;
+    const top = y - s * 0.95;
+    const r = s * 0.48;
+    return (<G>
+      <Ellipse cx={x} cy={y} rx={s * 0.5} ry={s * 0.08} fill={w.shadow}/>
+      <G transform={`rotate(${tilt} ${x} ${y})`}>
+        <Path d={`M${x} ${y} L${x} ${top}`} stroke={c.pole} strokeWidth={s * 0.05} strokeLinecap="round"/>
+        <Path d={`M${x - r} ${top + s * 0.18} Q${x} ${top - s * 0.32} ${x + r} ${top + s * 0.18} Z`} fill={color}/>
+        <Path d={`M${x - r * 0.33} ${top + s * 0.18} Q${x - r * 0.12} ${top - s * 0.2} ${x} ${top - s * 0.06} Q${x + r * 0.12} ${top - s * 0.2} ${x + r * 0.33} ${top + s * 0.18} Z`} fill="#FFFFFF" opacity={0.85}/>
+      </G>
+    </G>);
+}
+function Castle(p) {
+    const { x, y, s, w } = p;
+    const c = w.colors;
+    const bw = s * 0.7;
+    return (<G>
+      {shadow(p, 1)}
+      <Rect x={x - bw / 2} y={y - s * 0.32} width={bw} height={s * 0.32} fill={c.sand}/>
+      <Rect x={x - s * 0.16} y={y - s * 0.62} width={s * 0.32} height={s * 0.32} fill={c.sand}/>
+      {[-0.35, -0.2, 0.2, 0.35].map((dx, i) => (<Rect key={i} x={x + s * dx - s * 0.05} y={y - s * 0.4} width={s * 0.1} height={s * 0.08} fill={c.sand}/>))}
+      <Path d={`M${x - s * 0.06} ${y} L${x - s * 0.06} ${y - s * 0.14} Q${x} ${y - s * 0.2} ${x + s * 0.06} ${y - s * 0.14} L${x + s * 0.06} ${y} Z`} fill={c.sandDark}/>
+      <Path d={`M${x} ${y - s * 0.62} L${x} ${y - s * 0.85}`} stroke={c.sandDark} strokeWidth={s * 0.03}/>
+      <Path d={`M${x} ${y - s * 0.85} L${x + s * 0.16} ${y - s * 0.79} L${x} ${y - s * 0.73} Z`} fill="#FF6B6B"/>
+    </G>);
+}
+function Ball({ x, y, s, color }) {
+    const r = s * 0.25;
+    const cy = y - r;
+    return (<G>
+      <Circle cx={x} cy={cy} r={r} fill="#FFFFFF"/>
+      <Path d={`M${x} ${cy - r} A${r} ${r} 0 0 1 ${x + r} ${cy} L${x} ${cy} Z`} fill={color}/>
+      <Path d={`M${x} ${cy + r} A${r} ${r} 0 0 1 ${x - r} ${cy} L${x} ${cy} Z`} fill={color}/>
+      <Circle cx={x} cy={cy} r={r} fill="none" stroke="rgba(0,0,0,0.12)" strokeWidth={1}/>
+    </G>);
+}
 /* Кристальная пещера */
 function Crystal(p) {
     const { x, y, s, w, flip } = p;
@@ -531,6 +638,12 @@ const DRAW = {
     crystal: Crystal,
     gem: Gem,
     glowShroom: GlowShroom,
+    orangeTree: OrangeTree,
+    crate: Crate,
+    fallenOrange: FallenOrange,
+    umbrella: Umbrella,
+    castle: Castle,
+    ball: Ball,
 };
 export const MapScenery = memo(function MapScenery({ width, height, points, kind, dark, seed, preview = false, }) {
     if (width <= 0 || height <= 0)
@@ -568,13 +681,16 @@ export const MapScenery = memo(function MapScenery({ width, height, points, kind
     </Svg>);
 });
 
-// Миры карты (на выбор в профиле). Зима меняет только поляну.
+// Миры карты тем. free — есть у всех; остальные покупаются в магазине (за монеты или «с Плюсом»,
+// см. shop_items kind='world', id 'world-<id>'). Зима меняет только поляну.
 export const WORLDS = [
-  { id: 'meadow', title: 'Поляна' },
-  { id: 'space', title: 'Космос' },
-  { id: 'alien', title: 'Чужая планета' },
+  { id: 'meadow', title: 'Поляна', free: true },
+  { id: 'orchard', title: 'Апельсиновая роща', free: true },
+  { id: 'beach', title: 'Пляж' },
   { id: 'desert', title: 'Пустыня' },
   { id: 'sea', title: 'Морское дно' },
+  { id: 'alien', title: 'Чужая планета' },
+  { id: 'space', title: 'Космос' },
   { id: 'crystal', title: 'Кристальная пещера' },
 ];
 
