@@ -272,6 +272,8 @@ export default function ProfileScreen({
         <SwitchRow title={tr('Звуки ответов')} note={tr('Звонкий сигнал за верный ответ, мягкий — за ошибку')} value={prefs.sfx !== false} onChange={(v) => onSavePrefs({ ...prefs, sfx: v })} />
         <SwitchRow title={tr('Медленный голос')} note={tr('Для начала так проще расслышать')} value={prefs.slowVoice} onChange={(v) => onSavePrefs({ ...prefs, slowVoice: v })} />
         <SwitchRow title={tr('Упражнения «Скажи вслух»')} note={tr('Выключи, если занимаешься там, где нельзя говорить')} value={prefs.speaking} onChange={(v) => onSavePrefs({ ...prefs, speaking: v })} />
+        <SwitchRow title={tr('Снежинки зимой')} note={tr('С 1 декабря по 10 января на главной и на карте тем падает снег')} value={prefs.snow !== false} onChange={(v) => onSavePrefs({ ...prefs, snow: v })} />
+        <SwitchRow title={tr('Зимняя карта тем')} note={tr('Зимой тропинка в снегу, вокруг ёлки и сугробы')} value={prefs.winterMap !== false} onChange={(v) => onSavePrefs({ ...prefs, winterMap: v })} />
         {remindersSupported && (
           <SwitchRow title={tr('Напоминание в 19:00')} note={tr('С уроками на завтра и фактом дня')} value={reminders} onChange={onToggleReminders} />
         )}

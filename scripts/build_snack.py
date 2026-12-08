@@ -28,6 +28,8 @@ MODULES = [
     ('src/data/holidays.js', ['VALENCIA_HOLIDAYS', 'fmtDate', 'parseDate', 'todayIso', 'suggestions', 'nextGrade', 'todayCodes', 'holidayWords', 'prepWords', 'HOLIDAY_TITLE']),
     ('src/lib/music.js', ['useBackgroundMusic', 'togglePreview', 'stopPreview', 'usePreviewState', 'hasTrack']),
     ('src/components/Kami.js', ['Kami', 'KamiHatContext', 'Hat']),
+    ('src/components/MapScenery.js', ['MapScenery', 'hashKey']),
+    ('src/components/Snow.js', ['Snow', 'isWinter']),
     ('src/components/Teacher.js', ['Teacher']),
     ('src/components/Animals.js', ['ANIMALS', 'AnimalFace']),
     ('src/components/TabIcons.js', ['TabIcon']),

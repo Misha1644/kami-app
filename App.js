@@ -38,6 +38,7 @@ import PrivacyScreen from './src/screens/PrivacyScreen';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import { PLUS_ENABLED } from './src/config';
 import TopicsScreen from './src/screens/TopicsScreen';
+import Snow, { isWinter } from './src/components/Snow';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors } from './src/theme';
 import { supabase } from './src/lib/supabase';
@@ -690,6 +691,10 @@ export default function App() {
         onSetCurrent={(id) => setCurrentTopic(topicsFor, id)}
         onStudy={setLessonTopic}
         onBack={() => setTopicsFor(null)}
+        view={prefs.topicsView || 'map'}
+        onSetView={(v) => onSavePrefs({ ...prefs, topicsView: v })}
+        winter={isWinter() && prefs.winterMap !== false}
+        kamiColor={kamiColor}
       />
     );
   } else {
@@ -828,7 +833,11 @@ export default function App() {
             <Text style={styles.backBarText}>‹ {tr(TABS.find((t) => t.key === returnTo)?.label || 'Назад')}</Text>
           </Pressable>
         )}
-        <View style={{ flex: 1 }}><ErrorBoundary>{screen}</ErrorBoundary></View>
+        <View style={{ flex: 1 }}>
+          <ErrorBoundary>{screen}</ErrorBoundary>
+          {/* Зимой снежинки на главной и на карте тем (выключаются в профиле). */}
+          {isWinter() && prefs.snow !== false && ((showTabs && tab === 'home') || (!!topicsFor && !lessonTopic)) && <Snow />}
+        </View>
         {showDaily && showTabs && rewards && !rewards.daily.claimed_today && (
           <DailyRewardModal
             day={rewards.daily.day}

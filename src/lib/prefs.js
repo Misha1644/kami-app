@@ -9,6 +9,9 @@ export const DEFAULT_PREFS = {
   slowVoice: false,   // говорить медленнее
   sfx: true,          // звуки верного / неверного ответа
   music: true,        // фоновая музыка в меню (быстрая кнопка 🔇 на главной)
+  snow: true,         // зимой (1 дек – 10 янв) падают снежинки на главной и на карте тем
+  winterMap: true,    // зимой карта тем в снегу: ёлки и сугробы
+  topicsView: 'map',  // темы предмета: карта или список
 };
 
 export async function loadPrefs() {
