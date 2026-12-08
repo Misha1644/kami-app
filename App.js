@@ -693,7 +693,7 @@ export default function App() {
         onBack={() => setTopicsFor(null)}
         view={prefs.topicsView || 'map'}
         onSetView={(v) => onSavePrefs({ ...prefs, topicsView: v })}
-        winter={isWinter() && prefs.winterMap !== false}
+        scenery={(prefs.world || 'meadow') === 'meadow' && isWinter() && prefs.winterMap !== false ? 'winter' : prefs.world || 'meadow'}
         kamiColor={kamiColor}
       />
     );

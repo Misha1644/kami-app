@@ -12,6 +12,7 @@ export const DEFAULT_PREFS = {
   snow: true,         // зимой (1 дек – 10 янв) падают снежинки на главной и на карте тем
   winterMap: true,    // зимой карта тем в снегу: ёлки и сугробы
   topicsView: 'map',  // темы предмета: карта или список
+  world: 'meadow',    // мир карты тем: meadow | space | alien | desert | sea | crystal
 };
 
 export async function loadPrefs() {

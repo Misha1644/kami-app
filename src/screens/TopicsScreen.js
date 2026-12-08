@@ -1,4 +1,4 @@
-// Все темы предмета: карта-тропинка (как в Tutto, зимой — в снегу) или список.
+// Все темы предмета: карта-тропинка (как в Tutto: мир на выбор в профиле, зимой поляна в снегу) или список.
 // Нажатие на тему — карточка с «Учить» и «Проходим сейчас в классе».
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet, Animated, Easing, Modal, useWindowDimensions } from 'react-native';
@@ -12,7 +12,7 @@ import { colors, radius } from '../theme';
 import { learnedCount, subjectByCode } from '../data/content';
 import { tr } from '../i18n';
 
-export default function TopicsScreen({ subjectCode, topics, learned, currentId, onSetCurrent, onStudy, onBack, view = 'map', onSetView, winter, kamiColor }) {
+export default function TopicsScreen({ subjectCode, topics, learned, currentId, onSetCurrent, onStudy, onBack, view = 'map', onSetView, scenery = 'meadow', kamiColor }) {
   const subj = subjectByCode(subjectCode);
   const [picked, setPicked] = useState(null); // тема, на которую нажали на карте
   // Следующая тема: та, что сейчас в классе (если не выучена), иначе первая невыученная.
@@ -80,7 +80,7 @@ export default function TopicsScreen({ subjectCode, topics, learned, currentId, 
       {view === 'map' && topics.length > 0 && (
         <TopicMap
           seed={hashKey(subjectCode)}
-          winter={winter}
+          scenery={scenery}
           topics={topics}
           learned={learned}
           currentId={currentId}
@@ -154,7 +154,7 @@ export default function TopicsScreen({ subjectCode, topics, learned, currentId, 
 const ZIGZAG = [0, 0.22, 0.32, 0.22, 0, -0.22, -0.32, -0.22];
 
 // Поляна с тропинкой; узлы сообщают свои центры, чтобы провести через них тропинку.
-function TopicMap({ seed, winter, topics, learned, currentId, nextId, kamiColor, onPick }) {
+function TopicMap({ seed, scenery, topics, learned, currentId, nextId, kamiColor, onPick }) {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [points, setPoints] = useState({});
   const report = useCallback((index, point) => setPoints((prev) => {
@@ -171,7 +171,7 @@ function TopicMap({ seed, winter, topics, learned, currentId, nextId, kamiColor,
         setSize((o) => (Math.abs(o.width - width) < 1 && Math.abs(o.height - height) < 1 ? o : { width, height }));
       }}
     >
-      <MapScenery width={size.width} height={size.height} points={ordered} winter={winter} seed={seed} />
+      <MapScenery width={size.width} height={size.height} points={ordered} kind={scenery} dark={false} seed={seed} />
       {topics.map((t, i) => (
         <MapNode
           key={t.id}

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, View, Text, Pressable, Switch, StyleSheet } from 'react-native';
 import Kami from '../components/Kami';
+import { MapScenery, WORLDS } from '../components/MapScenery';
 import UserAvatar from '../components/UserAvatar';
 import { BgSwatch } from '../components/Background';
 import ParentalGate from '../components/ParentalGate';
@@ -272,8 +273,31 @@ export default function ProfileScreen({
         <SwitchRow title={tr('Звуки ответов')} note={tr('Звонкий сигнал за верный ответ, мягкий — за ошибку')} value={prefs.sfx !== false} onChange={(v) => onSavePrefs({ ...prefs, sfx: v })} />
         <SwitchRow title={tr('Медленный голос')} note={tr('Для начала так проще расслышать')} value={prefs.slowVoice} onChange={(v) => onSavePrefs({ ...prefs, slowVoice: v })} />
         <SwitchRow title={tr('Упражнения «Скажи вслух»')} note={tr('Выключи, если занимаешься там, где нельзя говорить')} value={prefs.speaking} onChange={(v) => onSavePrefs({ ...prefs, speaking: v })} />
+        <View style={{ gap: 8, paddingVertical: 6 }}>
+          <Text style={styles.worldTitle}>{tr('Мир карты тем')}</Text>
+          <View style={styles.worlds}>
+            {WORLDS.map((w) => {
+              const on = (prefs.world || 'meadow') === w.id;
+              return (
+                <Pressable
+                  key={w.id}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={tr(w.title)}
+                  onPress={() => onSavePrefs({ ...prefs, world: w.id })}
+                  style={[styles.world, on && styles.worldOn]}
+                >
+                  <View style={styles.worldPic}>
+                    <MapScenery width={96} height={64} points={[]} kind={w.id} dark={false} seed={7} preview />
+                  </View>
+                  <Text style={[styles.worldName, on && { color: colors.greenDark }]} numberOfLines={2}>{on ? '✓ ' : ''}{tr(w.title)}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
         <SwitchRow title={tr('Снежинки зимой')} note={tr('С 1 декабря по 10 января на главной и на карте тем падает снег')} value={prefs.snow !== false} onChange={(v) => onSavePrefs({ ...prefs, snow: v })} />
-        <SwitchRow title={tr('Зимняя карта тем')} note={tr('Зимой тропинка в снегу, вокруг ёлки и сугробы')} value={prefs.winterMap !== false} onChange={(v) => onSavePrefs({ ...prefs, winterMap: v })} />
+        <SwitchRow title={tr('Зимняя карта тем')} note={tr('Зимой поляна в снегу: ёлки и сугробы')} value={prefs.winterMap !== false} onChange={(v) => onSavePrefs({ ...prefs, winterMap: v })} />
         {remindersSupported && (
           <SwitchRow title={tr('Напоминание в 19:00')} note={tr('С уроками на завтра и фактом дня')} value={reminders} onChange={onToggleReminders} />
         )}
@@ -378,4 +402,10 @@ const styles = StyleSheet.create({
   plusArrow: { fontSize: 26, color: '#6B3FB8' },
   link: { fontSize: 15, fontWeight: '700', color: colors.green, paddingVertical: 12 },
   danger: { fontSize: 15, fontWeight: '700', color: colors.danger, paddingVertical: 6 },
+  worldTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+  worlds: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  world: { width: 100, padding: 2, borderRadius: 14, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', gap: 4, minHeight: 44 },
+  worldOn: { borderColor: colors.green },
+  worldPic: { width: 96, height: 64, borderRadius: 12, overflow: 'hidden' },
+  worldName: { fontSize: 12, fontWeight: '700', color: colors.text, textAlign: 'center' },
 });
