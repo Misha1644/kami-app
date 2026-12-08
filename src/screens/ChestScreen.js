@@ -26,6 +26,10 @@ const INFO = {
   },
 };
 
+// Повышенный шанс вещи в сундуке за урок (новичкам — первые 7 дней, вернувшимся — 3 дня).
+const BOOST_ODDS = 'Шансы сейчас: 88% — от 1 до 15 монет · 12% — вещь до 500 монет · 0,005% — редкая вещь дороже 500.';
+const BOOST_TITLE = { new: '🎁 Бонус новичка: шанс вещи 12% вместо 1%', back: '🎁 С возвращением! Шанс вещи 12% вместо 1%' };
+
 const KIND_RU = { avatar: 'Аватар', color: 'Цвет Ками', bg: 'Фон' };
 const TILE = 100;      // ширина плитки
 const GAP = 8;
@@ -92,7 +96,7 @@ function Tile({ tile }) {
   );
 }
 
-export default function ChestScreen({ type, left, shopItems = [], onOpen, onEquip, onClose }) {
+export default function ChestScreen({ type, left, shopItems = [], onOpen, onEquip, onClose, boost }) {
   const [phase, setPhase] = useState('ready'); // ready | spinning | opened
   const [showOdds, setShowOdds] = useState(false);
   const [strip, setStrip] = useState([]);
@@ -185,6 +189,7 @@ export default function ChestScreen({ type, left, shopItems = [], onOpen, onEqui
         <Chest type={type} open={phase === 'opened'} size={72} />
         <View style={{ flex: 1 }}>
           <Text style={styles.h1}>{tr(INFO[type].title)}</Text>
+          {type === 'lesson' && !!BOOST_TITLE[boost] && <Text style={styles.boost}>{tr(BOOST_TITLE[boost])}</Text>}
           <Text style={styles.small}>
             {plural(remaining, tr('Остался'), tr('Осталось'), tr('Осталось'))} {remaining} {plural(remaining, tr('сундук'), tr('сундука'), tr('сундуков'))}
           </Text>
@@ -243,7 +248,7 @@ export default function ChestScreen({ type, left, shopItems = [], onOpen, onEqui
         >
           {tr('Шансы выпадения')} {showOdds ? '▴' : 'ⓘ'}
         </Text>
-        {showOdds && <Text style={styles.odds}>{tr(INFO[type].odds)}</Text>}
+        {showOdds && <Text style={styles.odds}>{tr(type === 'lesson' && BOOST_TITLE[boost] ? BOOST_ODDS : INFO[type].odds)}</Text>}
       </View>
     </ScrollView>
   );
@@ -276,4 +281,5 @@ const styles = StyleSheet.create({
   error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
   oddsLink: { fontSize: 13, fontWeight: '700', color: colors.muted, textAlign: 'center', paddingVertical: 8, textDecorationLine: 'underline' },
   odds: { fontSize: 12, color: colors.muted, textAlign: 'center', lineHeight: 17 },
+  boost: { fontSize: 14, fontWeight: '800', color: '#9A4A10', backgroundColor: '#FDEBD9', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, textAlign: 'center', overflow: 'hidden' },
 });

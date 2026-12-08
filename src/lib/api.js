@@ -449,6 +449,24 @@ export async function loadLeague(studentId) {
   if (error) return null;
   return data;
 }
+// Задания дня (040): три задания с наградами, за все три — сундук за урок.
+export async function loadQuests(studentId) {
+  const { data, error } = await supabase.rpc('daily_quests', { p_student: studentId });
+  if (error) return null;
+  return data;
+}
+export async function claimQuest(studentId, questId) {
+  const { data, error } = await supabase.rpc('claim_quest', { p_student: studentId, p_quest: questId });
+  if (error) throw new Error(tr('Не получилось забрать награду. Попробуй ещё раз.'));
+  return data;
+}
+// Повышенный шанс вещи в сундуке за урок: 'new' (новичок) | 'back' (вернулся) | null.
+export async function loadChestBoost(studentId) {
+  const { data, error } = await supabase.rpc('chest_boost', { p_student: studentId });
+  if (error) return null;
+  return data || null;
+}
+
 export async function claimLeagueReward(studentId) {
   const { data, error } = await supabase.rpc('claim_league_reward', { p_student: studentId });
   if (error) throw new Error(tr('Не получилось забрать награду. Попробуй ещё раз.'));

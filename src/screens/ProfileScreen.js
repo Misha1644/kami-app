@@ -296,7 +296,7 @@ export default function ProfileScreen({
             })}
           </View>
         </View>
-        <SwitchRow title={tr('Снежинки зимой')} note={tr('С 1 декабря по 10 января на главной и на карте тем падает снег')} value={prefs.snow !== false} onChange={(v) => onSavePrefs({ ...prefs, snow: v })} />
+        <SwitchRow title={tr('Снежинки зимой')} note={tr('С 1 декабря по 10 января на всех экранах падает снег')} value={prefs.snow !== false} onChange={(v) => onSavePrefs({ ...prefs, snow: v })} />
         <SwitchRow title={tr('Зимняя карта тем')} note={tr('Зимой поляна в снегу: ёлки и сугробы')} value={prefs.winterMap !== false} onChange={(v) => onSavePrefs({ ...prefs, winterMap: v })} />
         {remindersSupported && (
           <SwitchRow title={tr('Напоминание в 19:00')} note={tr('С уроками на завтра и фактом дня')} value={reminders} onChange={onToggleReminders} />

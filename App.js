@@ -48,7 +48,7 @@ import {
   getStudent, loadTopics, loadLearned, loadStreak, recordAnswer, loadWordsToday,
   loadShop, buyItem, equipItem, openChest, myCheers, setFriendsEnabled, CHEERS,
   loadExams, createExam, deleteExam, saveExamScore, loadSchedule, saveScheduleDay, updateStudent, startTrial,
-  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadRewards, claimDailyReward, claimStreakReward, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadCurrentTopics, saveCurrentTopic,
+  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadRewards, claimDailyReward, claimStreakReward, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCurrentTopics, saveCurrentTopic,
   updateGrade, loadDueWords, taskHelpAvailable,
 } from './src/lib/api';
 import { remindersSupported, remindersEnabled, rescheduleReminders, setRemindersEnabled, setReminderHolidays } from './src/lib/reminders';
@@ -96,6 +96,8 @@ export default function App() {
   const [onboarding, setOnboarding] = useState(false); // первые 2 минуты
   const [firstLesson, setFirstLesson] = useState(false);
   const [league, setLeague] = useState(null);
+  const [quests, setQuests] = useState(null); // задания дня
+  const [chestBoost, setChestBoost] = useState(null); // повышенный шанс в сундуке за урок
   const [holidays, setHolidays] = useState([]); // каникулы ученика
   const [dayPath, setDayPath] = useState({}); // путь по дням: какие уроки каких дней пройдены
   const [holidaySession, setHolidaySession] = useState(null); // { title, words, quiz } — каникулярное повторение
@@ -181,6 +183,8 @@ export default function App() {
     ]);
     setDueWords(due);
     loadLeague(id).then(setLeague);
+    loadQuests(id).then(setQuests);
+    loadChestBoost(id).then(setChestBoost);
     loadRewards(id).then((r) => {
       if (!r) return;
       setRewards(r);
@@ -399,6 +403,7 @@ export default function App() {
     }
     if (res?.chest) setStudent((s) => ({ ...s, chests_lesson: (s.chests_lesson || 0) + 1 }));
     setStreakInfo(await loadStreak(studentId));
+    loadQuests(studentId).then(setQuests);
     setDueWords(await loadDueWords(studentId).catch(() => []));
     return res;
   }
@@ -412,6 +417,14 @@ export default function App() {
   }
 
   // Ежедневная награда: сервер выдаёт монеты / заморозку / сундук.
+  // Задание дня: монеты сразу, за все три — сундук за урок.
+  async function onClaimQuest(id) {
+    const res = await claimQuest(studentId, id);
+    setStudent((st) => ({ ...st, coins: res.coins, chests_lesson: res.chests_lesson }));
+    setQuests(await loadQuests(studentId));
+    return res;
+  }
+
   async function onClaimDaily() {
     const res = await claimDailyReward(studentId);
     setStudent((s) => ({ ...s, coins: res.coins, streak_freezes: res.freezes, chests_lesson: res.chests_lesson }));
@@ -598,6 +611,7 @@ export default function App() {
         shopItems={shop?.items || []}
         onOpen={onOpenChest}
         onEquip={onEquip}
+        boost={chestBoost}
         onClose={() => setChestType(null)}
       />
     );
@@ -725,10 +739,13 @@ export default function App() {
           onRefresh={refresh}
         />
       );
-    } else if (tab === 'league' && student.friends_enabled) {
+    } else if (tab === 'league') {
       screen = (
         <LeagueScreen
-          league={league}
+          quests={quests}
+          onReloadQuests={() => loadQuests(studentId).then(setQuests)}
+          onClaimQuest={onClaimQuest}
+          league={student.friends_enabled ? league : { enabled: false }}
           onReload={() => loadLeague(studentId).then(setLeague)}
           onClaim={claimLeague}
           onOpenFriends={() => setShowFriends(true)}
@@ -847,8 +864,8 @@ export default function App() {
         )}
         <View style={{ flex: 1 }}>
           <ErrorBoundary>{screen}</ErrorBoundary>
-          {/* Зимой снежинки на главной и на карте тем (выключаются в профиле). */}
-          {isWinter() && prefs.snow !== false && ((showTabs && tab === 'home') || (!!topicsFor && !lessonTopic)) && <Snow />}
+          {/* Зимой снежинки на всех экранах (выключаются в Профиле → «Снежинки зимой»). */}
+          {isWinter() && prefs.snow !== false && <Snow />}
         </View>
         {showDaily && showTabs && rewards && !rewards.daily.claimed_today && (
           <DailyRewardModal
@@ -861,7 +878,7 @@ export default function App() {
         )}
         {showTabs && (
           <View style={styles.tabs}>
-            {TABS.filter((t) => t.key !== 'league' || student?.friends_enabled).map((t) => {
+            {TABS.map((t) => {
               const active = t.key === tab;
               return (
                 <Pressable
@@ -879,7 +896,7 @@ export default function App() {
                   ) : (
                     <TabIcon name={t.key} color={active ? colors.green : colors.muted} />
                   )}
-                  {t.key === 'league' && !!league?.last_week?.reward && <View style={styles.tabDot} />}
+                  {t.key === 'league' && ((student?.friends_enabled && !!league?.last_week?.reward) || !!quests?.quests?.some((q) => !q.claimed && q.progress >= q.target)) && <View style={styles.tabDot} />}
                   <Text style={[styles.tabText, active && styles.tabTextActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{tr(t.label)}</Text>
                 </Pressable>
               );

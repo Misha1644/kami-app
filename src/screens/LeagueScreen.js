@@ -1,15 +1,102 @@
 // Лига друзей: кто за неделю дал больше верных ответов. Только друзья по коду — общего рейтинга нет.
 // Неделя — с понедельника по воскресенье. За прошлую неделю: 1-е место — сундук со скинами, 2–3-е — сундук за урок.
+// Внизу — задания дня (как в Duolingo): три задания с монетами, за все три — сундук за урок.
+// Задания видны и тем, у кого друзья выключены.
 import { useEffect, useState } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import UserAvatar from '../components/UserAvatar';
 import RewardReveal from '../components/RewardReveal';
-import { Button } from '../components/ui';
+import { Button, ProgressBar } from '../components/ui';
+import { Coin } from '../components/icons';
+import Chest from '../components/Chest';
+import haptic from '../lib/haptics';
 import { colors, radius } from '../theme';
 import { plural } from '../data/content';
 import { tr } from '../i18n';
 
 const MEDAL = ['🥇', '🥈', '🥉'];
+
+// Названия заданий дня (id приходят с сервера, см. quest_pool в миграции 040).
+const QUEST_TITLE = {
+  lesson1: 'Пройди 1 урок',
+  lesson2: 'Пройди 2 урока',
+  lesson3: 'Пройди 3 урока',
+  answers15: 'Дай 15 верных ответов',
+  answers30: 'Дай 30 верных ответов',
+  answers50: 'Дай 50 верных ответов',
+  learn3: 'Выучи 3 новых слова',
+  learn6: 'Выучи 6 новых слов',
+  classroom5: 'Повтори 5 фраз для школы',
+};
+
+function hoursLeft(at) {
+  return Math.max(1, Math.ceil((new Date(at) - Date.now()) / 3600000));
+}
+
+function Quests({ quests, onClaim }) {
+  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState('');
+  const [bonus, setBonus] = useState(false);
+  if (!quests?.quests) return null;
+  const list = quests.quests;
+  const doneCount = list.filter((q) => q.claimed).length;
+  async function claim(id) {
+    setBusy(id); setError('');
+    try {
+      const res = await onClaim(id);
+      haptic.success();
+      if (res?.bonus_chest) setBonus(true);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(null);
+    }
+  }
+  return (
+    <View style={styles.quests}>
+      <View style={styles.questsHead}>
+        <Text style={styles.h2}>🎯 {tr('Задания дня')}</Text>
+        <Text style={styles.small}>{tr('Новые через {0} ч', hoursLeft(quests.resets_at))}</Text>
+      </View>
+      {list.map((q) => {
+        const ready = !q.claimed && q.progress >= q.target;
+        return (
+          <View key={q.id} style={[styles.quest, ready && styles.questReady]} accessible accessibilityLabel={`${tr(QUEST_TITLE[q.id] || q.id)}. ${q.progress} / ${q.target}. ${q.claimed ? tr('Получено') : tr('Награда: {0} монет', q.reward)}`}>
+            <View style={{ flex: 1, gap: 6 }}>
+              <Text style={styles.questTitle}>{tr(QUEST_TITLE[q.id] || q.id)}</Text>
+              <View style={styles.questBarRow}>
+                <View style={{ flex: 1 }}><ProgressBar value={q.progress / q.target} /></View>
+                <Text style={styles.questCount}>{q.progress}/{q.target}</Text>
+              </View>
+            </View>
+            {q.claimed ? (
+              <Text style={styles.questDone}>✓ {tr('Получено')}</Text>
+            ) : ready ? (
+              <Pressable accessibilityRole="button" disabled={busy === q.id} onPress={() => claim(q.id)} style={[styles.questClaim, busy === q.id && { opacity: 0.6 }]}>
+                <Coin size={18} />
+                <Text style={styles.questClaimText}>{tr('Забрать +{0}', q.reward)}</Text>
+              </Pressable>
+            ) : (
+              <View style={styles.questReward}>
+                <Coin size={18} />
+                <Text style={styles.questRewardText}>+{q.reward}</Text>
+              </View>
+            )}
+          </View>
+        );
+      })}
+      <View style={styles.questBonus}>
+        <Chest type="lesson" size={40} />
+        <Text style={[styles.small, { flex: 1 }]}>
+          {quests.all_bonus_claimed || bonus
+            ? tr('Все задания выполнены — сундук за урок уже у тебя! Новые задания завтра.')
+            : tr('Выполни все 3 задания — и получишь сундук за урок. Готово: {0} из 3.', doneCount)}
+        </Text>
+      </View>
+      {!!error && <Text style={styles.error}>{error}</Text>}
+    </View>
+  );
+}
 const MIN = 10; // очков, чтобы участвовать
 
 function daysLeft(endsAt) {
@@ -17,11 +104,11 @@ function daysLeft(endsAt) {
   return Math.max(0, Math.ceil(ms / 86400000));
 }
 
-export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends, onBack }) {
+export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends, onBack, quests, onReloadQuests, onClaimQuest }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [reveal, setReveal] = useState(null);
-  useEffect(() => { onReload?.(); }, []);
+  useEffect(() => { onReload?.(); onReloadQuests?.(); }, []);
 
   if (!league) {
     return (
@@ -37,6 +124,7 @@ export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends,
         {onBack && <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}><Text style={styles.backText}>‹ {tr('Назад')}</Text></Pressable>}
         <Text style={styles.h1}>🏆 {tr('Лига друзей')}</Text>
         <Text style={styles.small}>{tr('Друзья выключены в разделе «Для взрослых». Попроси родителей включить их.')}</Text>
+        <Quests quests={quests} onClaim={onClaimQuest} />
       </ScrollView>
     );
   }
@@ -117,6 +205,7 @@ export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends,
       <Text style={styles.rules}>
         {tr('Очки — верные ответы за неделю (уроки и «Фразы для школы»). Участвуют те, у кого 10+ очков. Награды за прошлую неделю: 🥇 — сундук со скинами, 🥈 и 🥉 — сундук за урок. Видят друг друга только друзья.')}
       </Text>
+      <Quests quests={quests} onClaim={onClaimQuest} />
     </ScrollView>
   );
 }
@@ -142,4 +231,18 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: '700', color: colors.text },
   score: { fontSize: 18, fontWeight: '900', color: colors.text },
   rules: { fontSize: 12, color: colors.muted, lineHeight: 17 },
+  quests: { gap: 10, marginTop: 8 },
+  questsHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
+  h2: { fontSize: 20, fontWeight: '800', color: colors.text },
+  quest: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg || 16, borderWidth: 1, borderColor: colors.border, padding: 14 },
+  questReady: { borderColor: colors.green, borderWidth: 2 },
+  questTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
+  questBarRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  questCount: { fontSize: 12, fontWeight: '700', color: colors.muted, minWidth: 40, textAlign: 'right' },
+  questDone: { fontSize: 13, fontWeight: '800', color: colors.greenDark },
+  questClaim: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.green, borderRadius: 999, paddingHorizontal: 14, minHeight: 44 },
+  questClaimText: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
+  questReward: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  questRewardText: { fontSize: 14, fontWeight: '800', color: colors.text },
+  questBonus: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 16, backgroundColor: colors.track },
 });

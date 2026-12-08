@@ -57,7 +57,7 @@ MODULES = [
                         'updateStudent', 'loadActivity', 'openChest',
                         'CHEERS', 'myFriendCode', 'addFriend', 'friendAction', 'listFriends', 'sendCheer',
                         'myCheers', 'setFriendsEnabled', 'loadExams', 'createExam', 'deleteExam', 'saveExamScore',
-                        'loadWeeklyEmail', 'setWeeklyEmail', 'loadRewards', 'claimDailyReward', 'claimStreakReward', 'loadHolidays', 'addHoliday', 'deleteHoliday', 'recordExtraAnswer', 'completeExtraLesson', 'loadLeague', 'claimLeagueReward', 'loadCurrentTopics', 'saveCurrentTopic']),
+                        'loadWeeklyEmail', 'setWeeklyEmail', 'loadRewards', 'claimDailyReward', 'claimStreakReward', 'loadHolidays', 'addHoliday', 'deleteHoliday', 'recordExtraAnswer', 'completeExtraLesson', 'loadLeague', 'claimLeagueReward', 'loadQuests', 'claimQuest', 'loadChestBoost', 'loadCurrentTopics', 'saveCurrentTopic']),
     ('src/screens/PrivacyScreen.js', ['PrivacyScreen']),
     ('src/screens/AuthScreen.js', ['AuthScreen']),
     ('src/screens/StudentSetupScreen.js', ['StudentSetupScreen']),
