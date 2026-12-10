@@ -28,7 +28,7 @@ export default function HomeScreen({
   onStartTopic, onOpenTask, onOpenSchedule, onOpenChest, exams = [], examsDone = {}, onOpenExams, onStartExam, newCheers = [], cheerLabels = {}, onOpenFriends, refreshing, onRefresh,
   rewards, onOpenStreakRewards, onOpenDaily, onStartHoliday, onOpenClassroom, onOpenLeague, league,
   currentTopics, onOpenTopics, onOpenCurrentTopics, dueCount, onStartReview,
-  dayPath, holidays = [], scenery = 'meadow',
+  dayPath, holidays = [], scenery = 'meadow', onOpenYearReview,
 }) {
   const next = nextSchoolDay();
   const codes = schedule[next.weekday] || [];
@@ -429,6 +429,23 @@ export default function HomeScreen({
 
       {top.map((k) => <View key={k}>{promo(k)}</View>)}
 
+      {/* Итоги года (1 декабря – 31 января): открыть можно сколько угодно раз. */}
+      {!!onOpenYearReview && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr('Итоги {0} года', yearOf())}
+          onPress={onOpenYearReview}
+          style={({ pressed }) => [yrStyles.card, pressed && { transform: [{ scale: 0.98 }] }]}
+        >
+          <Kami size={64} color={kamiColor} mood="excited" />
+          <View style={{ flex: 1 }}>
+            <Text style={yrStyles.title}>{tr('🎉 Итоги {0} года', yearOf())}</Text>
+            <Text style={yrStyles.text}>{tr('Уроки, минуты, серия и слова за год')}</Text>
+          </View>
+          <Text style={yrStyles.go}>›</Text>
+        </Pressable>
+      )}
+
       {/* Путь по дням (как в Duolingo): завтра, послезавтра и дальше — день открывается после предыдущего. */}
       {hasSchedule && !resting && pathDays.length > 0 && (
         <>
@@ -614,4 +631,13 @@ const styles = StyleSheet.create({
   muted: { fontSize: 14, color: colors.muted },
   small: { fontSize: 13, color: colors.muted },
   link: { fontSize: 14, fontWeight: '700', color: colors.green, paddingVertical: 12 },
+});
+
+// Год итогов: в январе — прошлый.
+const yearOf = () => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); };
+const yrStyles = StyleSheet.create({
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#1F7A52', borderRadius: 20, padding: 14, borderBottomWidth: 4, borderBottomColor: '#155A3C' },
+  title: { fontSize: 18, fontWeight: '900', color: '#FFFFFF' },
+  text: { fontSize: 13, fontWeight: '600', color: '#E6F4EC' },
+  go: { fontSize: 30, fontWeight: '800', color: '#FFFFFF' },
 });

@@ -15,6 +15,8 @@ import { teacherFor, KAMI_TEACHER, pickLine } from '../data/teachers';
 import Teacher from '../components/Teacher';
 import Chest from '../components/Chest';
 import RewardReveal from '../components/RewardReveal';
+import KamiCheer, { KAMI_CHEERS } from '../components/KamiCheer';
+import CompareCard from '../components/CompareCard';
 import { LessonProgress, FeedbackSheet, Bounce, ComboCelebration, AlmostBanner, playSfx } from '../components/LessonFx';
 import { speak, setVoiceSpeed, getVoiceSpeed, checkTyped, spokenMatch, phraseTokens, tokenKey, isNearTyped, isNearPhrase } from '../lib/speech';
 import PhraseBuilder from '../components/PhraseBuilder';
@@ -134,7 +136,7 @@ function ListenButtons({ text, lang }) {
   );
 }
 
-export default function LessonScreen({ topics, topicId, review, test, kamiColor, prefs = {}, onSetVoiceSpeed, learned, onSavedChange, onAnswer, onComplete, onClose, onOpenChest, onTestScore }) {
+export default function LessonScreen({ topics, topicId, review, test, kamiColor, prefs = {}, onSetVoiceSpeed, onCompare, learned, onSavedChange, onAnswer, onComplete, onClose, onOpenChest, onTestScore }) {
   // test — пробная контрольная: без карточек и «найди пару», в конце оценка от 0 до 10.
   const quiz = review || test;
   const topic = topics.find((t) => t.id === topicId);
@@ -155,6 +157,8 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   const [combo, setCombo] = useState(0); // верных ответов подряд — для шкалы
   const comboRef = useRef(0);
   const [bestCombo, setBestCombo] = useState(0);
+  const [cheer, setCheer] = useState(null); // Ками хвалит посреди урока: каждые 4 верных ответа
+  const [compare, setCompare] = useState(null); // после урока: «лучше, чем N%»
   const [celebrate, setCelebrate] = useState(null); // { n, key } — празднование 5, 10, 15… подряд
   const [almost, setAlmost] = useState(false); // «Почти получилось!» — показать подсказку
   const [retried, setRetried] = useState(false); // вторая попытка уже дана на этом задании
@@ -210,10 +214,25 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
     }).catch(() => {}).finally(() => setReady(true));
   }, []);
 
+  // Урок закончен: не чаще раза в день Ками рассказывает, насколько ты лучше других (или своих прошлых дней).
+  useEffect(() => {
+    if (phase !== 'done' || !onCompare || test) return;
+    const day = new Date().toISOString().slice(0, 10);
+    AsyncStorage.getItem('kami.compare.shown').then(async (last) => {
+      if (last === day) return;
+      const res = await onCompare();
+      if (res?.pct) { setCompare(res); AsyncStorage.setItem('kami.compare.shown', day).catch(() => {}); }
+    }).catch(() => {});
+  }, [phase]);
+
   // Запоминаем место после каждого шага; урок закончен — забываем.
   useEffect(() => {
     if (!ready || !resumable) return;
-    if (phase === 'done') { AsyncStorage.removeItem(saveKey).catch(() => {}); onSavedChange?.(topicId, false); return; }
+    if (phase === 'done') {
+      AsyncStorage.removeItem(saveKey).catch(() => {});
+      onSavedChange?.(topicId, false);
+      return;
+    }
     if (index === 0 && phase === 'learn') return;
     onSavedChange?.(topicId, true);
     AsyncStorage.setItem(saveKey, JSON.stringify({
@@ -278,6 +297,12 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
     onAnswer(word.id, ok);
     doneSteps.current.add(index); // на это задание уже ответили — при возврате назад не отвечаем повторно
     if (ok) { earnedRef.current += 1; setEarned((c) => c + 1); }
+    // Каждые 4 верных ответа (кроме моментов, когда уже празднуем серию) — Ками хвалит.
+    if (ok && !milestone && earnedRef.current % 4 === 0) {
+      const key = Date.now();
+      setCheer({ key, i: Math.floor(Math.random() * KAMI_CHEERS.length) });
+      setTimeout(() => setCheer((c) => (c && c.key === key ? null : c)), 2600);
+    }
     else { setMistakes((m) => m + 1); if (!test) missedRef.current.add(word.id); }
   }
 
@@ -372,6 +397,7 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   if (phase === 'done') {
     return (
       <View style={[styles.wrap, styles.center]}>
+        {!!compare && !reveal && <CompareCard data={compare} kamiColor={kamiColor} onClose={() => setCompare(null)} />}
         {reveal && (
           <RewardReveal
             item={reveal}
@@ -622,6 +648,7 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
       )}
 
     </ScrollView>
+    {!!cheer && <KamiCheer cheer={cheer} kamiColor={kamiColor} />}
     {celebrate && (
       <ComboCelebration
         key={celebrate.key}

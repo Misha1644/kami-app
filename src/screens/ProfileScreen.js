@@ -58,7 +58,7 @@ function SwitchRow({ title, note, value, onChange }) {
 }
 
 export default function ProfileScreen({
-  world = 'meadow', worldOwned,
+  world = 'meadow', worldOwned, onOpenYearReview,
   student, plan, shop, kamiColor, streak, todayDone, learnedTotal,
   prefs, onSavePrefs, onEquip, onChangeGrade, onUpdateStudent,
   reminders, remindersSupported, onToggleReminders,
@@ -162,6 +162,23 @@ export default function ProfileScreen({
             <Text style={styles.small}>{tr('Добавляй одноклассников по коду и подбадривай их')}</Text>
           </View>
           <Text style={styles.plusArrow}>›</Text>
+        </Pressable>
+      )}
+
+      {/* Итоги года (1 декабря – 31 января): открыть можно сколько угодно раз. */}
+      {!!onOpenYearReview && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr('Итоги {0} года', yearOf())}
+          onPress={onOpenYearReview}
+          style={({ pressed }) => [yrStyles.card, pressed && { transform: [{ scale: 0.98 }] }]}
+        >
+          <Kami size={64} color={kamiColor} mood="excited" />
+          <View style={{ flex: 1 }}>
+            <Text style={yrStyles.title}>{tr('🎉 Итоги {0} года', yearOf())}</Text>
+            <Text style={yrStyles.text}>{tr('Уроки, минуты, серия и слова за год')}</Text>
+          </View>
+          <Text style={yrStyles.go}>›</Text>
         </Pressable>
       )}
 
@@ -462,4 +479,13 @@ const styles = StyleSheet.create({
   worldPic: { width: 96, height: 64, borderRadius: 12, overflow: 'hidden' },
   worldMore: { fontSize: 14, fontWeight: '800', color: colors.green },
   worldName: { fontSize: 12, fontWeight: '700', color: colors.text, textAlign: 'center' },
+});
+
+// Год итогов: в январе — прошлый.
+const yearOf = () => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); };
+const yrStyles = StyleSheet.create({
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#1F7A52', borderRadius: 20, padding: 14, borderBottomWidth: 4, borderBottomColor: '#155A3C' },
+  title: { fontSize: 18, fontWeight: '900', color: '#FFFFFF' },
+  text: { fontSize: 13, fontWeight: '600', color: '#E6F4EC' },
+  go: { fontSize: 30, fontWeight: '800', color: '#FFFFFF' },
 });

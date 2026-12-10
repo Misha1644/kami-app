@@ -1398,3 +1398,58 @@ Hola, ¿qué tal?	Hola, ¿qué tal?	Hola, ¿qué tal?
 Выучи 5 новых слов	Learn 5 new words	تعلّم 5 كلمات جديدة
 Повтори 8 фраз для школы	Practise 8 school phrases	راجع 8 عبارات مدرسية
 Повтори 12 фраз для школы	Practise 12 school phrases	راجع 12 عبارة مدرسية
+Итоги {0} года	{0} year in review	حصاد عام {0}
+🎉 Итоги {0} года	🎉 Your {0} in review	🎉 حصاد عام {0}
+Уроки, минуты, серия и слова за год	Lessons, minutes, streak and words this year	الدروس والدقائق والسلسلة والكلمات خلال العام
+ИТОГИ ГОДА	YEAR IN REVIEW	حصاد العام
+Твой {0} год с Ками	Your {0} with Kami	عامك {0} مع كامي
+Давай посмотрим, чего ты добился!	Let's see what you achieved!	لنرَ ما الذي حققته!
+Статистика на 1 декабря {0} года	Stats as of 1 December {0}	الإحصاءات حتى 1 ديسمبر {0}
+Всё только начинается!	This is just the beginning!	هذه مجرد البداية!
+В этом году ты только познакомился с Ками. Занимайся — и в следующих итогах будет чем гордиться.	This year you just met Kami. Keep practising — next year there will be lots to be proud of.	هذا العام تعرّفت على كامي للتو. واصل التعلّم — وسيكون لديك الكثير لتفخر به في الحصاد القادم.
+УРОКИ	LESSONS	الدروس
+уроков пройдено	lessons completed	درسًا منجزًا
+Каждый урок — шаг к тому, чтобы понимать учителя с первого слова.	Every lesson is a step towards understanding your teacher from the very first word.	كل درس خطوة نحو فهم المعلم من الكلمة الأولى.
+ВРЕМЯ	TIME	الوقت
+минут с Ками	minutes with Kami	دقيقة مع كامي
+Ты сидел в телефоне не зря!	Your screen time was well spent!	وقتك على الهاتف لم يذهب سدى!
+Время мы считаем примерно — по урокам и ответам.	Time is estimated from your lessons and answers.	الوقت تقديري — بحسب الدروس والإجابات.
+ДНИ	DAYS	الأيام
+дней с занятиями	days of practice	يومًا من التعلّم
+Чаще всего ты занимался {0}.	You practised most often {0}.	كنت تتعلّم غالبًا {0}.
+по понедельникам	on Mondays	أيام الاثنين
+по вторникам	on Tuesdays	أيام الثلاثاء
+по средам	on Wednesdays	أيام الأربعاء
+по четвергам	on Thursdays	أيام الخميس
+по пятницам	on Fridays	أيام الجمعة
+по субботам	on Saturdays	أيام السبت
+по воскресеньям	on Sundays	أيام الأحد
+СЕРИЯ	STREAK	السلسلة
+дней подряд — твоя лучшая серия	days in a row — your best streak	يومًا متتاليًا — أفضل سلسلة لك
+Выходные серию не рвут, как и в приложении.	Weekends don't break the streak, just like in the app.	عطلة نهاية الأسبوع لا تقطع السلسلة، كما في التطبيق.
+верных ответов	correct answers	إجابة صحيحة
+Всего верных ответов за год: {0}.	Correct answers this year: {0}.	عدد الإجابات الصحيحة هذا العام: {0}.
+СЛОВА	WORDS	الكلمات
+новых испанских слов	new Spanish words	كلمة إسبانية جديدة
+Больше всего слов — по предмету {0}.	Most of them in {0}.	أكثرها في مادة {0}.
+Каждое из них ты теперь узнаешь на уроке.	You will now recognise each of them in class.	ستتعرّف الآن على كل واحدة منها في الدرس.
+СРЕДИ УЧЕНИКОВ	AMONG STUDENTS	بين الطلاب
+учеников Ками ответили за год меньше тебя	of Kami students answered less than you this year	من طلاب كامي أجابوا أقل منك هذا العام
+Ты в числе самых старательных!	You're one of the hardest workers!	أنت من أكثر الطلاب اجتهادًا!
+Спасибо, что учился с Ками. В новом году будет ещё интереснее!	Thanks for learning with Kami. Next year will be even more fun!	شكرًا لأنك تعلّمت مع كامي. العام الجديد سيكون أكثر متعة!
+Закрыть итоги года	Close year in review	أغلق حصاد العام
+Дальше ›	Next ›	التالي ›
+Отличная работа!	Great job!	عمل رائع!
+Так держать!	Keep it up!	واصل هكذا!
+Ты молодец!	You're doing great!	أحسنت!
+Всё верно, продолжай!	All correct, keep going!	كل شيء صحيح، تابع!
+У тебя отлично получается!	You're really good at this!	أنت تُبدع في هذا!
+Учитель бы тобой гордился!	Your teacher would be proud of you!	سيفخر بك معلمك!
+Сегодня ты дал больше верных ответов, чем {0}% учеников Ками!	Today you gave more correct answers than {0}% of Kami students!	اليوم أجبت إجابات صحيحة أكثر من {0}% من طلاب كامي!
+Ты выучил больше слов, чем {0}% учеников Ками!	You have learned more words than {0}% of Kami students!	تعلّمت كلمات أكثر من {0}% من طلاب كامي!
+Сегодня ты ответил верно больше, чем в {0}% своих прошлых дней!	Today you answered more correctly than on {0}% of your past days!	اليوم أجبت إجابات صحيحة أكثر من {0}% من أيامك السابقة!
+Ты в числе лучших!	You're among the best!	أنت من الأفضل!
+Настоящий знаток!	A real expert!	خبير حقيقي!
+Твой лучший день!	Your best day!	أفضل أيامك!
+Скоро здесь появится сравнение с другими учениками.	Soon you will be compared with other students here.	قريبًا ستظهر هنا مقارنة مع الطلاب الآخرين.
+Ура!	Hooray!	مرحى!

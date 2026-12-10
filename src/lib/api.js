@@ -460,6 +460,19 @@ export async function claimQuest(studentId, questId) {
   if (error) throw new Error(tr('Не получилось забрать награду. Попробуй ещё раз.'));
   return data;
 }
+// После урока: «лучше, чем N% учеников» (или своих прошлых дней). null — нечего показать.
+export async function loadCompareToday(studentId) {
+  const { data, error } = await supabase.rpc('compare_today', { p_student: studentId });
+  if (error) return null;
+  return data || null;
+}
+// Итоги года (с 1 декабря по 31 января; статистика по 30 ноября).
+export async function loadYearReview(studentId) {
+  const { data, error } = await supabase.rpc('year_review', { p_student: studentId });
+  if (error) return null;
+  return data;
+}
+
 // Повышенный шанс вещи в сундуке за урок: 'new' (новичок) | 'back' (вернулся) | null.
 export async function loadChestBoost(studentId) {
   const { data, error } = await supabase.rpc('chest_boost', { p_student: studentId });

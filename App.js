@@ -19,6 +19,7 @@ import { holidayWords, prepWords, nextGrade, HOLIDAY_TITLE } from './src/data/ho
 import { useBackgroundMusic } from './src/lib/music';
 import { KamiHatContext } from './src/components/Kami';
 import { WORLDS } from './src/components/MapScenery';
+import YearReviewScreen from './src/screens/YearReviewScreen';
 import { CLASSROOM_TOPICS, isClassroomTopic } from './src/data/classroom';
 import ClassroomScreen from './src/screens/ClassroomScreen';
 import LeagueScreen from './src/screens/LeagueScreen';
@@ -49,7 +50,7 @@ import {
   getStudent, loadTopics, loadLearned, loadStreak, recordAnswer, loadWordsToday,
   loadShop, buyItem, equipItem, openChest, myCheers, setFriendsEnabled, CHEERS,
   loadExams, createExam, deleteExam, saveExamScore, loadSchedule, saveScheduleDay, updateStudent, startTrial,
-  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadRewards, claimDailyReward, claimStreakReward, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCurrentTopics, saveCurrentTopic,
+  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadRewards, claimDailyReward, claimStreakReward, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadCurrentTopics, saveCurrentTopic,
   updateGrade, loadDueWords, taskHelpAvailable,
 } from './src/lib/api';
 import { remindersSupported, remindersEnabled, rescheduleReminders, setRemindersEnabled, setReminderHolidays } from './src/lib/reminders';
@@ -98,6 +99,7 @@ export default function App() {
   const [firstLesson, setFirstLesson] = useState(false);
   const [league, setLeague] = useState(null);
   const [quests, setQuests] = useState(null); // задания дня
+  const [yearReview, setYearReview] = useState(null); // открытые «Итоги года»
   const [chestBoost, setChestBoost] = useState(null); // повышенный шанс в сундуке за урок
   const [holidays, setHolidays] = useState([]); // каникулы ученика
   const [dayPath, setDayPath] = useState({}); // путь по дням: какие уроки каких дней пройдены
@@ -418,6 +420,13 @@ export default function App() {
   }
 
   // Ежедневная награда: сервер выдаёт монеты / заморозку / сундук.
+  // «Итоги года» — с 1 декабря по 31 января, открывать можно сколько угодно раз.
+  const yearReviewOpen = [11, 0].includes(new Date().getMonth());
+  async function openYearReview() {
+    const r = await loadYearReview(studentId);
+    if (r) setYearReview(r);
+  }
+
   // Задание дня: монеты сразу, за все три — сундук за урок.
   async function onClaimQuest(id) {
     const res = await claimQuest(studentId, id);
@@ -591,6 +600,7 @@ export default function App() {
         kamiColor={kamiColor}
         prefs={prefs}
         onSetVoiceSpeed={(v) => onSavePrefs({ ...prefs, voiceSpeed: v })}
+        onCompare={() => loadCompareToday(studentId)}
         learned={learned}
         onSavedChange={(id, on) => setSavedLessons((m) => (!!m[id] === on ? m : { ...m, [id]: on }))}
         onAnswer={onAnswer}
@@ -779,6 +789,7 @@ export default function App() {
     } else if (tab === 'profile') {
       screen = (
         <ProfileScreen
+          onOpenYearReview={yearReviewOpen ? openYearReview : null}
           world={world}
           worldOwned={worldOwned}
           student={student}
@@ -848,6 +859,7 @@ export default function App() {
           onOpenStreakRewards={() => setShowStreakRewards(true)}
           onOpenDaily={() => setShowDaily(true)}
           dayPath={dayPath}
+          onOpenYearReview={yearReviewOpen ? openYearReview : null}
           holidays={holidays}
           scenery={scenery}
         />
@@ -876,6 +888,7 @@ export default function App() {
           <ErrorBoundary>{screen}</ErrorBoundary>
           {/* Зимой снежинки на всех экранах (выключаются в Профиле → «Снежинки зимой»). */}
           {isWinter() && prefs.snow !== false && <Snow />}
+          {!!yearReview && <YearReviewScreen review={yearReview} topics={allTopics} kamiColor={kamiColor} onClose={() => setYearReview(null)} />}
         </View>
         {showDaily && showTabs && rewards && !rewards.daily.claimed_today && (
           <DailyRewardModal
