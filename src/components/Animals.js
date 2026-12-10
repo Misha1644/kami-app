@@ -7,7 +7,7 @@ const INK = '#1B1F1D';
 // key: { body, inner, bg, ears, ...особенности }
 export const ANIMALS = {
   'cat-grey':   { body: '#98A2B3', inner: '#F2F4F7', bg: '#EEF0F4', ears: 'pointy', nose: '#E0607E', whiskers: true },
-  'cat-black':  { body: '#2B2F3A', inner: '#FFFFFF', bg: '#FFE9D6', ears: 'pointy', nose: '#F38BA8', whiskers: true, eyeColor: '#7BD389' }, // кот-«смокинг»: белая мордочка, зелёные глаза, тёплый фон — не похож на логотипы
+  'cat-black':  { body: '#344054', inner: '#667085', bg: '#E9EBF0', ears: 'pointy', nose: '#F38BA8', whiskers: true, eyeColor: '#F5C443' },
   'cat-white':  { body: '#FFFFFF', inner: '#F9D7E2', bg: '#F3EEF5', ears: 'pointy', nose: '#F38BA8', whiskers: true, outline: true },
   'tiger':      { body: '#F79009', inner: '#FFFFFF', bg: '#FEF0E0', ears: 'round', nose: INK, stripes: true },
   'dog':        { body: '#C8945F', inner: '#F3E2CF', bg: '#F6EEE6', ears: 'floppy', nose: INK, earColor: '#8A5A2E' },
