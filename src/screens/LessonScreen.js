@@ -112,13 +112,15 @@ function shuffle(list) {
   return a;
 }
 
-function SpeakButton({ text, lang, label = tr('Послушать'), slow }) {
+function SpeakButton({ text, lang, label = tr('Послушать'), slow, disabled }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={slow ? tr('Послушать медленно') : label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
       onPress={() => speak(text, { slow, lang })}
-      style={({ pressed }) => [styles.speak, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.speak, pressed && { opacity: 0.7 }, disabled && { opacity: 0.35 }]}
     >
       <Text style={styles.speakText}>{slow ? '🐢' : '🔊'}</Text>
     </Pressable>
@@ -771,7 +773,7 @@ function SpeakExercise({ word, answered, onResult, onSkip }) {
             <Text style={styles.word}>{word.es}</Text>
           )}
           <View style={styles.speakPair}>
-            <SpeakButton text={word.es} lang={word.lang} label={tr('Послушать Ками')} />
+            <SpeakButton text={word.es} lang={word.lang} label={tr('Послушать Ками')} disabled={voice.playing} />
           </View>
         </View>
         <Text style={styles.translation}>{word.ru}</Text>
@@ -813,10 +815,16 @@ function SpeakExercise({ word, answered, onResult, onSkip }) {
           {!!voice.uri && !voice.recording && (
             <>
               <View style={styles.compareRow}>
-                <Pressable accessibilityRole="button" onPress={voice.playMine} style={styles.compareBtn}>
-                  <Text style={styles.compareText}>{tr('▶ Я')}</Text>
+                <Pressable accessibilityRole="button" onPress={voice.playMine} style={[styles.compareBtn, voice.playing && styles.compareOn]}>
+                  <Text style={[styles.compareText, voice.playing && { color: '#FFFFFF' }]}>{voice.playing ? tr('🔈 Играет…') : tr('▶ Я')}</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" onPress={() => speak(word.es, { lang: word.lang })} style={styles.compareBtn}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: voice.playing }}
+                  disabled={voice.playing}
+                  onPress={() => speak(word.es, { lang: word.lang })}
+                  style={[styles.compareBtn, voice.playing && { opacity: 0.35 }]}
+                >
                   <Text style={styles.compareText}>{tr('🔊 Ками')}</Text>
                 </Pressable>
               </View>
@@ -1017,6 +1025,7 @@ const styles = StyleSheet.create({
   micIcon: { fontSize: 26 },
   micText: { fontSize: 17, fontWeight: '800', color: '#FFFFFF' },
   compareRow: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
+  compareOn: { backgroundColor: colors.green },
   compareBtn: { minHeight: 48, minWidth: 110, paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.green, alignItems: 'center', justifyContent: 'center' },
   compareText: { fontSize: 16, fontWeight: '700', color: colors.greenDark },
   link: { fontSize: 15, fontWeight: '700', color: colors.muted, textAlign: 'center', paddingVertical: 12 },

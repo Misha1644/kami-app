@@ -102,6 +102,8 @@ export function useVoiceRecorder() {
   const [recording, setRecording] = useState(false);
   const [uri, setUri] = useState(null);
   const [error, setError] = useState(null);
+  const [playing, setPlaying] = useState(false); // звучит своя запись — Ками в это время не включаем
+  const playTimer = useRef(null);
 
   useEffect(() => () => {
     try { player.current?.remove(); } catch (e) { /* ignore */ }
@@ -153,11 +155,24 @@ export function useVoiceRecorder() {
         player.current.__uri = uri;
       }
       const p = player.current;
+      if (!p.__listening) {
+        p.__listening = true;
+        try {
+          p.addListener?.('playbackStatusUpdate', (st) => {
+            if (st?.didJustFinish) { clearTimeout(playTimer.current); setPlaying(false); }
+          });
+        } catch (e) { /* без слушателя сработает таймер */ }
+      }
+      setPlaying(true);
+      // Запасной выход: запись короткая — через длительность (или 6 с) кнопки снова доступны.
+      clearTimeout(playTimer.current);
+      const ms = Math.max(1500, Math.min(15000, ((p.duration || 6) + 0.4) * 1000));
+      playTimer.current = setTimeout(() => setPlaying(false), ms);
       Promise.resolve(p.seekTo?.(0)).catch(() => {}).finally(() => p.play());
     } catch (e) {
       setError(tr('Не получилось воспроизвести запись.'));
     }
   }
 
-  return { recording, uri, error, start, stop, playMine };
+  return { recording, uri, error, start, stop, playMine, playing };
 }
