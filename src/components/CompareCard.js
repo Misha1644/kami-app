@@ -21,6 +21,7 @@ export const LESSON_FACTS = {
   week_days: { title: 'Ты занимаешься регулярно!', text: 'Дней с уроками на этой неделе: {0}.', label: 'дней на неделе', color: '#9B6BFF' },
   total_lessons: { title: 'Ещё один урок позади!', text: 'Всего пройдено уроков: {0}.', label: 'уроков всего', color: '#3D7BF2' },
   streak: { title: 'Серия растёт!', text: 'Ты занимаешься {0} дней подряд.', label: 'дней подряд 🔥', color: '#E9534A' },
+  lesson_result: { title: 'Урок пройден!', text: 'Точность в этом уроке: {0}%.', label: 'точность урока', color: '#2E9E6B' },
   accuracy_today: { title: 'Меткие ответы!', text: '{0}% ответов сегодня — верные.', label: 'верных ответов', color: '#2E9E6B' },
 };
 
@@ -38,7 +39,16 @@ export async function pickFact(facts) {
   return pick;
 }
 
-export default function CompareCard({ data, kamiColor, onClose }) {
+// Похвала или поддержка — по точности этого урока.
+function cheerFor(acc) {
+  if (acc == null) return null;
+  if (acc >= 90) return { text: 'Почти без ошибок — ты супер!', color: '#2E9E6B' };
+  if (acc >= 70) return { text: 'Хорошая работа! Ещё чуть-чуть — и будет идеально.', color: '#3D7BF2' };
+  return { text: 'Ошибки — это нормально. Повторим трудные слова — и всё получится!', color: '#E07A1F' };
+}
+
+export default function CompareCard({ data, kamiColor, accuracy, onClose }) {
+  const cheer = cheerFor(accuracy);
   const f = LESSON_FACTS[data.kind];
   const big = data.pct != null ? data.pct : data.value;
   const pop = useRef(new Animated.Value(0)).current;
@@ -78,6 +88,7 @@ export default function CompareCard({ data, kamiColor, onClose }) {
             <Text style={[styles.statHead, { backgroundColor: f.color }]}>{tr(f.label).toUpperCase()}</Text>
             <Text style={[styles.big, { color: f.color }]}>{shown}{data.pct != null ? '%' : ''}</Text>
           </View>
+          {!!cheer && <Text style={[styles.cheer, { color: cheer.color }]}>{tr(cheer.text)}</Text>}
           {data.kind === 'self' && <Text style={styles.note}>{tr('Скоро здесь появится сравнение с другими учениками.')}</Text>}
         </View>
         <View style={styles.bottom}>
@@ -93,6 +104,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, gap: 14 },
   bubble: { backgroundColor: '#FFFFFF', borderRadius: 22, borderWidth: 2, borderColor: colors.border, paddingHorizontal: 20, paddingVertical: 16, gap: 6, maxWidth: 340 },
   tail: { position: 'absolute', bottom: -10, alignSelf: 'center', width: 18, height: 18, backgroundColor: '#FFFFFF', borderRightWidth: 2, borderBottomWidth: 2, borderColor: colors.border, transform: [{ rotate: '45deg' }] },
+  cheer: { fontSize: 17, fontWeight: '800', textAlign: 'center', maxWidth: 320 },
   title: { fontSize: 22, fontWeight: '900', color: colors.text, textAlign: 'center' },
   text: { fontSize: 17, lineHeight: 24, fontWeight: '600', color: colors.text, textAlign: 'center' },
   stat: { borderWidth: 2, borderRadius: 18, overflow: 'hidden', minWidth: 180, alignItems: 'center' },

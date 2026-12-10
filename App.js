@@ -390,6 +390,8 @@ export default function App() {
     setLessonTopic('holiday');
   }
 
+  const [lessonChest, setLessonChest] = useState(false);
+  const lessonChestAfter = useRef(null);
   async function onCompleteLesson(topicId) {
     await pendingAnswer.current; // сначала дождаться записи последнего ответа
     if (isClassroomTopic(topicId)) {
@@ -616,9 +618,28 @@ export default function App() {
           setFirstLesson(false);
           setLessonTopic(null);
         }}
-        onOpenChest={() => { setLessonTopic(null); setExamSession(null); setHolidaySession(null); setFirstLesson(false); setChestType('lesson'); }}
+        onOpenChest={(after) => { lessonChestAfter.current = after; setLessonChest(true); }}
       />
     );
+    // Сундук за урок открывается поверх урока: после него урок покажет статистику, а не главную.
+    if (lessonChest) {
+      screen = (
+        <View style={{ flex: 1 }}>
+          {screen}
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: bg.color || colors.bg }]}>
+            <ChestScreen
+              type="lesson"
+              left={student.chests_lesson}
+              shopItems={shop?.items || []}
+              onOpen={onOpenChest}
+              onEquip={onEquip}
+              boost={chestBoost}
+              onClose={() => { setLessonChest(false); const f = lessonChestAfter.current; lessonChestAfter.current = null; f?.(); }}
+            />
+          </View>
+        </View>
+      );
+    }
   } else if (chestType) {
     screen = (
       <ChestScreen

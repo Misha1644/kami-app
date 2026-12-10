@@ -162,7 +162,6 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   const [cheer, setCheer] = useState(null); // похвала Ками на весь экран между заданиями
   const pendingCheer = useRef(null);
   const pendingChest = useRef(false);
-  const showRewardRef = useRef(null); // сундук за урок — показать после экрана с фактом
   const [compare, setCompare] = useState(null); // после урока: «лучше, чем N%»
   const [celebrate, setCelebrate] = useState(null); // { n, key } — празднование 5, 10, 15… подряд
   const [almost, setAlmost] = useState(false); // «Почти получилось!» — показать подсказку
@@ -324,28 +323,41 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
     record(r !== 'wrong');
   }
 
+  // После урока: награда (монеты + сундук) → открыть сундук прямо здесь → статистика и слова Ками → итог урока.
+  const factShown = useRef(false);
+  const factRef = useRef(null);
+  const [chestOpened, setChestOpened] = useState(false);
+  function lessonAccuracy() {
+    return Math.round(((words.length - Math.min(mistakes, words.length)) / Math.max(1, words.length)) * 100);
+  }
+  function showFact() {
+    if (factShown.current) return;
+    factShown.current = true;
+    setCompare(factRef.current || { kind: 'lesson_result', pct: lessonAccuracy() });
+  }
+  function openChestHere() {
+    setChestOpened(true);
+    onOpenChest?.(() => showFact()); // после экрана сундука — статистика
+  }
+  const chestChosen = useRef(false);
+
   function finish() {
     setPhase('done');
     if (test) onTestScore?.(Math.round(((words.length - mistakes) / Math.max(1, words.length)) * 100));
-    const showReward = (chest) => {
-      const coins = earnedRef.current;
-      if (!coins && !chest) return;
-      setReveal({
-        id: `lesson-${Date.now()}`, kind: 'pack', chestType: 'lesson',
-        coins, chests: chest ? 1 : 0,
-        headline: test ? tr('КОНТРОЛЬНАЯ СДАНА!') : review ? tr('ПОВТОРЕНИЕ ГОТОВО!') : tr('ТЕМА ГОТОВА!'),
-      });
-    };
-    showRewardRef.current = showReward;
-    // После урока: сначала Ками с фактом о твоих успехах (каждый раз другим), потом награда и сундук.
     Promise.resolve(onComplete?.(topic.id))
       .catch(() => null)
       .then(async (res) => {
-        if (res?.chest) setGotChest(true);
-        pendingChest.current = !!res?.chest;
-        const fact = !test && onLessonFacts ? await pickFact(await onLessonFacts().catch(() => null)) : null;
-        if (fact) setCompare(fact);
-        else showReward(!!res?.chest);
+        const chest = !!res?.chest;
+        if (chest) setGotChest(true);
+        pendingChest.current = chest;
+        factRef.current = !test && onLessonFacts ? await pickFact(await onLessonFacts().catch(() => null)) : null;
+        const coins = earnedRef.current;
+        if (!coins && !chest) { showFact(); return; }
+        setReveal({
+          id: `lesson-${Date.now()}`, kind: 'pack', chestType: 'lesson',
+          coins, chests: chest ? 1 : 0,
+          headline: test ? tr('КОНТРОЛЬНАЯ СДАНА!') : review ? tr('ПОВТОРЕНИЕ ГОТОВО!') : tr('ТЕМА ГОТОВА!'),
+        });
       });
   }
 
@@ -403,12 +415,16 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   if (phase === 'done') {
     return (
       <View style={[styles.wrap, styles.center]}>
-        {!!compare && <CompareCard data={compare} kamiColor={kamiColor} onClose={() => { setCompare(null); showRewardRef.current?.(pendingChest.current); }} />}
+        {!!compare && <CompareCard data={compare} accuracy={lessonAccuracy()} kamiColor={kamiColor} onClose={() => setCompare(null)} />}
         {reveal && (
           <RewardReveal
             item={reveal}
-            action={reveal.chests && onOpenChest ? { title: tr('Открыть сундук'), onPress: onOpenChest } : null}
-            onClose={() => setReveal(null)}
+            action={reveal.chests && onOpenChest ? { title: tr('Открыть сундук'), onPress: () => { chestChosen.current = true; openChestHere(); } } : null}
+            onClose={() => {
+              setReveal(null);
+              // «Круто!» без сундука — сразу статистика (кнопка сундука вызывает onClose раньше своего действия).
+              setTimeout(() => { if (!chestChosen.current) showFact(); }, 0);
+            }}
           />
         )}
         <Teacher teacher={teacher} size={140} kamiColor={kamiColor} mood="excited" />
@@ -443,8 +459,8 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
             <View style={styles.statRow}><Coin size={20} /><Text style={styles.statValue}>+{earned}</Text></View>
           </View>
         </View>
-        {gotChest && (
-          <Pressable accessibilityRole="button" onPress={onOpenChest} style={styles.chestGift}>
+        {gotChest && !chestOpened && (
+          <Pressable accessibilityRole="button" onPress={openChestHere} style={styles.chestGift}>
             <Chest type="lesson" size={64} />
             <View style={{ flex: 1 }}>
               <Text style={styles.chestTitle}>{tr('+1 сундук!')}</Text>
@@ -453,8 +469,8 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
           </Pressable>
         )}
         <View style={{ alignSelf: 'stretch', gap: 8 }}>
-          {gotChest && <Button title={tr('Открыть сундук')} onPress={onOpenChest} />}
-          <Button title={tr('На главную')} variant={gotChest ? 'secondary' : 'primary'} onPress={onClose} />
+          {gotChest && !chestOpened && <Button title={tr('Открыть сундук')} onPress={openChestHere} />}
+          <Button title={tr('На главную')} variant={gotChest && !chestOpened ? 'secondary' : 'primary'} onPress={onClose} />
         </View>
       </View>
     );
