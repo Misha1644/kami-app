@@ -328,11 +328,11 @@ export default function ProfileScreen({
         <View style={{ gap: 8 }}>
           <Text style={styles.label}>{tr('Скорость голоса учителя')}</Text>
           <Chips
-            options={[{ value: 'slow', label: tr('🐢 Медленно') }, { value: 'normal', label: tr('Обычно') }, { value: 'fast', label: tr('🐇 Быстрее') }]}
+            options={[{ value: 'normal', label: tr('1× Обычно') }, { value: 'slow', label: tr('🐢 Чуть медленнее') }, { value: 'verySlow', label: tr('🐌 Очень медленно') }]}
             value={prefs.voiceSpeed || 'normal'}
             onChange={(v) => { onSavePrefs({ ...prefs, voiceSpeed: v }); setVoiceSpeed(v); speak(tr('Hola, ¿qué tal?')); }}
           />
-          <Text style={styles.small}>{tr('Для начала медленнее проще расслышать. Менять можно и прямо в уроке.')}</Text>
+          <Text style={styles.small}>{tr('«Очень медленно» — каждое слово тянется, чтобы расслышать все звуки. Менять можно и прямо в уроке.')}</Text>
         </View>
         <SwitchRow title={tr('Упражнения «Скажи вслух»')} note={tr('Выключи, если занимаешься там, где нельзя говорить')} value={prefs.speaking} onChange={(v) => onSavePrefs({ ...prefs, speaking: v })} />
         <View style={{ gap: 8, paddingVertical: 6 }}>

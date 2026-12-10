@@ -6,7 +6,7 @@ const KEY = 'kami.prefs';
 export const DEFAULT_PREFS = {
   autoplay: true,     // сразу озвучивать новое слово
   speaking: true,     // упражнения «Скажи вслух»
-  voiceSpeed: 'normal', // скорость голоса учителя: slow | normal | fast
+  voiceSpeed: 'normal', // скорость голоса учителя: normal | slow | verySlow
   sfx: true,          // звуки верного / неверного ответа
   music: true,        // фоновая музыка в меню (быстрая кнопка 🔇 на главной)
   snow: true,         // зимой (1 дек – 10 янв) падают снежинки на главной и на карте тем
@@ -20,6 +20,7 @@ export async function loadPrefs() {
     const saved = JSON.parse((await AsyncStorage.getItem(KEY)) || '{}');
     // Раньше был переключатель «Медленный голос» — переносим его в новую настройку.
     if (!saved.voiceSpeed && saved.slowVoice) saved.voiceSpeed = 'slow';
+    if (saved.voiceSpeed === 'fast') saved.voiceSpeed = 'normal'; // «быстрее» больше нет
     const p = { ...DEFAULT_PREFS, ...saved };
     setVoiceSpeed(p.voiceSpeed);
     return p;

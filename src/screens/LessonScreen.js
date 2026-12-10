@@ -49,9 +49,9 @@ function pickLessonWords(all, learned, plain) {
 }
 
 // Подтверждение выхода из урока.
-const SPEED_ORDER = ['slow', 'normal', 'fast'];
-const SPEED_ICON = { slow: '🐢', normal: '1×', fast: '🐇' };
-const SPEED_NAME = { slow: 'медленно', normal: 'обычно', fast: 'быстрее' };
+const SPEED_ORDER = ['normal', 'slow', 'verySlow'];
+const SPEED_ICON = { normal: '1×', slow: '🐢', verySlow: '🐌' };
+const SPEED_NAME = { normal: 'обычно', slow: 'чуть медленнее', verySlow: 'очень медленно' };
 
 function ExitDialog({ resumable, onStay, onLeave }) {
   return (
@@ -489,7 +489,7 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
         <Text style={[styles.caps, { flex: 1 }]}>
           {test ? tr('ПРОБНАЯ КОНТРОЛЬНАЯ · {0}', topic.subject.toUpperCase()) : review ? tr('ПОВТОРЕНИЕ') : `${topic.subject.toUpperCase()} · ${topic.title.toUpperCase()}`}
         </Text>
-        {/* Скорость голоса учителя: три маленькие кнопки 🐢 · 1× · 🐇; выбор сразу озвучивает слово. */}
+        {/* Скорость голоса учителя: три маленькие кнопки 1× · 🐢 · 🐌; выбор сразу озвучивает слово. */}
         <View style={styles.speedGroup} accessibilityRole="radiogroup" accessibilityLabel={tr('Скорость голоса учителя')}>
           {SPEED_ORDER.map((sp) => {
             const on = voiceSpeed === sp;
