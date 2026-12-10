@@ -102,8 +102,19 @@ export default function HomeScreen({
   const top = promos.slice(0, 2);
   const rest = promos.slice(2);
 
-  // Урок на сегодня: до 6 новых слов первой незаконченной темы (так же выбирает и сам урок).
-  const heroTopic = firstUnfinished;
+  // Урок на сегодня — следующий непройденный урок на «Пути по дням»: пройденный урок больше не предлагаем.
+  // Все уроки на ближайшие дни пройдены — карточка «Всё пройдено!» (можно повторить слова).
+  let pathNext = null;
+  for (const day of pathDays) {
+    const done = (dayPath || {})[day.date] || [];
+    const code = day.codes.find((c) => !done.includes(c));
+    if (code) { pathNext = { day, code, index: day.codes.indexOf(code) }; break; }
+  }
+  const pathAllDone = pathDays.length > 0 && !pathNext;
+  const heroTopic = pathDays.length ? (pathNext ? currentFor(pathNext.code) : null) : firstUnfinished;
+  const heroLabel = pathNext && pathNext.day !== pathDays[0]
+    ? tr('Можно заниматься на {0}', pathNext.day.onLabel)
+    : streakInfo.today_done ? tr('Следующий урок на {0}', pathNext ? pathNext.day.onLabel : tr('завтра')) : tr('Урок на сегодня');
   const heroLeft = heroTopic ? heroTopic.words.length - learnedCount(heroTopic, learned) : 0;
   const heroWords = heroTopic ? Math.min(6, heroLeft || 6) : 0;
   const heroMinutes = Math.max(2, Math.round(heroWords * 0.8));
@@ -412,13 +423,23 @@ export default function HomeScreen({
       })()
       ) : heroTopic ? (
         <Pressable accessibilityRole="button" onPress={() => onStartTopic(heroTopic.id)} style={styles.hero}>
-          <Text style={styles.heroLabel}>{streakInfo.today_done ? tr('Ещё урок?') : tr('Урок на сегодня')}</Text>
+          <Text style={styles.heroLabel}>{heroLabel}</Text>
           <Text style={styles.heroTitle} numberOfLines={2}>{subjectByCode(heroTopic.subjectCode).es}: {heroTopic.title}</Text>
           <Text style={styles.heroText}>
             {tr('{0} {1} · ~{2} мин', heroWords, plural(heroWords, tr('слово'), tr('слова'), tr('слов')), heroMinutes)}
           </Text>
+          {!!pathNext && pathNext.day.codes.length > 1 && (
+            <Text style={styles.heroText}>{tr('Урок {0} из {1} на {2}', pathNext.index + 1, pathNext.day.codes.length, pathNext.day.onLabel)}</Text>
+          )}
           <Button title={heroSaved ? tr('Продолжить урок') : tr('Начать урок')} onPress={() => onStartTopic(heroTopic.id)} />
         </Pressable>
+      ) : pathAllDone ? (
+        <View style={styles.hero}>
+          <Text style={styles.heroLabel}>{tr('Готово!')}</Text>
+          <Text style={styles.heroTitle}>🎉 {tr('Все уроки на ближайшие дни пройдены')}</Text>
+          <Text style={styles.heroText}>{tr('Ты готов к школе на {0} дней вперёд. Можно повторить слова или отдохнуть.', pathDays.length)}</Text>
+          {dueCount > 0 && onStartReview && <Button title={tr('Повторить слова')} onPress={onStartReview} />}
+        </View>
       ) : subjects.length === 0 ? (
         <View style={styles.hero}>
           <Text style={styles.heroTitle}>📅 {tr('{0} в расписании нет уроков', next.label)}</Text>
