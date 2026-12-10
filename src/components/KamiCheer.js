@@ -15,7 +15,7 @@ export const KAMI_CHEERS = [
   ['¡Fantástico!', 'Учитель бы тобой гордился!'],
 ];
 
-export default function KamiCheer({ cheer, kamiColor }) {
+export default function KamiCheer({ cheer, kamiColor, raised }) {
   const v = useRef(new Animated.Value(0)).current;
   const wave = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function KamiCheer({ cheer, kamiColor }) {
   if (!cheer) return null;
   const [es, ru] = KAMI_CHEERS[cheer.i % KAMI_CHEERS.length];
   return (
-    <View pointerEvents="none" style={styles.wrap} accessibilityLiveRegion="polite">
+    <View pointerEvents="none" style={[styles.wrap, raised && { bottom: 250 }]} accessibilityLiveRegion="polite">
       <Animated.View
         style={[styles.row, {
           opacity: v,

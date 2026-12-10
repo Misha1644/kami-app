@@ -20,13 +20,16 @@ const SFX = {
   combo: require('../../assets/sfx/combo.m4a'),
 };
 const players = {};
+// Звук ответа. Раньше перемотка и запуск шли одновременно, и иногда звук не играл
+// (особенно если прошлый ещё звучал). Теперь — по два плеера на звук, по очереди, и запуск после перемотки.
 export function playSfx(name) {
   try {
-    if (!players[name]) players[name] = createAudioPlayer(SFX[name]);
-    const p = players[name];
+    if (!players[name]) players[name] = { list: [createAudioPlayer(SFX[name]), createAudioPlayer(SFX[name])], next: 0 };
+    const slot = players[name];
+    const p = slot.list[slot.next];
+    slot.next = (slot.next + 1) % slot.list.length;
     p.volume = 0.7;
-    p.seekTo(0);
-    Promise.resolve(p.play()).catch(() => {});
+    Promise.resolve(p.seekTo(0)).catch(() => {}).then(() => p.play()).catch(() => {});
   } catch (e) { /* без звука — не страшно */ }
 }
 

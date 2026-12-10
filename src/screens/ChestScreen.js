@@ -189,7 +189,6 @@ export default function ChestScreen({ type, left, shopItems = [], onOpen, onEqui
         <Chest type={type} open={phase === 'opened'} size={72} />
         <View style={{ flex: 1 }}>
           <Text style={styles.h1}>{tr(INFO[type].title)}</Text>
-          {type === 'lesson' && !!BOOST_TITLE[boost] && <Text style={styles.boost}>{tr(BOOST_TITLE[boost])}</Text>}
           <Text style={styles.small}>
             {plural(remaining, tr('Остался'), tr('Осталось'), tr('Осталось'))} {remaining} {plural(remaining, tr('сундук'), tr('сундука'), tr('сундуков'))}
           </Text>
