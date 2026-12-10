@@ -15,8 +15,8 @@ import { teacherFor, KAMI_TEACHER, pickLine } from '../data/teachers';
 import Teacher from '../components/Teacher';
 import Chest from '../components/Chest';
 import RewardReveal from '../components/RewardReveal';
-import KamiCheer, { KAMI_CHEERS } from '../components/KamiCheer';
-import CompareCard from '../components/CompareCard';
+import { KamiCheerScreen, KAMI_CHEERS } from '../components/KamiCheer';
+import CompareCard, { pickFact } from '../components/CompareCard';
 import { LessonProgress, FeedbackSheet, Bounce, ComboCelebration, AlmostBanner, playSfx } from '../components/LessonFx';
 import { speak, setVoiceSpeed, getVoiceSpeed, checkTyped, spokenMatch, phraseTokens, tokenKey, isNearTyped, isNearPhrase } from '../lib/speech';
 import PhraseBuilder from '../components/PhraseBuilder';
@@ -136,7 +136,7 @@ function ListenButtons({ text, lang }) {
   );
 }
 
-export default function LessonScreen({ topics, topicId, review, test, kamiColor, prefs = {}, onSetVoiceSpeed, onCompare, learned, onSavedChange, onAnswer, onComplete, onClose, onOpenChest, onTestScore }) {
+export default function LessonScreen({ topics, topicId, review, test, kamiColor, prefs = {}, onSetVoiceSpeed, onLessonFacts, learned, onSavedChange, onAnswer, onComplete, onClose, onOpenChest, onTestScore }) {
   // test — пробная контрольная: без карточек и «найди пару», в конце оценка от 0 до 10.
   const quiz = review || test;
   const topic = topics.find((t) => t.id === topicId);
@@ -157,9 +157,11 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   const [combo, setCombo] = useState(0); // верных ответов подряд — для шкалы
   const comboRef = useRef(0);
   const [bestCombo, setBestCombo] = useState(0);
-  const [cheer, setCheer] = useState(null); // Ками хвалит посреди урока: каждые 4 верных ответа
+  const [cheer, setCheer] = useState(null); // похвала Ками на весь экран между заданиями
+  const pendingCheer = useRef(null);
+  const pendingChest = useRef(false);
+  const showRewardRef = useRef(null); // сундук за урок — показать после экрана с фактом
   const [compare, setCompare] = useState(null); // после урока: «лучше, чем N%»
-  const [rewardDone, setRewardDone] = useState(false); // награда за урок показана и закрыта
   const [celebrate, setCelebrate] = useState(null); // { n, key } — празднование 5, 10, 15… подряд
   const [almost, setAlmost] = useState(false); // «Почти получилось!» — показать подсказку
   const [retried, setRetried] = useState(false); // вторая попытка уже дана на этом задании
@@ -214,17 +216,6 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
       }
     }).catch(() => {}).finally(() => setReady(true));
   }, []);
-
-  // Урок закончен: не чаще раза в день Ками рассказывает, насколько ты лучше других (или своих прошлых дней).
-  useEffect(() => {
-    if (phase !== 'done' || !rewardDone || !onCompare || test) return;
-    const day = new Date().toISOString().slice(0, 10);
-    AsyncStorage.getItem('kami.compare.shown').then(async (last) => {
-      if (last === day) return;
-      const res = await onCompare();
-      if (res?.pct) { setCompare(res); AsyncStorage.setItem('kami.compare.shown', day).catch(() => {}); }
-    }).catch(() => {});
-  }, [phase, rewardDone]);
 
   // Запоминаем место после каждого шага; урок закончен — забываем.
   useEffect(() => {
@@ -298,11 +289,9 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
     onAnswer(word.id, ok);
     doneSteps.current.add(index); // на это задание уже ответили — при возврате назад не отвечаем повторно
     if (ok) { earnedRef.current += 1; setEarned((c) => c + 1); }
-    // Ками хвалит 1–2 раза за урок: на 3-м и 7-м верном ответе.
+    // Ками хвалит 1–2 раза за урок (3-й и 7-й верный ответ): после «Дальше» — на весь экран.
     if (ok && (earnedRef.current === 3 || earnedRef.current === 7)) {
-      const key = Date.now();
-      setCheer({ key, i: Math.floor(Math.random() * KAMI_CHEERS.length) });
-      setTimeout(() => setCheer((c) => (c && c.key === key ? null : c)), 2600);
+      pendingCheer.current = { key: Date.now(), i: Math.floor(Math.random() * KAMI_CHEERS.length) };
     }
     else { setMistakes((m) => m + 1); if (!test) missedRef.current.add(word.id); }
   }
@@ -338,16 +327,24 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
     if (test) onTestScore?.(Math.round(((words.length - mistakes) / Math.max(1, words.length)) * 100));
     const showReward = (chest) => {
       const coins = earnedRef.current;
-      if (!coins && !chest) { setRewardDone(true); return; }
+      if (!coins && !chest) return;
       setReveal({
         id: `lesson-${Date.now()}`, kind: 'pack', chestType: 'lesson',
         coins, chests: chest ? 1 : 0,
         headline: test ? tr('КОНТРОЛЬНАЯ СДАНА!') : review ? tr('ПОВТОРЕНИЕ ГОТОВО!') : tr('ТЕМА ГОТОВА!'),
       });
     };
+    showRewardRef.current = showReward;
+    // После урока: сначала Ками с фактом о твоих успехах (каждый раз другим), потом награда и сундук.
     Promise.resolve(onComplete?.(topic.id))
-      .then((res) => { if (res?.chest) setGotChest(true); showReward(!!res?.chest); })
-      .catch(() => showReward(false));
+      .catch(() => null)
+      .then(async (res) => {
+        if (res?.chest) setGotChest(true);
+        pendingChest.current = !!res?.chest;
+        const fact = !test && onLessonFacts ? await pickFact(await onLessonFacts().catch(() => null)) : null;
+        if (fact) setCompare(fact);
+        else showReward(!!res?.chest);
+      });
   }
 
   // Выход: если урок уже начат — спросить (прогресс сохранится).
@@ -367,6 +364,12 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   }
 
   function next() {
+    // Сначала — похвала Ками на весь экран (если заслужена), потом следующее задание.
+    if (pendingCheer.current) {
+      setCheer(pendingCheer.current);
+      pendingCheer.current = null;
+      return;
+    }
     // Ошибки — ещё раз в конце урока (как в Duolingo), один раз: так слово всё же можно выучить в этом уроке.
     const redo = index + 1 >= words.length && !test && !redoneRef.current
       ? words.filter((w, i) => missedRef.current.has(w.id) && words.findIndex((x) => x.id === w.id) === i)
@@ -398,12 +401,12 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   if (phase === 'done') {
     return (
       <View style={[styles.wrap, styles.center]}>
-        {!!compare && !reveal && <CompareCard data={compare} kamiColor={kamiColor} onClose={() => setCompare(null)} />}
+        {!!compare && <CompareCard data={compare} kamiColor={kamiColor} onClose={() => { setCompare(null); showRewardRef.current?.(pendingChest.current); }} />}
         {reveal && (
           <RewardReveal
             item={reveal}
             action={reveal.chests && onOpenChest ? { title: tr('Открыть сундук'), onPress: onOpenChest } : null}
-            onClose={() => { setReveal(null); setRewardDone(true); }}
+            onClose={() => setReveal(null)}
           />
         )}
         <Teacher teacher={teacher} size={140} kamiColor={kamiColor} mood="excited" />
@@ -464,6 +467,11 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
         {askExit && <ExitDialog resumable={resumable} onStay={() => setAskExit(false)} onLeave={onClose} />}
       </View>
     );
+  }
+
+  // Похвала Ками на весь экран между заданиями.
+  if (cheer) {
+    return <KamiCheerScreen cheer={cheer} kamiColor={kamiColor} ContinueButton={Button} onContinue={() => { setCheer(null); next(); }} />;
   }
 
   const correctNow = verdict === 'right';
@@ -668,7 +676,6 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
         onNext={next}
       />
     )}
-    {!!cheer && <KamiCheer cheer={cheer} kamiColor={kamiColor} raised={showSheet} />}
     {askExit && <ExitDialog resumable={resumable} onStay={() => setAskExit(false)} onLeave={onClose} />}
     </View>
   );

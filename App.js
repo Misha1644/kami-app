@@ -50,7 +50,7 @@ import {
   getStudent, loadTopics, loadLearned, loadStreak, recordAnswer, loadWordsToday,
   loadShop, buyItem, equipItem, openChest, myCheers, setFriendsEnabled, CHEERS,
   loadExams, createExam, deleteExam, saveExamScore, loadSchedule, saveScheduleDay, updateStudent, startTrial,
-  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadRewards, claimDailyReward, claimStreakReward, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadCurrentTopics, saveCurrentTopic,
+  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadRewards, claimDailyReward, claimStreakReward, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, loadCurrentTopics, saveCurrentTopic,
   updateGrade, loadDueWords, taskHelpAvailable,
 } from './src/lib/api';
 import { remindersSupported, remindersEnabled, rescheduleReminders, setRemindersEnabled, setReminderHolidays } from './src/lib/reminders';
@@ -601,7 +601,7 @@ export default function App() {
         kamiColor={kamiColor}
         prefs={prefs}
         onSetVoiceSpeed={(v) => onSavePrefs({ ...prefs, voiceSpeed: v })}
-        onCompare={() => loadCompareToday(studentId)}
+        onLessonFacts={() => loadLessonFacts(studentId)}
         learned={learned}
         onSavedChange={(id, on) => setSavedLessons((m) => (!!m[id] === on ? m : { ...m, [id]: on }))}
         onAnswer={onAnswer}

@@ -466,6 +466,12 @@ export async function loadCompareToday(studentId) {
   if (error) return null;
   return data || null;
 }
+// После урока: список фактов об успехах (lesson_facts), один из них показывает Ками.
+export async function loadLessonFacts(studentId) {
+  const { data, error } = await supabase.rpc('lesson_facts', { p_student: studentId });
+  if (error) return null;
+  return data;
+}
 // Итоги года (с 1 декабря по 31 января; статистика по 30 ноября).
 export async function loadYearReview(studentId) {
   const { data, error } = await supabase.rpc('year_review', { p_student: studentId });

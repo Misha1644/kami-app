@@ -69,3 +69,51 @@ const styles = StyleSheet.create({
   ru: { fontSize: 14, fontWeight: '700', color: colors.text },
   tail: { position: 'absolute', left: -9, bottom: 12, width: 16, height: 16, backgroundColor: '#FFFFFF', borderLeftWidth: 2, borderBottomWidth: 2, borderColor: colors.greenBar, transform: [{ rotate: '45deg' }] },
 });
+
+// Похвала на весь экран (как в Duolingo): между заданиями, пока не нажмёшь «Продолжить» —
+// есть время спокойно прочитать.
+export function KamiCheerScreen({ cheer, kamiColor, onContinue, ContinueButton }) {
+  const pop = useRef(new Animated.Value(0)).current;
+  const wave = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(pop, { toValue: 1, friction: 5, tension: 60, useNativeDriver: false }).start();
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(wave, { toValue: 1, duration: 300, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+      Animated.timing(wave, { toValue: 0, duration: 300, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+      Animated.delay(600),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [cheer?.key]);
+  const [es, ru] = KAMI_CHEERS[cheer.i % KAMI_CHEERS.length];
+  return (
+    <View style={full.wrap}>
+      <View style={full.center}>
+        <Animated.View style={[full.bubble, { opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }]} accessibilityLiveRegion="polite">
+          <Text style={full.es}>{es}</Text>
+          <Text style={full.ru}>{tr(ru)}</Text>
+          <View style={full.tail} />
+        </Animated.View>
+        <Animated.View style={{ transform: [
+          { translateY: pop.interpolate({ inputRange: [0, 1], outputRange: [200, 0] }) },
+          { rotate: wave.interpolate({ inputRange: [0, 1], outputRange: ['-5deg', '7deg'] }) },
+        ] }}>
+          <Kami size={200} color={kamiColor} mood="excited" />
+        </Animated.View>
+      </View>
+      <View style={full.bottom}>
+        <ContinueButton title={tr('Продолжить')} onPress={onContinue} />
+      </View>
+    </View>
+  );
+}
+
+const full = StyleSheet.create({
+  wrap: { flex: 1, backgroundColor: colors.bg || '#F6F7F4' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 18, paddingHorizontal: 24 },
+  bubble: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: colors.greenBar, paddingHorizontal: 22, paddingVertical: 18, alignItems: 'center', gap: 4, maxWidth: 330 },
+  tail: { position: 'absolute', bottom: -11, alignSelf: 'center', width: 20, height: 20, backgroundColor: '#FFFFFF', borderRightWidth: 2, borderBottomWidth: 2, borderColor: colors.greenBar, transform: [{ rotate: '45deg' }] },
+  es: { fontSize: 30, fontWeight: '900', color: colors.greenDark, textAlign: 'center' },
+  ru: { fontSize: 19, fontWeight: '700', color: colors.text, textAlign: 'center' },
+  bottom: { padding: 20, paddingBottom: 28 },
+});
