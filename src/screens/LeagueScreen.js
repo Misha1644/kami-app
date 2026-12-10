@@ -66,6 +66,7 @@ function Quests({ quests, onClaim }) {
           <View key={q.id} style={[styles.quest, ready && styles.questReady]} accessible accessibilityLabel={`${tr(QUEST_TITLE[q.id] || q.id)}. ${q.progress} / ${q.target}. ${q.claimed ? tr('Получено') : tr('Награда: {0} монет', q.reward)}`}>
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={styles.questTitle}>{tr(QUEST_TITLE[q.id] || q.id)}</Text>
+              <Text style={styles.questLeague}>{tr('🏆 +10 очков в лигу')}</Text>
               <View style={styles.questBarRow}>
                 <View style={{ flex: 1 }}><ProgressBar value={q.progress / q.target} /></View>
                 <Text style={styles.questCount}>{q.progress}/{q.target}</Text>
@@ -92,7 +93,7 @@ function Quests({ quests, onClaim }) {
         <Text style={[styles.small, { flex: 1 }]}>
           {quests.all_bonus_claimed || bonus
             ? tr('Все задания выполнены — сундук за урок уже у тебя! Новые задания завтра.')
-            : tr('Выполни все 3 задания — и получишь сундук за урок. Готово: {0} из 3.', doneCount)}
+            : tr('Выполни все 3 задания — получишь сундук за урок и ещё +20 очков в лигу. Готово: {0} из 3.', doneCount)}
         </Text>
       </View>
       {!!error && <Text style={styles.error}>{error}</Text>}
@@ -205,7 +206,7 @@ export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends,
       )}
 
       <Text style={styles.rules}>
-        {tr('Очки — верные ответы за неделю (уроки и «Фразы для школы»). Участвуют те, у кого 10+ очков. Награды за прошлую неделю: 🥇 — сундук со скинами, 🥈 и 🥉 — сундук за урок. Видят друг друга только друзья.')}
+        {tr('Очки — верные ответы за неделю (уроки и «Фразы для школы») плюс задания дня: +10 за каждое и ещё +20 за все три. Участвуют те, у кого 10+ очков. Награды за прошлую неделю: 🥇 — сундук со скинами, 🥈 и 🥉 — сундук за урок. Видят друг друга только друзья.')}
       </Text>
       <Quests quests={quests} onClaim={onClaimQuest} />
     </ScrollView>
@@ -238,6 +239,7 @@ const styles = StyleSheet.create({
   h2: { fontSize: 20, fontWeight: '800', color: colors.text },
   quest: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg || 16, borderWidth: 1, borderColor: colors.border, padding: 14 },
   questReady: { borderColor: colors.green, borderWidth: 2 },
+  questLeague: { fontSize: 12, fontWeight: '700', color: colors.muted },
   questTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
   questBarRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   questCount: { fontSize: 12, fontWeight: '700', color: colors.muted, minWidth: 40, textAlign: 'right' },

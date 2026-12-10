@@ -432,6 +432,7 @@ export default function App() {
     const res = await claimQuest(studentId, id);
     setStudent((st) => ({ ...st, coins: res.coins, chests_lesson: res.chests_lesson }));
     setQuests(await loadQuests(studentId));
+    if (student?.friends_enabled) loadLeague(studentId).then(setLeague); // очки за задание — сразу в таблицу лиги
     return res;
   }
 

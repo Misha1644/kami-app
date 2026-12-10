@@ -1180,7 +1180,7 @@ Noche de San Juan: в Валенсии на пляже жгут костры, а
 Ещё {0} до участия	{0} more to join	{0} أخرى للمشاركة
 Пока в лиге только ты. Добавь друзей по коду — и соревнуйтесь каждую неделю!	For now you're the only one in the league. Add friends by code and compete every week!	أنت وحدك في الدوري حاليًا. أضف أصدقاء بالرمز وتنافسوا كل أسبوع!
 Добавить друзей	Add friends	أضف أصدقاء
-Очки — верные ответы за неделю (уроки и «Фразы для школы»). Участвуют те, у кого 10+ очков. Награды за прошлую неделю: 🥇 — сундук со скинами, 🥈 и 🥉 — сундук за урок. Видят друг друга только друзья.	Points are correct answers this week (lessons and “School phrases”). Players with 10+ points take part. Rewards for last week: 🥇 a skin chest, 🥈 and 🥉 a lesson chest. Only friends can see each other.	النقاط هي الإجابات الصحيحة هذا الأسبوع (الدروس و«عبارات المدرسة»). يشارك من لديه 10 نقاط أو أكثر. جوائز الأسبوع الماضي: 🥇 صندوق أزياء، 🥈 و🥉 صندوق الدرس. يرى الأصدقاء بعضهم فقط.
+Очки — верные ответы за неделю (уроки и «Фразы для школы») плюс задания дня: +10 за каждое и ещё +20 за все три. Участвуют те, у кого 10+ очков. Награды за прошлую неделю: 🥇 — сундук со скинами, 🥈 и 🥉 — сундук за урок. Видят друг друга только друзья.	Points are correct answers this week (lessons and “School phrases”) plus daily quests: +10 for each and another +20 for all three. Players with 10+ points take part. Rewards for last week: 🥇 a skin chest, 🥈 and 🥉 a lesson chest. Only friends can see each other.	النقاط هي الإجابات الصحيحة هذا الأسبوع (الدروس و«عبارات المدرسة») مع مهام اليوم: +10 لكل مهمة و+20 إضافية للمهام الثلاث. يشارك من لديه 10 نقاط أو أكثر. جوائز الأسبوع الماضي: 🥇 صندوق أزياء، 🥈 و🥉 صندوق الدرس. يرى الأصدقاء بعضهم فقط.
 Награда лиги ждёт!	A league reward is waiting!	جائزة الدوري بانتظارك!
 Ты на {0}-м месте из {1} на этой неделе	You're in place {0} of {1} this week	أنت في المركز {0} من {1} هذا الأسبوع
 Соревнуйся с друзьями каждую неделю	Compete with friends every week	تنافس مع أصدقائك كل أسبوع
@@ -1459,3 +1459,5 @@ Hola, ¿qué tal?	Hola, ¿qué tal?	Hola, ¿qué tal?
 🐢 Чуть медленнее	🐢 A bit slower	🐢 أبطأ قليلًا
 🐌 Очень медленно	🐌 Very slow	🐌 ببطء شديد
 «Очень медленно» — каждое слово тянется, чтобы расслышать все звуки. Менять можно и прямо в уроке.	“Very slow” stretches every word so you can hear every sound. You can also change it during a lesson.	«ببطء شديد» — تُمدّ كل كلمة لتسمع كل الأصوات. ويمكن تغييره أثناء الدرس أيضًا.
+🏆 +10 очков в лигу	🏆 +10 league points	🏆 +10 نقاط في الدوري
+Выполни все 3 задания — получишь сундук за урок и ещё +20 очков в лигу. Готово: {0} из 3.	Finish all 3 quests to get a lesson chest and +20 more league points. Done: {0} of 3.	أنجز المهام الثلاث لتحصل على صندوق الدرس و+20 نقطة إضافية في الدوري. المنجز: {0} من 3.
