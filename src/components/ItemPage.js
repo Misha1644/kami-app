@@ -17,7 +17,7 @@ import RewardReveal from './RewardReveal';
 import { rarityOf } from '../lib/rarity';
 
 const KIND_NAME = { avatar: 'Аватар', bg: 'Фон', color: 'Цвет Ками', hat: 'Головной убор', world: 'Мир', music: 'Музыка' };
-const ALWAYS = ['hat', 'world', 'music']; // продаются всегда, не по витрине дня
+const ALWAYS = ['hat', 'world']; // продаются всегда, не по витрине дня
 
 function daysAgo(iso) {
   const [y, m, d] = iso.split('-').map(Number);
@@ -91,7 +91,7 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
           <View style={[styles.artBox, rare && { backgroundColor: rare.bg, borderColor: rare.color, borderWidth: 2 }]}>{art}</View>
           <Text style={styles.kind}>{tr(KIND_NAME[item.kind] || '').toUpperCase()}</Text>
           <Text style={styles.title}>{itemTitle(item)}</Text>
-          {!!rare && <Text style={[styles.rare, { color: rare.color, backgroundColor: rare.bg }]}>{rare.key === 'mythic' ? '✦ ' : '★ '}{rare.label}</Text>}
+          {!!rare && <Text style={[styles.rare, { color: rare.color, backgroundColor: rare.bg }]}>{rare.key === 'legend' ? '✦ ' : '★ '}{rare.label}</Text>}
           <View style={styles.card}>
             <Text style={styles.label}>{tr('Цена')}</Text>
             {priceLine ? <Text style={styles.value}>{priceLine}</Text> : (

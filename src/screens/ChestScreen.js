@@ -2,6 +2,7 @@
 // на выигрыше под жёлтым указателем. Что выпало, решает сервер (open_chest) ДО прокрутки;
 // лента вокруг выигрыша — просто для красоты. Шансы — по ссылке «Шансы выпадения» внизу экрана
 // (их обязательно показывать: правила App Store / Google Play для случайных наград).
+import { rarityOf } from '../lib/rarity';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View, Text, StyleSheet, Animated, Easing } from 'react-native';
 import Chest from '../components/Chest';
@@ -38,15 +39,11 @@ const COUNT = 46;      // плиток в ленте
 const WIN_AT = 40;     // на какой плитке остановится
 const SPIN_MS = 5200;
 
-// Редкость — цвет полоски снизу, как в CS.
+// Редкость — цвет полоски снизу; та же шкала, что в магазине (обычное … легендарное).
 function rarity(tile) {
   if (tile.type === 'coins') return { color: '#98A2B3', label: tr('монеты') };
-  const p = tile.item.price;
-  if (p >= 10000) return { color: '#F5B700', label: tr('легендарное') };
-  if (p >= 5000) return { color: '#EB4B4B', label: tr('тайное') };
-  if (p >= 600) return { color: '#D32CE6', label: tr('засекреченное') };
-  if (p >= 300) return { color: '#8847FF', label: tr('запрещённое') };
-  return { color: '#4B69FF', label: tr('армейское') };
+  const r = rarityOf(tile.item.price);
+  return r ? { color: r.color, label: r.label.toLowerCase() } : { color: '#98A2B3', label: '' };
 }
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];

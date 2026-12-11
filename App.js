@@ -16,7 +16,6 @@ import ChestScreen from './src/screens/ChestScreen';
 import StreakRewardsScreen from './src/screens/StreakRewardsScreen';
 import { DailyRewardModal } from './src/components/Rewards';
 import { holidayWords, prepWords, nextGrade, HOLIDAY_TITLE } from './src/data/holidays';
-import { useBackgroundMusic } from './src/lib/music';
 import { KamiHatContext } from './src/components/Kami';
 import { WORLDS } from './src/components/MapScenery';
 import YearReviewScreen from './src/screens/YearReviewScreen';
@@ -504,7 +503,6 @@ export default function App() {
     const field = { color: 'kami_color', avatar: 'avatar', bg: 'bg', music: 'music', hat: 'hat' }[kind];
     if (field) setStudent((s) => ({ ...s, [field]: itemId }));
     // Выбрали трек — значит, музыку хотят слышать: снимаем быстрое «🔇».
-    if (kind === 'music' && prefs.music === false) onSavePrefs({ ...prefs, music: true });
   }
 
   async function onUpdateStudent(fields) {
@@ -564,7 +562,6 @@ export default function App() {
 
   const itemValue = (id) => shop?.items.find((i) => i.id === id)?.value;
   // Фоновая музыка: выбранный трек играет в меню, на уроках — тишина.
-  useBackgroundMusic(student?.music && prefs.music !== false ? itemValue(student.music) : null, !!studentId && !lessonTopic);
   // Мир карты: бесплатный или купленный (иначе — поляна). Зимой поляна в снегу.
   const worldOwned = (v) => WORLDS.some((w) => w.free && w.id === v) || !!shop?.items?.some((i) => i.kind === 'world' && i.value === v && shop.owned.has(i.id));
   const world = worldOwned(prefs.world) ? prefs.world : 'meadow';
@@ -856,8 +853,6 @@ export default function App() {
         <HomeScreen
           level={level}
           savedLessons={savedLessons}
-          musicOn={student?.music ? prefs.music !== false : null}
-          onToggleMusic={() => onSavePrefs({ ...prefs, music: prefs.music === false })}
           topics={allTopics}
           student={student}
           kamiColor={kamiColor}

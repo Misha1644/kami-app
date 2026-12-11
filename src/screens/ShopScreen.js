@@ -13,15 +13,11 @@ import { Card } from '../components/ui';
 import { colors, radius } from '../theme';
 import { tr, itemTitle } from '../i18n';
 import { plural } from '../data/content';
-import { togglePreview, stopPreview, usePreviewState } from '../lib/music';
 import CatalogScreen from './CatalogScreen';
 import { rarityOf } from '../lib/rarity';
 
 export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEquip, onOpenPlus, onOpenChest, refreshing, onRefresh, world = 'meadow', onSelectWorld }) {
   const [busy, setBusy] = useState(null);
-  const [listening, setListening] = useState(null); // трек, который сейчас слушаем
-  usePreviewState(setListening);
-  useEffect(() => () => stopPreview(), []); // ушли из магазина — прослушивание выключаем
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [reveal, setReveal] = useState(null); // купленная вещь — показываем большой анимацией
@@ -364,49 +360,6 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
         })}
       </View>
 
-      {/* Музыка: всегда в продаже, играет в меню */}
-      <Text style={styles.h2}>{tr('🎵 Музыка')}</Text>
-      <Text style={styles.small}>{tr('Выбранная музыка играет в меню. На уроках — тишина. Нажми ▶, чтобы послушать.')}</Text>
-      <Card style={{ paddingVertical: 4 }}>
-        {shop.items.filter((i) => i.kind === 'music').sort((a, b) => a.price - b.price || a.sort - b.sort).map((item, idx, arr) => {
-          const owned = item.price === 0 || shop.owned.has(item.id);
-          const playing = student.music === item.id;
-          return (
-            <View key={item.id} style={[styles.musicRow, idx < arr.length - 1 && styles.musicBorder, rarityOf(item.price) && { backgroundColor: rarityOf(item.price).bg, borderRadius: radius.md, paddingHorizontal: 8 }]}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={listening === item.value ? tr('Остановить') : tr('Послушать {0}', itemTitle(item))}
-                onPress={() => togglePreview(item.value)}
-                style={[styles.listen, listening === item.value && styles.listenOn]}
-              >
-                <Text style={[styles.listenText, listening === item.value && { color: '#FFFFFF' }]}>{listening === item.value ? '■' : '▶'}</Text>
-              </Pressable>
-              <View style={{ flex: 1, gap: 2 }}>
-                <RarityLabel price={item.price} left />
-                <Text style={styles.itemTitle} numberOfLines={1}>{itemTitle(item)}</Text>
-              </View>
-              {playing ? (
-                <Pressable accessibilityRole="button" disabled={busy === item.id} onPress={() => run(item.id, () => onEquip('music-off'), tr('Музыка выключена.'))} style={styles.equip}>
-                  <Text style={styles.equipText}>{tr('Играет ♪')}</Text>
-                </Pressable>
-              ) : owned ? (
-                <View style={styles.ownedRow}>
-                  <Pressable accessibilityRole="button" disabled={busy === item.id} onPress={() => run(item.id, () => onEquip(item.id), tr('Музыка включена!'))} style={styles.equip}>
-                    <Text style={styles.equipText}>{tr('Включить')}</Text>
-                  </Pressable>
-                  <PaidPrice price={item.price} />
-                </View>
-              ) : (
-                <PriceButton
-                  price={item.price}
-                  disabled={busy === item.id || student.coins < item.price}
-                  onPress={() => { stopPreview(); run(item.id, () => onBuy(item.id), tr('Куплено!'), item); }}
-                />
-              )}
-            </View>
-          );
-        })}
-      </Card>
 
       {section('avatar', tr('Аватары'))}
       {section('color', tr('Цвет Ками'))}
@@ -436,7 +389,7 @@ function rarityCard(price) {
 function RarityLabel({ price, left }) {
   const r = rarityOf(price);
   if (!r) return null;
-  return <Text style={[styles.legend, { color: r.color }, left && { textAlign: 'left' }]}>{r.key === 'mythic' ? '✦ ' : ''}{r.label}</Text>;
+  return <Text style={[styles.legend, { color: r.color }, left && { textAlign: 'left' }]}>{r.key === 'legend' ? '✦ ' : ''}{r.label}</Text>;
 }
 
 // Сколько вещь ещё пробудет на витрине.

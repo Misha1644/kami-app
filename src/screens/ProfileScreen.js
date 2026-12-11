@@ -16,7 +16,7 @@ import { PLUS_ENABLED, SUPPORT_EMAIL } from '../config';
 import { speak, setVoiceSpeed } from '../lib/speech';
 import { tr, itemTitle, UI_LANGS, uiLangFor, setLang } from '../i18n';
 
-const DEFAULTS = new Set(['color-green', 'avatar-person', 'bg-default', 'music-kami']);
+const DEFAULTS = new Set(['color-green', 'avatar-person', 'bg-default']);
 const GOALS = [5, 10, 15, 20, 30];
 
 function Chips({ options, value, onChange }) {
@@ -345,15 +345,6 @@ export default function ProfileScreen({
       {/* Звук */}
       <Text style={styles.h2}>{tr('Звук и упражнения')}</Text>
       <Card style={{ gap: 14 }}>
-        <View style={{ gap: 8 }}>
-          <Text style={styles.label}>{tr('Музыка в меню')}</Text>
-          <Chips
-            options={[{ value: 'music-off', label: tr('Без музыки') }, ...ownedOf('music').map((i) => ({ value: i.id, label: '♪ ' + itemTitle(i) }))]}
-            value={student.music || 'music-off'}
-            onChange={(id) => act(() => onEquip(id))}
-          />
-          <Text style={styles.small}>{tr('Новую музыку можно купить в магазине. Быстро выключить — кнопка ♪ на главной; в беззвучном режиме iPhone музыка молчит.')}</Text>
-        </View>
         <SwitchRow title={tr('Озвучивать новые слова')} note={tr('Ками сам произносит слово на карточке')} value={prefs.autoplay} onChange={(v) => onSavePrefs({ ...prefs, autoplay: v })} />
         <SwitchRow title={tr('Звуки ответов')} note={tr('Звонкий сигнал за верный ответ, мягкий — за ошибку')} value={prefs.sfx !== false} onChange={(v) => onSavePrefs({ ...prefs, sfx: v })} />
         <View style={{ gap: 8 }}>

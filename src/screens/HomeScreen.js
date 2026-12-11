@@ -23,7 +23,6 @@ const DAY_LETTERS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 
 export default function HomeScreen({
   savedLessons,
-  musicOn, onToggleMusic,
   topics, student, kamiColor, learned, streakInfo, wordsToday, goalBanner, schedule,
   onStartTopic, onOpenTask, onOpenSchedule, onOpenChest, exams = [], examsDone = {}, onOpenExams, onStartExam, newCheers = [], cheerLabels = {}, onOpenFriends, refreshing, onRefresh,
   rewards, onOpenStreakRewards, onOpenDaily, onStartHoliday, onOpenClassroom, onOpenLeague, league,
@@ -257,18 +256,6 @@ export default function HomeScreen({
       <View style={styles.header}>
         <Text style={styles.hello} numberOfLines={1}>Hola, {student.nickname}!</Text>
         <View style={styles.chips}>
-          {musicOn != null && onToggleMusic && (
-            <Pressable
-              accessibilityRole="switch"
-              accessibilityState={{ checked: musicOn }}
-              accessibilityLabel={musicOn ? tr('Выключить музыку') : tr('Включить музыку')}
-              onPress={onToggleMusic}
-              hitSlop={6}
-              style={styles.refresh}
-            >
-              <Text style={styles.refreshText}>{musicOn ? '♪' : '🔇'}</Text>
-            </Pressable>
-          )}
           {/* Огонёк серый, пока сегодня не пройден урок; загорается после урока. */}
           <View
             style={[styles.chip, { backgroundColor: streakInfo.today_done ? colors.orangeLight : '#EEF0F2' }]}

@@ -20,7 +20,6 @@ const KINDS = [
   { id: 'bg', title: 'Фоны' },
   { id: 'hat', title: 'Головные уборы' },
   { id: 'world', title: 'Миры' },
-  { id: 'music', title: 'Музыка' },
 ];
 const SORTS = [
   { id: 'expensive', title: 'Сначала дорогие' },
@@ -41,12 +40,12 @@ const PRICE = [
   { id: 'uncommon', title: 'Необычные' },
   { id: 'rare', title: 'Редкие' },
   { id: 'epic', title: 'Эпические' },
-  { id: 'legend', title: 'Легендарные 5 000+' },
-  { id: 'mythic', title: 'Мифические 75 000+' },
+  { id: 'mythic', title: 'Мифические 5 000+' },
+  { id: 'legend', title: 'Легендарные 75 000+' },
   { id: 'reward', title: 'Награды' },
   { id: 'plus', title: 'С Плюсом' },
 ];
-const ALWAYS = ['hat', 'world', 'music']; // продаются всегда, не по витрине дня
+const ALWAYS = ['hat', 'world']; // продаются всегда, не по витрине дня
 const DEFAULTS = ['color-green', 'avatar-person', 'bg-default'];
 
 function Chips({ items, value, onChange, label }) {
@@ -88,7 +87,7 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
   const owned = (i) => DEFAULTS.includes(i.id) || shop.owned.has(i.id) || freeWorld(i);
   const inShop = (i) => (i.plus_only ? !!plan?.plus : ALWAYS.includes(i.kind) ? i.price > 0 : !!rot[i.id]);
   const wornNow = (i) => ({
-    color: student.kami_color, avatar: student.avatar, bg: student.bg, hat: student.hat, music: student.music,
+    color: student.kami_color, avatar: student.avatar, bg: student.bg, hat: student.hat,
   }[i.kind] === i.id) || (i.kind === 'world' && i.value === world);
 
   const all = useMemo(
@@ -124,7 +123,6 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
     if (i.kind === 'bg') return <BgSwatch value={i.value} style={styles.bgArt} />;
     if (i.kind === 'hat') return <Kami size={70} color={kamiColor} hat={i.value} />;
     if (i.kind === 'world') return <MapScenery width={84} height={56} points={[]} kind={i.value} dark={false} seed={7} preview />;
-    if (i.kind === 'music') return <Text style={{ fontSize: 34 }}>🎵</Text>;
     return <Kami size={70} color={i.value} hat={null} />;
   }
 
