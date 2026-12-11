@@ -13,6 +13,7 @@ import { plural } from '../data/content';
 import { fmtDate } from '../data/holidays';
 import { loadItemHistory } from '../lib/api';
 import { MapScenery } from './MapScenery';
+import RewardReveal from './RewardReveal';
 import { rarityOf } from '../lib/rarity';
 
 const KIND_NAME = { avatar: 'Аватар', bg: 'Фон', color: 'Цвет Ками', hat: 'Головной убор', world: 'Мир', music: 'Музыка' };
@@ -27,6 +28,7 @@ function daysAgo(iso) {
 
 export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, onClose, owned = true, canBuy = false, coins = 0, onBuy }) {
   const [msg, setMsg] = useState('');
+  const [reveal, setReveal] = useState(null); // купленная вещь — крутится, как в магазине
   const rare = rarityOf(item.price);
   const [hist, setHist] = useState(undefined); // undefined — загрузка, null — не получилось
   const [busy, setBusy] = useState(false);
@@ -70,7 +72,7 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
   async function buy() {
     setBusy(true);
     setMsg('');
-    try { await onBuy(item.id); setMsg(tr('Куплено!')); } catch (e) { setMsg(tr('Не получилось купить. Проверь интернет.')); }
+    try { await onBuy(item.id); setReveal({ ...item }); } catch (e) { setMsg(tr('Не получилось купить. Проверь интернет.')); }
     setBusy(false);
   }
 
@@ -135,6 +137,15 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
             />
           )}
         </View>
+        {!!reveal && (
+          <RewardReveal
+            item={reveal}
+            kamiColor={kamiColor}
+            showPrice
+            onEquip={item.kind === 'world' || item.kind === 'music' ? undefined : (id) => onEquip(id)}
+            onClose={() => setReveal(null)}
+          />
+        )}
       </SafeAreaView>
     </Modal>
   );

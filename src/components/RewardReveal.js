@@ -12,7 +12,8 @@ import { Modal, View, Text, StyleSheet, Animated, Easing, Pressable } from 'reac
 import Svg, { Path, Circle, Ellipse } from 'react-native-svg';
 import haptic from '../lib/haptics';
 import { MapScenery } from './MapScenery';
-import { playSfx } from './LessonFx';
+import { playSfx, stopSfx } from './LessonFx';
+import { rarityOf } from '../lib/rarity';
 import Kami from './Kami';
 import Chest from './Chest';
 import { Coin, Snowflake } from './icons';
@@ -34,6 +35,26 @@ function tint(price = 0, exclusive, pack) {
   if (price >= 300) return { ray: '#A47CFF', glow: '#E4D9FF', label: tr('РЕДКОЕ!') };
   return { ray: '#6FA8FF', glow: '#D6E6FF', label: '' };
 }
+
+// Как в Brawl Stars: пока вещь крутится — белый экран; потом экран цвета редкости.
+// Чем реже вещь, тем дольше она крутится.
+const RARITY_SCREEN = {
+  common: { bg: '#7B8794', ms: 1400 },
+  uncommon: { bg: '#1E9E55', ms: 1800 },
+  rare: { bg: '#2F6FE4', ms: 2300 },
+  epic: { bg: '#8B5CF6', ms: 2900 },
+  legend: { bg: '#E59F00', ms: 3600 },
+  mythic: { bg: '#C026D3', ms: 4600 },
+};
+function screenFor(item) {
+  if (item?.exclusive) return { bg: '#F2711C', ms: 3000 };
+  const r = rarityOf(item?.price || 0);
+  return RARITY_SCREEN[r?.key] || { bg: '#3D7BF2', ms: 1600 };
+}
+
+// Тень под крутящейся вещью: сужается, когда вещь повёрнута ребром.
+const SHADOW_STEPS = Array.from({ length: 33 }, (_, i) => i / 8); // 0…4 оборота
+const SHADOW_SCALE = SHADOW_STEPS.map((x) => Math.round((0.35 + 0.65 * Math.abs(Math.cos(2 * Math.PI * x))) * 100) / 100);
 
 const HEADLINE = { avatar: 'НОВЫЙ АВАТАР!', color: 'НОВЫЙ ЦВЕТ КАМИ!', bg: 'НОВЫЙ ФОН!', music: 'НОВАЯ МУЗЫКА!', hat: 'НОВЫЙ ГОЛОВНОЙ УБОР!', world: 'НОВЫЙ МИР!' };
 
@@ -173,7 +194,12 @@ function ItemArt({ item, kamiColor }) {
 export default function RewardReveal({ item, kamiColor, intro = 'flash', showPrice = false, onEquip, action, onClose }) {
   const isPack = item?.kind === 'pack';
   const withDrop = isPack && intro !== 'flash';
-  const [stage, setStage] = useState(withDrop ? 'drop' : 'reveal'); // drop | reveal
+  const spinFirst = !isPack; // вещи сначала крутятся на белом экране
+  const [stage, setStage] = useState(withDrop ? 'drop' : spinFirst ? 'spin' : 'reveal'); // drop | spin | reveal
+  const scr = screenFor(item);
+  const colorIn = useRef(new Animated.Value(0)).current; // 0 — белый экран, 1 — цвет редкости
+  const turnRaw = useRef(new Animated.Value(0)).current; // обороты без ограничения
+  const turnMod = useRef(Animated.modulo(turnRaw, 4)).current;
   const [error, setError] = useState('');
   const target = isPack ? dropLevel(item) : 0;
   const [level, setLevel] = useState(0);
@@ -194,6 +220,8 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
   const t = isPack && withDrop
     ? { ray: DROP_LEVELS[target].color, glow: '#FFFFFF', label: tr(DROP_LEVELS[target].label) }
     : tint(item?.price, item?.exclusive, isPack);
+  const rare = !isPack && !item?.exclusive ? rarityOf(item?.price || 0) : null;
+  const label = rare ? `${rare.label}!` : t.label;
 
   // Пока открыто окно: вещь парит, подсказка у капсулы мигает.
   useEffect(() => {
@@ -218,22 +246,50 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
     if (!item) return;
     fade.setValue(0); flash.setValue(0); pop.setValue(0); burst.setValue(0); drop.setValue(0);
     shake.setValue(0); turn.setValue(0); orbScale.setValue(withDrop ? 0.2 : 1);
+    colorIn.setValue(0); turnRaw.setValue(0);
     setLevel(0); setTaps(0); busyTap.current = false;
-    setStage(withDrop ? 'drop' : 'reveal');
+    setStage(withDrop ? 'drop' : spinFirst ? 'spin' : 'reveal');
     const steps = [Animated.timing(fade, { toValue: 1, duration: 220, useNativeDriver: false })];
     if (withDrop) {
       steps.push(Animated.spring(orbScale, { toValue: 1, friction: 4, tension: 60, useNativeDriver: false }));
       Animated.sequence(steps).start();
+    } else if (spinFirst) {
+      Animated.sequence(steps).start(spin);
     } else {
       Animated.sequence(steps).start(reveal);
     }
+    return () => stopSfx('spin');
   }, [item?.id]);
 
+  // Кручение на белом экране: быстро, потом всё медленнее и останавливается лицом к ребёнку.
+  function spin() {
+    setStage('spin');
+    playSfx('spin');
+    haptic.tap();
+    const turns = Math.max(4, Math.round(scr.ms / 300));
+    pop.setValue(0);
+    Animated.parallel([
+      Animated.spring(pop, { toValue: 1, friction: 6, tension: 70, useNativeDriver: false }),
+      Animated.timing(turnRaw, { toValue: turns, duration: scr.ms, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+    ]).start(({ finished }) => {
+      if (!finished) return;
+      stopSfx('spin');
+      reveal(turns);
+    });
+  }
+
   // Вспышка → вещь влетает, делает несколько быстрых оборотов и дальше медленно крутится.
-  function reveal() {
+  function reveal(fromTurn) {
     setStage('reveal');
     haptic.success();
-    playSfx('correct');
+    playSfx(spinFirst ? 'reveal' : 'correct');
+    if (spinFirst) {
+      Animated.timing(colorIn, { toValue: 1, duration: 260, useNativeDriver: false }).start();
+      // дальше вещь медленно вращается (круг замыкается без рывка: обороты кратны целому)
+      const from = typeof fromTurn === 'number' ? fromTurn : 0;
+      turnRaw.setValue(from);
+      Animated.loop(Animated.timing(turnRaw, { toValue: from + 1, duration: 4500, easing: Easing.linear, useNativeDriver: false })).start();
+    }
     Animated.parallel([
       Animated.sequence([
         Animated.timing(flash, { toValue: 1, duration: 90, useNativeDriver: false }),
@@ -246,7 +302,7 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
         Animated.spring(drop, { toValue: 1, friction: 5, useNativeDriver: false }),
       ]),
     ]).start();
-    if (!isPack) {
+    if (!isPack && !spinFirst) {
       Animated.timing(turn, { toValue: 3, duration: 1500, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(({ finished }) => {
         if (!finished) return;
         // 3 и 4 оборота — одно и то же положение, поэтому круг замыкается без рывка.
@@ -291,12 +347,31 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
   const bobY = bob.interpolate({ inputRange: [0, 1], outputRange: [6, -6] });
   const titleY = drop.interpolate({ inputRange: [0, 1], outputRange: [-80, 0] });
   const lvl = DROP_LEVELS[level];
+  // Мягкая тень под вещью, как в Brawl Stars: темнее на белом, сужается при повороте ребром.
+  const shadow = (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.shadow, {
+        opacity: colorIn.interpolate({ inputRange: [0, 1], outputRange: [0.22, 0.3] }),
+        transform: [{ scaleX: turnMod.interpolate({ inputRange: SHADOW_STEPS, outputRange: SHADOW_SCALE }) }],
+      }]}
+    />
+  );
 
   return (
     <Modal transparent animationType="none" visible onRequestClose={onClose}>
-      <Animated.View style={[styles.backdrop, { opacity: fade }]}>
+      <Animated.View style={[styles.backdrop, { opacity: fade }, spinFirst && {
+        backgroundColor: colorIn.interpolate({ inputRange: [0, 1], outputRange: ['#FFFFFF', scr.bg] }),
+      }]}>
         <View style={styles.center}>
-          {stage === 'drop' ? (
+          {stage === 'spin' ? (
+            <View style={styles.stage} accessibilityLabel={tr('Открываем…')} accessibilityLiveRegion="polite">
+              {shadow}
+              <Animated.View style={{ transform: [{ scale: pop }] }}>
+                <Spinner turn={turnMod}><ItemArt item={item} kamiColor={kamiColor} /></Spinner>
+              </Animated.View>
+            </View>
+          ) : stage === 'drop' ? (
             <>
               <Text style={[styles.rarity, { color: lvl.color }]}>{tr(lvl.label)}</Text>
               <Text style={styles.headline}>{item.headline || tr('НАГРАДА!')}</Text>
@@ -319,12 +394,12 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
           ) : (
             <>
               <Animated.View style={[styles.title, { opacity: drop, transform: [{ translateY: titleY }] }]}>
-                {!!t.label && <Text style={[styles.rarity, { color: t.ray }]}>{t.label}</Text>}
+                {!!label && <Text style={[styles.rarity, { color: spinFirst ? '#FFFFFF' : t.ray }, spinFirst && styles.rarityOnColor]}>{label}</Text>}
                 <Text style={styles.headline}>{item.headline || tr(HEADLINE[item.kind] || 'НОВАЯ ВЕЩЬ!')}</Text>
               </Animated.View>
 
               <View style={styles.stage}>
-                {!isPack && <View style={styles.pedestal} />}
+                {!isPack && (spinFirst ? shadow : <View style={styles.pedestal} />)}
                 {Array.from({ length: SPARKS }, (_, i) => {
                   const a = (i / SPARKS) * Math.PI * 2;
                   const dist = 110 + (i % 3) * 25;
@@ -346,7 +421,7 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
                 })}
                 <Animated.View style={{ transform: [{ translateY: isPack ? 0 : bobY }, { scale: pop }] }}>
                   {isPack ? <ItemArt item={item} kamiColor={kamiColor} /> : (
-                    <Spinner turn={turn}><ItemArt item={item} kamiColor={kamiColor} /></Spinner>
+                    <Spinner turn={spinFirst ? turnMod : turn}><ItemArt item={item} kamiColor={kamiColor} /></Spinner>
                   )}
                 </Animated.View>
               </View>
@@ -412,5 +487,7 @@ const styles = StyleSheet.create({
   packText: { fontSize: 40, fontWeight: '900', color: '#FDE68A', textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 0 },
   flash: { backgroundColor: '#FFFFFF' },
   tapHint: { fontSize: 20, fontWeight: '900', color: '#FFFFFF', marginTop: 8 },
+  shadow: { position: 'absolute', bottom: 46, width: 150, height: 26, borderRadius: 75, backgroundColor: '#000000' },
+  rarityOnColor: { textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0, fontSize: 17 },
   pedestal: { position: 'absolute', bottom: 34, width: 170, height: 34, borderRadius: 85, backgroundColor: 'rgba(255,255,255,0.18)' },
 });

@@ -18,6 +18,8 @@ const SFX = {
   correct: require('../../assets/sfx/correct.m4a'),
   wrong: require('../../assets/sfx/wrong.m4a'),
   combo: require('../../assets/sfx/combo.m4a'),
+  spin: require('../../assets/sfx/spin.m4a'), // жужжание кручения вещи (своё, синтезированное)
+  reveal: require('../../assets/sfx/reveal.m4a'), // звонкий аккорд, когда вещь показалась
 };
 const players = {};
 // Звук ответа. Раньше перемотка и запуск шли одновременно, и иногда звук не играл
@@ -31,6 +33,11 @@ export function playSfx(name) {
     p.volume = 0.7;
     Promise.resolve(p.seekTo(0)).catch(() => {}).then(() => p.play()).catch(() => {});
   } catch (e) { /* без звука — не страшно */ }
+}
+
+// Остановить звук (например, кручение — когда вещь уже показалась).
+export function stopSfx(name) {
+  try { (players[name]?.list || []).forEach((p) => p.pause()); } catch (e) { /* ничего */ }
 }
 
 // ---------- шкала прогресса ----------

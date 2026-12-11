@@ -80,7 +80,7 @@ MODULES = [
     ('src/screens/HomeScreen.js', ['HomeScreen']),
     ('src/lib/haptics.js', ['haptic']),
     ('src/components/PhraseBuilder.js', ['PhraseBuilder']),
-    ('src/components/LessonFx.js', ['LessonProgress', 'FeedbackSheet', 'Bounce', 'ComboCelebration', 'AlmostBanner', 'playSfx']),
+    ('src/components/LessonFx.js', ['LessonProgress', 'FeedbackSheet', 'Bounce', 'ComboCelebration', 'AlmostBanner', 'playSfx', 'stopSfx']),
     ('src/screens/LessonScreen.js', ['LessonScreen']),
     ('src/screens/TaskScreen.js', ['TaskScreen']),
     ('src/screens/ProgressScreen.js', ['ProgressScreen']),
