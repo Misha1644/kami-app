@@ -26,7 +26,7 @@ import { tr } from '../i18n';
 import { buildGlossary, lookup } from '../data/glossary';
 
 // 17 ноя: «напиши по-испански по русскому слову» убрано — писать только под диктовку (решение пользователя).
-const KINDS = ['choose', 'listen', 'speak', 'dictation', 'phrase'];
+const KINDS = ['choose', 'listen', 'meaning', 'speak', 'dictation', 'phrase']; // meaning — испанское слово → выбрать перевод
 const TYPED = ['type', 'dictation'];
 
 // Фраза учителя годится для плиток, если в ней 3–12 слов.
@@ -78,9 +78,11 @@ function Dashes({ color = '#B5BDB8' }) {
 }
 
 // Испанский текст, где каждое знакомое слово подчёркнуто пунктиром; нажал — над словом перевод (как в Duolingo).
-function TapPhrase({ text, glossary, style, hint = true, tokenStyle }) {
+// wholeTr — перевод всей фразы сразу (нажал на любое слово — подсвечивается всё, над ним перевод).
+function TapPhrase({ text, glossary, style, hint = true, tokenStyle, wholeTr }) {
   const tokens = useMemo(() => phraseTokens(text), [text]);
-  const known = useMemo(() => tokens.map((_, i) => !!lookup(glossary, tokens, i)), [tokens, glossary]);
+  const known = useMemo(() => tokens.map((_, i) => (wholeTr ? true : !!lookup(glossary, tokens, i))), [tokens, glossary, wholeTr]);
+  const find = (i, t) => (wholeTr ? { from: 0, to: tokens.length - 1, text, tr: wholeTr } : lookup(glossary, tokens, i) || { from: i, to: i, text: t, tr: null });
   const [sel, setSel] = useState(null);
   useEffect(() => { setSel(null); }, [text]);
   const gap = Math.round(((StyleSheet.flatten(style)?.fontSize) || 17) * 0.3);
@@ -96,7 +98,7 @@ function TapPhrase({ text, glossary, style, hint = true, tokenStyle }) {
               accessibilityRole="button"
               accessibilityHint={known[i] ? tr('Показать перевод') : undefined}
               hitSlop={{ top: 8, bottom: 8 }}
-              onPress={() => { haptic.tap(); setSel(on ? null : lookup(glossary, tokens, i) || { from: i, to: i, text: t, tr: null }); }}
+              onPress={() => { haptic.tap(); setSel(on ? null : find(i, t)); }}
               style={[styles.tapTok, { marginRight: i < tokens.length - 1 ? gap : 0 }, first && { zIndex: 10 }]}
             >
               <Text style={[style, tokenStyle?.(i), on && styles.tapWordOn]}>{t}</Text>
@@ -655,8 +657,24 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
 
       {phase === 'exercise' && kind === 'choose' && (
         <>
-          <Text style={styles.question}>{tr('Как по-испански «{0}»?', word.ru)}</Text>
+          <Text style={styles.question}>{word.lang === 'ca-ES' ? tr('Как это по-валенсийски?') : tr('Как это по-испански?')}</Text>
+          <View style={styles.promptBox}>
+            <TapPhrase text={word.ru} wholeTr={word.es} hint={false} style={styles.prompt} />
+          </View>
           <Options options={options} word={word} picked={picked} onChoose={choose} />
+        </>
+      )}
+
+      {phase === 'exercise' && kind === 'meaning' && (
+        <>
+          <Text style={styles.question}>{tr('Что это значит?')}</Text>
+          <View style={[styles.promptBox, styles.wordRow]}>
+            <View style={{ flex: 1 }}>
+              <TapPhrase text={word.es} wholeTr={word.ru} hint={false} style={styles.prompt} />
+            </View>
+            {!listenOff && <SpeakButton text={word.es} lang={word.lang} />}
+          </View>
+          <Options options={options} word={word} picked={picked} onChoose={choose} show="ru" />
         </>
       )}
 
@@ -701,7 +719,12 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
       {phase === 'exercise' && TYPED.includes(kind) && (
         <>
           {kind === 'type' ? (
-            <Text style={styles.question}>{tr('Напиши {0}: «{1}»', word.lang === 'ca-ES' ? tr('по-валенсийски') : tr('по-испански'), word.ru)}</Text>
+            <>
+              <Text style={styles.question}>{tr('Напиши {0}:', word.lang === 'ca-ES' ? tr('по-валенсийски') : tr('по-испански'))}</Text>
+              <View style={styles.promptBox}>
+                <TapPhrase text={word.ru} wholeTr={word.es} hint={false} style={styles.prompt} />
+              </View>
+            </>
           ) : (
             <>
               <Text style={styles.question}>{tr('Послушай и напиши, что услышал')}</Text>
@@ -926,7 +949,7 @@ function SpeakExercise({ word, glossary, answered, onResult, onSkip }) {
   );
 }
 
-function Options({ options, word, picked, onChoose }) {
+function Options({ options, word, picked, onChoose, show = 'es' }) {
   const answered = picked !== null;
   return (
     <View style={{ gap: 10 }}>
@@ -953,7 +976,7 @@ function Options({ options, word, picked, onChoose }) {
               ]}
             >
               <Text style={[styles.optionText, (pickedRight || isWrongPick) && styles.optionTextOn, hint && styles.optionTextHint]}>
-                {o.es}
+                {o[show]}
               </Text>
               {(pickedRight || hint) && <Text style={[styles.optionMark, hint && { color: colors.green }]}>✓</Text>}
               {isWrongPick && <Text style={styles.optionMark}>✕</Text>}
@@ -1123,6 +1146,8 @@ const styles = StyleSheet.create({
   speedText: { fontSize: 14, fontWeight: '800', color: colors.green },
   speedTextOn: { color: '#FFFFFF' },
   question: { fontSize: 18, fontWeight: '700', color: colors.text },
+  promptBox: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, paddingHorizontal: 16, paddingTop: 22, paddingBottom: 14 },
+  prompt: { fontSize: 22, fontWeight: '800', color: colors.text },
   option: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4, borderColor: '#D0D5DD', backgroundColor: colors.card },
   optionPressed: { borderBottomWidth: 2, transform: [{ translateY: 2 }] },
   optionRight: { backgroundColor: colors.greenBar, borderColor: colors.greenDark },
