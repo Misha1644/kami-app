@@ -1,8 +1,14 @@
-// Фоны: обычный цвет ('#F6F7F4') или узор ('pattern:oranges:#FFF6E8').
+// Фоны: обычный цвет ('#F6F7F4'), узор ('pattern:oranges:#FFF6E8')
+// или переливающийся ('grad:#ЦВЕТ~#ЦВЕТ~#ЦВЕТ' и по желанию ':узор' в конце).
 import { View, StyleSheet } from 'react-native';
-import Svg, { Defs, Pattern, Rect, Circle, Path, G } from 'react-native-svg';
+import Svg, { Defs, Pattern, Rect, Circle, Path, G, LinearGradient, Stop } from 'react-native-svg';
 
 export function parseBg(value) {
+  if (value && value.startsWith('grad:')) {
+    const [, cols, pattern] = value.split(':');
+    const gradient = (cols || '').split('~').filter((c) => /^#[0-9A-Fa-f]{6}$/.test(c));
+    return { color: gradient[0] || '#F6F7F4', pattern: pattern || null, gradient: gradient.length > 1 ? gradient : null };
+  }
   if (!value || !value.startsWith('pattern:')) return { color: value, pattern: null };
   const [, pattern, color] = value.split(':');
   return { color, pattern };
@@ -142,11 +148,30 @@ export function PatternLayer({ pattern, tile = 60 }) {
   );
 }
 
+// Переливающийся фон (наискосок, сверху слева вниз направо).
+export function GradientLayer({ colors: cols }) {
+  if (!cols || cols.length < 2) return null;
+  const id = `g-${cols.join('').replace(/#/g, '')}`;
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+            {cols.map((c, i) => <Stop key={i} offset={i / (cols.length - 1)} stopColor={c} />)}
+          </LinearGradient>
+        </Defs>
+        <Rect x={0} y={0} width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
+}
+
 // Маленький образец фона для магазина и профиля.
 export function BgSwatch({ value, style }) {
-  const { color, pattern } = parseBg(value);
+  const { color, pattern, gradient } = parseBg(value);
   return (
     <View style={[{ backgroundColor: color, overflow: 'hidden' }, style]}>
+      {!!gradient && <GradientLayer colors={gradient} />}
       {!!pattern && <PatternLayer pattern={pattern} tile={40} />}
     </View>
   );

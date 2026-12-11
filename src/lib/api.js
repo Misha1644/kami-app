@@ -106,6 +106,13 @@ export async function loadItemHistory(itemId) {
   return data;
 }
 
+// Для каталога: { [id]: { last: 'YYYY-MM-DD' | null, times } } — когда вещь была на витрине.
+export async function loadItemsLastSeen() {
+  const { data, error } = await supabase.rpc('items_last_seen');
+  if (error) throw new Error(error.message);
+  return data || {};
+}
+
 // Уровень знаний: { level, correct, from, to, new_levels: [..], points_per_level }.
 export async function loadLevel(studentId) {
   const { data, error } = await supabase.rpc('my_level', { p_student: studentId });

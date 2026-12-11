@@ -14,6 +14,8 @@ import { colors, radius } from '../theme';
 import { tr, itemTitle } from '../i18n';
 import { plural } from '../data/content';
 import { togglePreview, stopPreview, usePreviewState } from '../lib/music';
+import CatalogScreen from './CatalogScreen';
+import { rarityOf } from '../lib/rarity';
 
 export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEquip, onOpenPlus, onOpenChest, refreshing, onRefresh, world = 'meadow', onSelectWorld }) {
   const [busy, setBusy] = useState(null);
@@ -23,6 +25,7 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [reveal, setReveal] = useState(null); // купленная вещь — показываем большой анимацией
+  const [catalog, setCatalog] = useState(false); // «Все предметы»
 
   if (!shop) {
     return <View style={styles.wrap}><Text style={styles.muted}>{tr('Загружаем магазин…')}</Text></View>;
@@ -59,9 +62,9 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
             const locked = item.plus_only && !plan.plus;
             const isWorn = worn[kind] === item.id;
             return (
-              <Card key={item.id} style={[styles.colorCard, isWorn && styles.colorCardWorn, item.price >= 5000 && styles.legendCard]}>
+              <Card key={item.id} style={[styles.colorCard, isWorn && styles.colorCardWorn, (item.price >= 75000 ? styles.mythicCard : item.price >= 5000 && styles.legendCard)]}>
                 <Tag tag={rot[item.id]?.tag} away={rot[item.id]?.away} />
-                {item.price >= 5000 && <Text style={styles.legend}>{tr('ЛЕГЕНДАРНОЕ')}</Text>}
+                {!!rarityOf(item.price) && <Text style={[styles.legend, { color: rarityOf(item.price).color }]}>{rarityOf(item.price).label}</Text>}
                 {preview(item)}
                 <Text style={styles.itemTitle} numberOfLines={1}>{itemTitle(item)}</Text>
                 {isWorn ? (
@@ -145,6 +148,27 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
         </View>
       </View>
       <Text style={styles.muted}>{tr('1 монета за каждое верное слово, +10 за выполненную цель дня.')}</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint={tr('Все вещи по типам, с поиском и сортировкой')}
+        onPress={() => setCatalog(true)}
+        style={({ pressed }) => [styles.allBtn, pressed && { opacity: 0.8 }]}
+      >
+        <Text style={styles.allBtnText}>🗂 {tr('Все предметы')} ›</Text>
+      </Pressable>
+      {catalog && (
+        <CatalogScreen
+          shop={shop}
+          student={student}
+          plan={plan}
+          kamiColor={kamiColor}
+          world={world}
+          onBuy={onBuy}
+          onEquip={onEquip}
+          onSelectWorld={onSelectWorld}
+          onClose={() => setCatalog(false)}
+        />
+      )}
 
       <View style={styles.vitrine}>
         <Text style={styles.vitrineTitle}>{tr('🛍 Витрина дня')}</Text>
@@ -242,9 +266,9 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
           // новинка агента — первые 3 дня с меткой «НОВИНКА»
           const fresh = item.added_at && Date.now() - new Date(item.added_at).getTime() < 3 * 86400000 && item.id.startsWith('new-');
           return (
-            <Card key={item.id} style={[styles.colorCard, isWorn && styles.colorCardWorn, item.price >= 5000 && styles.legendCard]}>
+            <Card key={item.id} style={[styles.colorCard, isWorn && styles.colorCardWorn, (item.price >= 75000 ? styles.mythicCard : item.price >= 5000 && styles.legendCard)]}>
               <Tag tag={fresh ? 'new' : null} />
-              {item.price >= 5000 && <Text style={styles.legend}>{tr('ЛЕГЕНДАРНОЕ')}</Text>}
+              {!!rarityOf(item.price) && <Text style={[styles.legend, { color: rarityOf(item.price).color }]}>{rarityOf(item.price).label}</Text>}
               <Kami size={88} color={kamiColor} hat={item.value} />
               <Text style={styles.itemTitle} numberOfLines={1}>{itemTitle(item)}</Text>
               {isWorn ? (
@@ -295,7 +319,7 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
           const fresh = item.added_at && Date.now() - new Date(item.added_at).getTime() < 3 * 86400000 && String(item.id).startsWith('new-');
           const title = item.free ? tr(item.title_ru) : itemTitle(item);
           return (
-            <Card key={item.id} style={[styles.colorCard, chosen && styles.colorCardWorn, item.price >= 5000 && styles.legendCard]}>
+            <Card key={item.id} style={[styles.colorCard, chosen && styles.colorCardWorn, (item.price >= 75000 ? styles.mythicCard : item.price >= 5000 && styles.legendCard)]}>
               <Tag tag={fresh ? 'new' : null} />
               <View style={styles.worldPic}>
                 <MapScenery width={112} height={76} points={[]} kind={item.value} dark={false} seed={7} preview />
@@ -458,6 +482,8 @@ function PriceButton({ price, onPress, disabled }) {
 }
 
 const styles = StyleSheet.create({
+  allBtn: { alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 999, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.card },
+  allBtnText: { fontSize: 14, fontWeight: '800', color: colors.text },
   wrap: { padding: 20, gap: 14 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   h1: { fontSize: 24, fontWeight: '800', color: colors.text },
@@ -496,6 +522,7 @@ const styles = StyleSheet.create({
   listen: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: colors.green, alignItems: 'center', justifyContent: 'center' },
   listenOn: { backgroundColor: colors.green },
   listenText: { fontSize: 16, fontWeight: '800', color: colors.green },
+  mythicCard: { borderColor: '#E879F9', borderWidth: 2, backgroundColor: '#FDF4FF' },
   legendCard: { borderColor: '#F5C443', borderWidth: 2, backgroundColor: '#FFFBEB' },
   legend: { fontSize: 10, fontWeight: '800', letterSpacing: 0.8, color: '#B54708' },
   colorCardWorn: { borderColor: colors.green, borderWidth: 2 },

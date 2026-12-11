@@ -31,7 +31,7 @@ import ExamScreen from './src/screens/ExamScreen';
 import { todayTask, isDoneToday, markDoneToday } from './src/lib/exams';
 import { TabIcon } from './src/components/TabIcons';
 import UserAvatar from './src/components/UserAvatar';
-import { parseBg, PatternLayer } from './src/components/Background';
+import { parseBg, PatternLayer, GradientLayer } from './src/components/Background';
 import { loadPrefs, savePrefs, DEFAULT_PREFS } from './src/lib/prefs';
 import ScheduleScreen from './src/screens/ScheduleScreen';
 import ShopScreen from './src/screens/ShopScreen';
@@ -904,6 +904,7 @@ export default function App() {
     <KamiHatContext.Provider value={kamiHat}>
     <SafeAreaProvider>
       <SafeAreaView style={[styles.root, { backgroundColor: bg.color || colors.bg }]} edges={['top', 'bottom']}>
+        {!!bg.gradient && <GradientLayer colors={bg.gradient} />}
         {!!bg.pattern && <PatternLayer pattern={bg.pattern} />}
         <StatusBar style="dark" />
         {showTabs && !!returnTo && returnTo !== tab && (

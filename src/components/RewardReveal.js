@@ -27,6 +27,7 @@ const SPARKS = 12;
 function tint(price = 0, exclusive, pack) {
   if (pack && !exclusive) return { ray: '#FFC83D', glow: '#FFF1C2', label: '' };
   if (exclusive) return { ray: '#FF8A3D', glow: '#FFE2C7', label: tr('ЭКСКЛЮЗИВ · ЗА СЕРИЮ') };
+  if (price >= 75000) return { ray: '#E879F9', glow: '#FAE8FF', label: tr('МИФИЧЕСКОЕ!') };
   if (price >= 10000) return { ray: '#FFD84D', glow: '#FFF3B0', label: tr('ЛЕГЕНДАРНОЕ!') };
   if (price >= 5000) return { ray: '#FF6B6B', glow: '#FFD1D1', label: tr('ТАЙНОЕ!') };
   if (price >= 600) return { ray: '#E066F0', glow: '#F6D6FB', label: tr('ЗАСЕКРЕЧЕННОЕ!') };

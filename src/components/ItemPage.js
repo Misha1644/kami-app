@@ -12,8 +12,11 @@ import { tr, itemTitle } from '../i18n';
 import { plural } from '../data/content';
 import { fmtDate } from '../data/holidays';
 import { loadItemHistory } from '../lib/api';
+import { MapScenery } from './MapScenery';
+import { rarityOf } from '../lib/rarity';
 
-const KIND_NAME = { avatar: 'Аватар', bg: 'Фон', color: 'Цвет Ками', hat: 'Головной убор' };
+const KIND_NAME = { avatar: 'Аватар', bg: 'Фон', color: 'Цвет Ками', hat: 'Головной убор', world: 'Мир', music: 'Музыка' };
+const ALWAYS = ['hat', 'world', 'music']; // продаются всегда, не по витрине дня
 
 function daysAgo(iso) {
   const [y, m, d] = iso.split('-').map(Number);
@@ -22,7 +25,9 @@ function daysAgo(iso) {
   return Math.max(1, Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - then) / 86400000));
 }
 
-export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, onClose }) {
+export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, onClose, owned = true, canBuy = false, coins = 0, onBuy }) {
+  const [msg, setMsg] = useState('');
+  const rare = rarityOf(item.price);
   const [hist, setHist] = useState(undefined); // undefined — загрузка, null — не получилось
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -34,6 +39,8 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
   const art = item.kind === 'avatar' ? <UserAvatar value={item.value} size={150} kamiColor={kamiColor} />
     : item.kind === 'bg' ? <BgSwatch value={item.value} style={styles.bg} />
     : item.kind === 'hat' ? <Kami size={200} color={kamiColor} hat={item.value} />
+    : item.kind === 'world' ? <MapScenery width={280} height={180} points={[]} kind={item.value} dark={false} seed={7} preview />
+    : item.kind === 'music' ? <Text style={{ fontSize: 90 }}>🎵</Text>
     : <Kami size={200} color={item.value} hat={null} />;
 
   let priceLine;
@@ -44,9 +51,9 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
   let shopLine = null;
   let inShop = false;
   // Головные уборы продаются всегда (не по витрине дня).
-  if (item.kind === 'hat' && item.price > 0 && !item.exclusive && !item.plus_only) {
+  if (ALWAYS.includes(item.kind) && item.price > 0 && !item.exclusive && !item.plus_only) {
     inShop = true;
-    shopLine = tr('Головные уборы продаются всегда.');
+    shopLine = item.kind === 'hat' ? tr('Головные уборы продаются всегда.') : tr('Эта вещь продаётся всегда.');
   } else if (!isDefault && !item.exclusive && !item.plus_only && item.price > 0) {
     if (hist?.in_shop_today) inShop = true;
     if (hist === undefined) shopLine = tr('Загружаю…');
@@ -58,6 +65,13 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
       const n = daysAgo(hist.last_day);
       shopLine = tr('Последний раз был в магазине {0} — {1} назад.', fmtDate(hist.last_day), `${n} ${plural(n, tr('день'), tr('дня'), tr('дней'))}`);
     } else shopLine = tr('В магазине ещё не появлялся.');
+  }
+
+  async function buy() {
+    setBusy(true);
+    setMsg('');
+    try { await onBuy(item.id); setMsg(tr('Куплено!')); } catch (e) { setMsg(tr('Не получилось купить. Проверь интернет.')); }
+    setBusy(false);
   }
 
   async function equip() {
@@ -75,6 +89,7 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
           <View style={styles.artBox}>{art}</View>
           <Text style={styles.kind}>{tr(KIND_NAME[item.kind] || '').toUpperCase()}</Text>
           <Text style={styles.title}>{itemTitle(item)}</Text>
+          {!!rare && <Text style={[styles.rare, { color: rare.color, backgroundColor: rare.bg }]}>{rare.key === 'mythic' ? '✦ ' : '★ '}{rare.label}</Text>}
           <View style={styles.card}>
             <Text style={styles.label}>{tr('Цена')}</Text>
             {priceLine ? <Text style={styles.value}>{priceLine}</Text> : (
@@ -98,7 +113,18 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
           )}
         </ScrollView>
         <View style={styles.bottom}>
-          {worn && item.kind !== 'hat' ? (
+          {!!msg && <Text style={styles.msg}>{msg}</Text>}
+          {!owned ? (
+            canBuy ? (
+              coins >= item.price ? (
+                <Button title={busy ? tr('Минутку…') : tr('Купить за {0} монет', item.price)} disabled={busy} onPress={buy} />
+              ) : (
+                <Text style={styles.note}>{tr('Не хватает {0} монет. Занимайся — и монеты накопятся!', item.price - coins)}</Text>
+              )
+            ) : (
+              <Text style={styles.note}>{item.plus_only ? tr('Эта вещь — для Ками Плюс.') : tr('Сейчас этой вещи нет в магазине — загляни позже.')}</Text>
+            )
+          ) : worn && item.kind !== 'hat' ? (
             <Text style={styles.worn}>✓ {item.kind === 'color' || item.kind === 'hat' ? tr('Надето') : tr('Выбрано')}</Text>
           ) : (
             <Button
@@ -127,6 +153,9 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '800', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.4 },
   value: { fontSize: 17, fontWeight: '700', color: colors.text },
   small: { fontSize: 14, color: colors.muted },
+  rare: { alignSelf: 'center', fontSize: 13, fontWeight: '900', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, overflow: 'hidden', letterSpacing: 0.5 },
+  msg: { textAlign: 'center', fontSize: 15, fontWeight: '800', color: colors.greenDark, marginBottom: 8 },
+  note: { textAlign: 'center', fontSize: 15, fontWeight: '700', color: colors.muted, paddingVertical: 12 },
   inShop: { backgroundColor: '#E3F5EC', borderRadius: radius.lg, borderWidth: 2, borderColor: colors.green, paddingVertical: 12, alignItems: 'center' },
   inShopText: { fontSize: 18, fontWeight: '900', color: colors.greenDark },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
