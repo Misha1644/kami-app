@@ -181,6 +181,41 @@ export const HATS = {
       </G>
     ),
   },
+  // Радужная корона (легендарная): переливается всеми цветами, разноцветные камни и сияние.
+  rainbowcrown: {
+    main: '#F5C443', accent: '#E05CC1',
+    draw: (m, a) => (
+      <G transform="rotate(-6 735 330)">
+        <Defs>
+          <LinearGradient id="kami-rainbow-crown" x1="626" y1="0" x2="844" y2="0" gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor="#F25C54" />
+            <Stop offset="0.2" stopColor="#F5A623" />
+            <Stop offset="0.4" stopColor="#F5D33A" />
+            <Stop offset="0.6" stopColor="#3DB37F" />
+            <Stop offset="0.8" stopColor="#3D7BF2" />
+            <Stop offset="1" stopColor="#9B6BFF" />
+          </LinearGradient>
+        </Defs>
+        <Path d="M630 382 L640 270 L690 320 L735 240 L780 320 L830 270 L840 382 Z" fill="url(#kami-rainbow-crown)" />
+        <Path d="M652 372 L660 300 L692 334 L735 276 L778 334 L810 300 L818 372 Z" fill="#FFFFFF" opacity={0.22} />
+        <Rect x={626} y={350} width={218} height={34} rx={8} fill={m} />
+        <Rect x={626} y={350} width={218} height={34} rx={8} {...SHADE} />
+        <Circle cx={660} cy={367} r={8} fill="#F25C54" />
+        <Circle cx={697} cy={367} r={8} fill="#F5D33A" />
+        <Circle cx={735} cy={367} r={11} fill={a} />
+        <Circle cx={773} cy={367} r={8} fill="#3DB37F" />
+        <Circle cx={810} cy={367} r={8} fill="#3D7BF2" />
+        <Circle cx={640} cy={268} r={13} fill="#FFFFFF" />
+        <Circle cx={735} cy={236} r={15} fill="#FFFFFF" />
+        <Circle cx={830} cy={268} r={13} fill="#FFFFFF" />
+        <Circle cx={640} cy={268} r={8} fill="#F25C54" />
+        <Circle cx={735} cy={236} r={9} fill={a} />
+        <Circle cx={830} cy={268} r={8} fill="#3D7BF2" />
+        <Path d="M735 196 L740 210 L754 214 L740 218 L735 232 L730 218 L716 214 L730 210 Z" fill="#FFFFFF" />
+        <Path d="M862 300 L865 309 L874 312 L865 315 L862 324 L859 315 L850 312 L859 309 Z" fill="#FFF3B0" />
+      </G>
+    ),
+  },
   tophat: {
     main: '#2B2D42', accent: '#E9534A',
     draw: (m, a) => (
