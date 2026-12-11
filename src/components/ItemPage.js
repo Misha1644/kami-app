@@ -48,6 +48,7 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
 
   let priceLine;
   if (isDefault) priceLine = tr('Есть у всех с самого начала');
+  else if (item.retired) priceLine = tr('Снято с продажи — есть только у тех, кто успел купить');
   else if (item.plus_only) priceLine = tr('Только с Ками Плюс');
   else if (item.exclusive || !item.price) priceLine = tr('Награда — в магазине не продаётся');
 
@@ -57,7 +58,7 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
   if (ALWAYS.includes(item.kind) && item.price > 0 && !item.exclusive && !item.plus_only) {
     inShop = true;
     shopLine = item.kind === 'hat' ? tr('Головные уборы продаются всегда.') : tr('Эта вещь продаётся всегда.');
-  } else if (!isDefault && !item.exclusive && !item.plus_only && item.price > 0) {
+  } else if (!isDefault && !item.exclusive && !item.plus_only && !item.retired && item.price > 0) {
     if (hist?.in_shop_today) inShop = true;
     if (hist === undefined) shopLine = tr('Загружаю…');
     else if (!hist) shopLine = tr('Не получилось узнать историю. Проверь интернет.');

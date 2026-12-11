@@ -41,8 +41,8 @@ const PRICE = [
   { id: 'uncommon', title: 'Необычные' },
   { id: 'rare', title: 'Редкие' },
   { id: 'epic', title: 'Эпические' },
-  { id: 'mythic', title: 'Мифические 5 000+' },
-  { id: 'legend', title: 'Легендарные 75 000+' },
+  { id: 'mythic', title: 'Мифические' },
+  { id: 'legend', title: 'Легендарные' },
   { id: 'reward', title: 'Награды' },
   { id: 'plus', title: 'С Плюсом' },
 ];
@@ -87,14 +87,15 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
   const rot = shop.rotation || {};
   const freeWorld = (i) => i.kind === 'world' && WORLDS.some((w) => w.free && w.id === i.value);
   const owned = (i) => DEFAULTS.includes(i.id) || shop.owned.has(i.id) || freeWorld(i);
-  const inShop = (i) => (i.plus_only ? !!plan?.plus : ALWAYS.includes(i.kind) ? i.price > 0 : !!rot[i.id]);
+  const inShop = (i) => !i.retired && (i.plus_only ? !!plan?.plus : ALWAYS.includes(i.kind) ? i.price > 0 : !!rot[i.id]);
   const wornNow = (i) => ({
     color: student.kami_color, avatar: student.avatar, bg: student.bg, hat: student.hat,
   }[i.kind] === i.id) || (i.kind === 'world' && i.value === world);
 
   const all = useMemo(
-    () => shop.items.filter((i) => KINDS.some((k) => k.id === i.kind) && !i.id.endsWith('-off')),
-    [shop.items],
+    // снятые с продажи — только если вещь уже есть у тебя
+    () => shop.items.filter((i) => KINDS.some((k) => k.id === i.kind) && !i.id.endsWith('-off') && (!i.retired || shop.owned.has(i.id))),
+    [shop.items, shop.owned],
   );
   const filtersOn = kind !== 'all' || show !== 'all' || price !== 'any' || sort !== 'expensive' || !!query.trim();
 

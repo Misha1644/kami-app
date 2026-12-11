@@ -21,17 +21,17 @@ import { tr, itemTitle } from '../i18n';
 const INFO = {
   lesson: {
     title: 'Сундук за урок',
-    odds: 'Шансы: 97,5% — от 1 до 15 монет · 1% — вещь до 500 монет · 1,5% — редкая вещь дороже 500.',
+    odds: 'Шансы: 88,5% — от 1 до 15 монет · 10% — вещь дешевле 400 монет · 1,5% — дорогая вещь от 400.',
   },
   skin: {
     title: 'Сундук со скинами',
-    odds: 'Шансы: 98,5% — вещь до 500 монет · 1,5% — редкая вещь дороже 500. Вещей, которые уже есть, не бывает. Если все вещи до 500 уже собраны — вернём 600 монет.',
+    odds: 'Шансы: 98,5% — вещь дешевле 400 монет · 1,5% — дорогая вещь от 400. Вещей, которые уже есть, не бывает. Если все вещи дешевле 400 уже собраны — вернём 600 монет.',
   },
 };
 
 // Повышенный шанс вещи в сундуке за урок (новичкам — первые 7 дней, вернувшимся — 3 дня).
-const BOOST_ODDS = 'Шансы сейчас: 86,5% — от 1 до 15 монет · 12% — вещь до 500 монет · 1,5% — редкая вещь дороже 500.';
-const BOOST_TITLE = { new: '🎁 Бонус новичка: шанс вещи 12% вместо 1%', back: '🎁 С возвращением! Шанс вещи 12% вместо 1%' };
+const BOOST_ODDS = 'Шансы сейчас: 73,5% — от 1 до 15 монет · 25% — вещь дешевле 400 монет · 1,5% — дорогая вещь от 400.';
+const BOOST_TITLE = { new: '🎁 Бонус новичка: шанс вещи 25% вместо 10%', back: '🎁 С возвращением! Шанс вещи 25% вместо 10%' };
 
 const KIND_RU = { avatar: 'Аватар', color: 'Цвет Ками', bg: 'Фон', hat: 'Головной убор', world: 'Мир' };
 const TILE = 100;      // ширина плитки
@@ -52,8 +52,8 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 // Лента: случайные плитки + выигрыш на позиции WIN_AT.
 function buildStrip(type, items, win) {
-  const regular = items.filter((i) => i.price <= 500);
-  const legendary = items.filter((i) => i.price > 500);
+  const regular = items.filter((i) => i.price < 400);
+  const legendary = items.filter((i) => i.price >= 400);
   const tiles = [];
   for (let i = 0; i < COUNT; i++) {
     if (i === WIN_AT) { tiles.push(win); continue; }
@@ -112,7 +112,7 @@ export default function ChestScreen({ type, left, shopItems = [], onOpen, onEqui
   const winRef = useRef(null);
 
   // Пул вещей для ленты: всё, что можно выиграть (не подписка, не бесплатное).
-  const pool = shopItems.filter((i) => ['avatar', 'color', 'bg', 'hat', 'world'].includes(i.kind) && i.price > 0 && !i.plus_only && !i.exclusive);
+  const pool = shopItems.filter((i) => ['avatar', 'color', 'bg', 'hat', 'world'].includes(i.kind) && i.price > 0 && !i.plus_only && !i.exclusive && !i.retired);
 
   // Пока не крутили — показываем ленту-превью.
   useEffect(() => {

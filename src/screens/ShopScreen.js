@@ -32,7 +32,7 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
   // Вещи «только с Плюсом» видны, если подписка включена (или Плюс уже есть).
   // Витрина дня: продаются только сегодняшние вещи (+ вещи «с Плюсом», они всегда).
   const rot = shop.rotation || {};
-  const inShop = (i) => (i.plus_only ? PLUS_ENABLED || plan.plus : !!rot[i.id] && !rot[i.id].featured);
+  const inShop = (i) => !i.retired && (i.plus_only ? PLUS_ENABLED || plan.plus : !!rot[i.id] && !rot[i.id].featured);
   const visible = (kind) => shop.items
     .filter((i) => i.kind === kind && inShop(i))
     .sort((a, b) => a.price - b.price || a.sort - b.sort);
@@ -216,7 +216,7 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
             <Chest type="skin" size={80} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.itemTitle}>{itemTitle(chest)}</Text>
-              <Text style={styles.small}>{tr('Только вещи — любые из приложения: Ками, аватары, фоны, головные уборы и миры. Вещи дороже 500 — с шансом 1,5%. Повторов не бывает.')}</Text>
+              <Text style={styles.small}>{tr('Только вещи — любые из приложения: Ками, аватары, фоны, головные уборы и миры. Дорогие вещи (от 400) — с шансом 1,5%. Повторов не бывает.')}</Text>
             </View>
           </View>
           <View style={styles.chestRow}>
