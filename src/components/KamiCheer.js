@@ -118,3 +118,59 @@ const full = StyleSheet.create({
   ru: { fontSize: 19, fontWeight: '700', color: colors.text, textAlign: 'center' },
   bottom: { padding: 20, paddingBottom: 28 },
 });
+
+// «Исправим ошибки?» — в конце урока, если были ошибки (как в Duolingo).
+export function FixAskScreen({ count, kamiColor, Btn, onFix, onSkip }) {
+  const pop = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.spring(pop, { toValue: 1, friction: 5, tension: 60, useNativeDriver: false }).start(); }, []);
+  return (
+    <View style={full.wrap}>
+      <View style={full.center}>
+        <Animated.View style={[full.bubble, { borderColor: colors.border, opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }]} accessibilityLiveRegion="polite">
+          <Text style={[full.es, { color: colors.text, fontSize: 26 }]}>{tr('Исправим ошибки?')}</Text>
+          <Text style={full.ru}>{tr('Ошибок в уроке: {0}. Исправишь — и они засчитаются как верные ответы!', count)}</Text>
+          <View style={[full.tail, { borderColor: colors.border }]} />
+        </Animated.View>
+        <Animated.View style={{ transform: [{ translateY: pop.interpolate({ inputRange: [0, 1], outputRange: [200, 0] }) }] }}>
+          <Kami size={200} color={kamiColor} />
+        </Animated.View>
+      </View>
+      <View style={[full.bottom, { gap: 10 }]}>
+        <Btn title={tr('Исправить ошибки')} onPress={onFix} />
+        <Btn title={tr('Не сейчас')} variant="secondary" onPress={onSkip} />
+      </View>
+    </View>
+  );
+}
+
+// «Новый уровень!» после статистики урока. За каждый уровень — +50 очков в лигу.
+export function LevelUpScreen({ data, kamiColor, ContinueButton, onContinue }) {
+  const pop = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.spring(pop, { toValue: 1, friction: 4, tension: 50, useNativeDriver: false }).start(); }, []);
+  const gained = (data.new_levels || []).length || 1;
+  return (
+    <View style={[StyleSheet.absoluteFill, full.wrap, { zIndex: 50 }]}>
+      <View style={full.center}>
+        <Animated.View style={[lv.badge, { transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }] }]}>
+          <Text style={lv.cap}>🎓</Text>
+          <Text style={lv.num}>{data.level}</Text>
+        </Animated.View>
+        <Text style={lv.title}>{tr('Новый уровень!')}</Text>
+        <Text style={full.ru}>{tr('Твой уровень знаний вырос до {0}.', data.level)}</Text>
+        <Text style={lv.points}>🏆 {tr('+{0} очков в лигу', (data.points_per_level || 50) * gained)}</Text>
+        <Kami size={130} color={kamiColor} mood="excited" />
+      </View>
+      <View style={full.bottom}>
+        <ContinueButton title={tr('Продолжить')} onPress={onContinue} />
+      </View>
+    </View>
+  );
+}
+
+const lv = StyleSheet.create({
+  badge: { width: 140, height: 140, borderRadius: 70, backgroundColor: '#3D7BF2', alignItems: 'center', justifyContent: 'center', borderWidth: 6, borderColor: '#BFD3FB' },
+  cap: { fontSize: 30, marginBottom: -6 },
+  num: { fontSize: 56, fontWeight: '900', color: '#FFFFFF' },
+  title: { fontSize: 28, fontWeight: '900', color: colors.text, textAlign: 'center' },
+  points: { fontSize: 18, fontWeight: '800', color: '#B07A00', textAlign: 'center' },
+});

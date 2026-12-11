@@ -191,6 +191,7 @@ export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends,
               <Text style={[styles.name, r.me && { color: colors.greenDark }]} numberOfLines={1}>
                 {r.nickname || tr('Без имени')}{r.me ? ` · ${tr('ты')}` : ''}
               </Text>
+              {!!r.level && <Text style={styles.tiny}>🎓 {tr('Уровень {0}', r.level)}</Text>}
               {!r.place && <Text style={styles.tiny}>{tr('Ещё {0} до участия', MIN - r.score)}</Text>}
             </View>
             <Text style={styles.score}>{r.score}</Text>

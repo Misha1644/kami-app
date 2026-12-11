@@ -1,6 +1,6 @@
 // Главная: серия, монеты, цель дня и подготовка к следующему учебному дню по расписанию.
 import { useState } from 'react';
-import { ScrollView, View, Text, Pressable, RefreshControl, StyleSheet } from 'react-native';
+import { ScrollView, View, Text, Pressable, RefreshControl, StyleSheet, Modal } from 'react-native';
 import Kami from '../components/Kami';
 import FactCard from '../components/FactCard';
 import Chest from '../components/Chest';
@@ -28,8 +28,9 @@ export default function HomeScreen({
   onStartTopic, onOpenTask, onOpenSchedule, onOpenChest, exams = [], examsDone = {}, onOpenExams, onStartExam, newCheers = [], cheerLabels = {}, onOpenFriends, refreshing, onRefresh,
   rewards, onOpenStreakRewards, onOpenDaily, onStartHoliday, onOpenClassroom, onOpenLeague, league,
   currentTopics, onOpenTopics, onOpenCurrentTopics, dueCount, onStartReview,
-  dayPath, holidays = [], scenery = 'meadow', onOpenYearReview,
+  dayPath, holidays = [], scenery = 'meadow', onOpenYearReview, level,
 }) {
+  const [levelOpen, setLevelOpen] = useState(false);
   const next = nextSchoolDay();
   const codes = schedule[next.weekday] || [];
   const hasSchedule = Object.values(schedule).some((d) => d.length);
@@ -276,6 +277,18 @@ export default function HomeScreen({
             <Flame size={16} color={streakInfo.today_done ? '#E8833A' : '#A3ABB5'} />
             <Text style={[styles.chipText, { color: streakInfo.today_done ? colors.orangeText : '#6B7480' }]}>{streakInfo.streak}</Text>
           </View>
+          {!!level && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr('Уровень знаний {0}', level.level)}
+              onPress={() => setLevelOpen(true)}
+              hitSlop={6}
+              style={[styles.chip, { backgroundColor: '#E3ECFD' }]}
+            >
+              <Text style={{ fontSize: 15 }}>🎓</Text>
+              <Text style={[styles.chipText, { color: '#2A5DC4' }]}>{level.level}</Text>
+            </Pressable>
+          )}
           <View style={[styles.chip, { backgroundColor: '#FBF1D6' }]}>
             <Coin size={16} />
             <Text style={[styles.chipText, { color: '#7A5200' }]}>{student.coins}</Text>
@@ -584,11 +597,30 @@ export default function HomeScreen({
       {!!onOpenTask && <Button title={tr('Разобрать задание')} variant="secondary" onPress={onOpenTask} />}
 
       <FactCard kamiColor={kamiColor} />
+      {levelOpen && !!level && (
+        <Modal transparent animationType="fade" visible onRequestClose={() => setLevelOpen(false)}>
+          <Pressable style={styles.lvBackdrop} onPress={() => setLevelOpen(false)} accessibilityLabel={tr('Закрыть')}>
+            <Pressable style={styles.lvCard} onPress={() => {}}>
+              <View style={styles.lvBadge}><Text style={styles.lvNum}>{level.level}</Text></View>
+              <Text style={styles.cardTitle}>{tr('Уровень знаний: {0}', level.level)}</Text>
+              <ProgressBar value={Math.min(1, (level.correct - level.from) / Math.max(1, level.to - level.from))} />
+              <Text style={styles.lvText}>{tr('До уровня {0} — ещё {1} верных ответов.', level.level + 1, Math.max(0, level.to - level.correct))}</Text>
+              <Text style={styles.lvText}>{tr('Уровень растёт с каждым верным ответом. За каждый новый уровень — +50 очков в лигу.')}</Text>
+              <Button title={tr('Понятно')} onPress={() => setLevelOpen(false)} />
+            </Pressable>
+          </Pressable>
+        </Modal>
+      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  lvBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  lvCard: { alignSelf: 'stretch', backgroundColor: colors.card, borderRadius: radius.xl, padding: 22, gap: 12, alignItems: 'stretch' },
+  lvBadge: { alignSelf: 'center', width: 84, height: 84, borderRadius: 42, backgroundColor: '#3D7BF2', borderWidth: 5, borderColor: '#BFD3FB', alignItems: 'center', justifyContent: 'center' },
+  lvNum: { fontSize: 36, fontWeight: '900', color: '#FFFFFF' },
+  lvText: { fontSize: 15, color: colors.muted, textAlign: 'center' },
   hero: { gap: 10, padding: 18, borderRadius: radius.xl, backgroundColor: colors.card, borderWidth: 2, borderColor: colors.green },
   heroLabel: { fontSize: 13, fontWeight: '800', color: colors.green, textTransform: 'uppercase', letterSpacing: 0.5 },
   heroTitle: { fontSize: 21, fontWeight: '900', color: colors.text },

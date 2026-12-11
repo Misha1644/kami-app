@@ -50,7 +50,7 @@ import {
   getStudent, loadTopics, loadLearned, loadStreak, recordAnswer, loadWordsToday,
   loadShop, buyItem, equipItem, openChest, myCheers, setFriendsEnabled, CHEERS,
   loadExams, createExam, deleteExam, saveExamScore, loadSchedule, saveScheduleDay, updateStudent, startTrial,
-  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadRewards, claimDailyReward, claimStreakReward, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, loadCurrentTopics, saveCurrentTopic,
+  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadRewards, claimDailyReward, claimStreakReward, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, fixAnswer, loadLevel, loadCurrentTopics, saveCurrentTopic,
   updateGrade, loadDueWords, taskHelpAvailable,
 } from './src/lib/api';
 import { remindersSupported, remindersEnabled, rescheduleReminders, setRemindersEnabled, setReminderHolidays } from './src/lib/reminders';
@@ -186,6 +186,7 @@ export default function App() {
     ]);
     setDueWords(due);
     loadLeague(id).then(setLeague);
+    loadLevel(id).then((l) => l && setLevel(l));
     loadQuests(id).then(setQuests);
     loadChestBoost(id).then(setChestBoost);
     loadRewards(id).then((r) => {
@@ -318,7 +319,7 @@ export default function App() {
   }
 
   const onAnswer = useCallback(
-    async (wordId, correct) => {
+    async (wordId, correct, fix) => {
       // «Фразы для школы» — отдельный счёт: монеты есть, огонёк не продлевается.
       if (isClassroomTopic(wordId)) {
         const request = recordExtraAnswer(studentId, correct);
@@ -328,7 +329,7 @@ export default function App() {
         return;
       }
       if (correct) setLearned((prev) => ({ ...prev, [wordId]: true }));
-      const request = recordAnswer(studentId, wordId, correct);
+      const request = fix ? fixAnswer(studentId, wordId) : recordAnswer(studentId, wordId, correct);
       pendingAnswer.current = request;
       const res = await request;
       if (!res) return;
@@ -390,6 +391,15 @@ export default function App() {
     setLessonTopic('holiday');
   }
 
+  const [level, setLevel] = useState(null); // уровень знаний { level, correct, from, to }
+  // После урока: новый уровень → +50 очков в лигу (сервер записывает сам); экран «Новый уровень!» покажет урок.
+  async function checkLevel() {
+    const l = await loadLevel(studentId).catch(() => null);
+    if (!l) return null;
+    setLevel(l);
+    if (l.new_levels?.length && student?.friends_enabled) loadLeague(studentId).then(setLeague);
+    return l.new_levels?.length ? l : null;
+  }
   const [lessonChest, setLessonChest] = useState(false);
   const lessonChestAfter = useRef(null);
   async function onCompleteLesson(topicId) {
@@ -397,7 +407,7 @@ export default function App() {
     if (isClassroomTopic(topicId)) {
       const extra = await completeExtraLesson(studentId);
       if (extra?.chest) setStudent((s) => ({ ...s, chests_lesson: (s.chests_lesson || 0) + 1 }));
-      return extra;
+      return { ...(extra || {}), levelUp: await checkLevel() };
     }
     const res = await completeLesson(studentId);
     // Путь по дням: урок по предмету закрывает ближайший день, где этот предмет ещё не пройден.
@@ -410,7 +420,7 @@ export default function App() {
     setStreakInfo(await loadStreak(studentId));
     loadQuests(studentId).then(setQuests);
     setDueWords(await loadDueWords(studentId).catch(() => []));
-    return res;
+    return { ...(res || {}), levelUp: await checkLevel() };
   }
 
   // Сундук: сервер решает, что выпало; обновляем монеты, запас сундуков и вещи.
@@ -844,6 +854,7 @@ export default function App() {
     } else {
       screen = (
         <HomeScreen
+          level={level}
           savedLessons={savedLessons}
           musicOn={student?.music ? prefs.music !== false : null}
           onToggleMusic={() => onSavePrefs({ ...prefs, music: prefs.music === false })}

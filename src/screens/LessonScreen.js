@@ -15,7 +15,7 @@ import { teacherFor, KAMI_TEACHER, pickLine } from '../data/teachers';
 import Teacher from '../components/Teacher';
 import Chest from '../components/Chest';
 import RewardReveal from '../components/RewardReveal';
-import { KamiCheerScreen, KAMI_CHEERS } from '../components/KamiCheer';
+import { KamiCheerScreen, KAMI_CHEERS, FixAskScreen, LevelUpScreen } from '../components/KamiCheer';
 import CompareCard, { pickFact } from '../components/CompareCard';
 import { LessonProgress, FeedbackSheet, Bounce, ComboCelebration, AlmostBanner, playSfx } from '../components/LessonFx';
 import { speak, setVoiceSpeed, getVoiceSpeed, checkTyped, spokenMatch, phraseTokens, tokenKey, isNearTyped, isNearPhrase } from '../lib/speech';
@@ -228,7 +228,10 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   const doneSteps = useRef(new Set()); // номера слов, на задания которых уже ответили
   const [askExit, setAskExit] = useState(false);
   const [showExample, setShowExample] = useState(false);
-  const redoneRef = useRef(false);
+  const fixFrom = useRef(null); // с какого номера идут «исправления ошибок» (null — ещё не начинали)
+  const [askFix, setAskFix] = useState(false); // «Исправим ошибки?» на весь экран
+  const levelUpRef = useRef(null);
+  const [levelUp, setLevelUp] = useState(null); // «Новый уровень!» после статистики
   const [reveal, setReveal] = useState(null); // награда за урок большой анимацией
   // Реплики Ками: новые на каждое слово, но не меняются при перерисовке.
   // Урок ведёт учитель предмета; повторение и свои предметы — Ками.
@@ -267,6 +270,8 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
         setBestCombo(s.bestCombo || 0);
         earnedRef.current = s.earned || 0;
         setEarned(s.earned || 0);
+        missedRef.current = new Set(s.missed || []);
+        fixFrom.current = s.fixFrom ?? null;
         setResumed(s.index + 1);
         setTimeout(() => setResumed(null), 5000);
       }
@@ -285,6 +290,7 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
     onSavedChange?.(topicId, true);
     AsyncStorage.setItem(saveKey, JSON.stringify({
       ids: words.map((w) => w.id), index, phase, offset, mistakes, bestCombo, earned: earnedRef.current, at: Date.now(),
+      missed: [...missedRef.current], fixFrom: fixFrom.current,
     })).catch(() => {});
   }, [ready, phase, index]);
 
@@ -345,10 +351,21 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
     if (prefs.sfx !== false) playSfx(!ok ? 'wrong' : milestone ? 'combo' : 'correct');
     if (ok) haptic.success(); else haptic.error();
     setAlmost(false);
-    onAnswer(word.id, ok);
     doneSteps.current.add(index); // на это задание уже ответили — при возврате назад не отвечаем повторно
-    if (ok) { earnedRef.current += 1; setEarned((c) => c + 1); }
-    else { setMistakes((m) => m + 1); if (!test) missedRef.current.add(word.id); }
+    const fixing = fixFrom.current != null && index >= fixFrom.current;
+    if (fixing) {
+      // Исправление: верно — засчитываем, как будто ответил верно с первого раза; неверно — ещё раз позже.
+      if (ok) {
+        onAnswer(word.id, true, true);
+        missedRef.current.delete(word.id);
+        earnedRef.current += 1; setEarned((c) => c + 1);
+        setMistakes((m) => Math.max(0, m - 1));
+      }
+    } else {
+      onAnswer(word.id, ok);
+      if (ok) { earnedRef.current += 1; setEarned((c) => c + 1); }
+      else { setMistakes((m) => m + 1); if (!test) missedRef.current.add(word.id); }
+    }
     // Ками хвалит на весь экран 1–2 раза за урок: на 3-м и 8-м верном ответе в этом заходе
     // (считаем заново и после продолжения урока, чтобы похвала не пропадала).
     if (ok) {
@@ -392,7 +409,8 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   const factRef = useRef(null);
   const [chestOpened, setChestOpened] = useState(false);
   function lessonAccuracy() {
-    return Math.round(((words.length - Math.min(mistakes, words.length)) / Math.max(1, words.length)) * 100);
+    const total = fixFrom.current ?? words.length;
+    return Math.round(((total - Math.min(mistakes, total)) / Math.max(1, total)) * 100);
   }
   function showFact() {
     if (factShown.current) return;
@@ -412,6 +430,7 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
       .catch(() => null)
       .then(async (res) => {
         const chest = !!res?.chest;
+        levelUpRef.current = res?.levelUp || null;
         if (chest) setGotChest(true);
         pendingChest.current = chest;
         factRef.current = !test && onLessonFacts ? await pickFact(await onLessonFacts().catch(() => null)) : null;
@@ -448,14 +467,51 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
       pendingCheer.current = null;
       return;
     }
-    // Ошибки — ещё раз в конце урока (как в Duolingo), один раз: так слово всё же можно выучить в этом уроке.
-    const redo = index + 1 >= words.length && !test && !redoneRef.current
-      ? words.filter((w, i) => missedRef.current.has(w.id) && words.findIndex((x) => x.id === w.id) === i)
-      : [];
-    if (redo.length) {
-      redoneRef.current = true;
-      setWords((list) => [...list, ...redo]);
+    const atEnd = index + 1 >= words.length;
+    // Все задания позади, были ошибки — Ками спрашивает «Исправим?» (как в Duolingo).
+    if (atEnd && !test && fixFrom.current == null && missedRef.current.size) {
+      resetAnswer();
+      setAskFix(true);
+      return;
     }
+    // Исправляем, пока не будет верно: что снова не вышло — ещё раз в конце.
+    const redo = atEnd && fixFrom.current != null ? missedWords() : [];
+    if (redo.length) setWords((list) => [...list, ...redo]);
+    resetAnswer();
+    if (redo.length) {
+      setIndex(index + 1);
+      setPhase('exercise');
+    } else if (index + 1 < words.length) {
+      setIndex(index + 1);
+      setPhase(quiz ? 'exercise' : 'learn');
+    } else {
+      goToEnd();
+    }
+  }
+
+  function missedWords() {
+    const seen = new Set();
+    return words.filter((w) => missedRef.current.has(w.id) && !seen.has(w.id) && seen.add(w.id));
+  }
+  function goToEnd() {
+    if (uniq.length >= 4 && !test) setPhase('match');
+    else finish();
+  }
+  function startFix() {
+    const redo = missedWords();
+    setAskFix(false);
+    if (!redo.length) { goToEnd(); return; }
+    fixFrom.current = words.length;
+    setWords((list) => [...list, ...redo]);
+    setIndex(words.length);
+    setPhase('exercise');
+  }
+  function skipFix() {
+    setAskFix(false);
+    goToEnd();
+  }
+
+  function resetAnswer() {
     setPicked(null);
     setTyped('');
     setTypedResult(null);
@@ -463,23 +519,13 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
     setAlmost(false);
     setRetried(false);
     setShowExample(false);
-    if (redo.length) {
-      setIndex(index + 1);
-      setPhase('exercise'); // повтор ошибок — сразу упражнение, без карточки
-    } else if (index + 1 < words.length) {
-      setIndex(index + 1);
-      setPhase(quiz ? 'exercise' : 'learn');
-    } else if (uniq.length >= 4 && !test) {
-      setPhase('match');
-    } else {
-      finish();
-    }
   }
 
   if (phase === 'done') {
     return (
       <View style={[styles.wrap, styles.center]}>
-        {!!compare && <CompareCard data={compare} accuracy={lessonAccuracy()} kamiColor={kamiColor} onClose={() => setCompare(null)} />}
+        {!!compare && <CompareCard data={compare} accuracy={lessonAccuracy()} kamiColor={kamiColor} onClose={() => { setCompare(null); if (levelUpRef.current) { setLevelUp(levelUpRef.current); levelUpRef.current = null; } }} />}
+        {!!levelUp && <LevelUpScreen data={levelUp} kamiColor={kamiColor} ContinueButton={Button} onContinue={() => setLevelUp(null)} />}
         {reveal && (
           <RewardReveal
             item={reveal}
@@ -512,7 +558,7 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
         <View style={styles.stats}>
           <View style={[styles.stat, { borderColor: colors.greenBar }]}>
             <Text style={[styles.statHead, { backgroundColor: colors.greenBar }]}>{tr('ТОЧНОСТЬ')}</Text>
-            <Text style={styles.statValue}>{Math.round(((words.length - Math.min(mistakes, words.length)) / Math.max(1, words.length)) * 100)}%</Text>
+            <Text style={styles.statValue}>{lessonAccuracy()}%</Text>
           </View>
           <View style={[styles.stat, { borderColor: colors.orange }]}>
             <Text style={[styles.statHead, { backgroundColor: colors.orange }]}>{tr('ЛУЧШАЯ СЕРИЯ')}</Text>
@@ -551,6 +597,10 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
     );
   }
 
+  if (askFix) {
+    return <FixAskScreen count={missedRef.current.size} kamiColor={kamiColor} Btn={Button} onFix={startFix} onSkip={skipFix} />;
+  }
+
   // Похвала Ками на весь экран между заданиями.
   if (cheer) {
     return <KamiCheerScreen cheer={cheer} kamiColor={kamiColor} ContinueButton={Button} onContinue={() => { setCheer(null); next(); }} />;
@@ -570,6 +620,9 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
         <LessonProgress value={progress} combo={combo} />
         <Text style={styles.counter}>{index + 1}/{words.length}</Text>
       </View>
+      {phase === 'exercise' && fixFrom.current != null && index >= fixFrom.current && (
+        <Text style={styles.fixTag}>🔁 {tr('Исправляем ошибку')}</Text>
+      )}
       {canBack && (
         <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={tr('Назад к предыдущему шагу')} hitSlop={6} style={styles.backStep}>
           <Text style={styles.backStepText}>‹ {phase === 'exercise' ? tr('К карточке слова') : tr('Предыдущее слово')}</Text>
@@ -782,7 +835,7 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
         title={correctNow ? praise : tr('Правильный ответ:')}
         lines={correctNow
           ? [typedResult === 'accents' ? tr('Только с ударением: {0}', word.es) : null]
-          : [kind === 'phrase' ? `«${word.teacher}»` : `${word.es} — ${word.ru}`, (!test && !redoneRef.current ? tr('Повторим его в конце урока.') : tr('Вернёмся к нему в повторении.'))]}
+          : [kind === 'phrase' ? `«${word.teacher}»` : `${word.es} — ${word.ru}`, (test ? tr('Вернёмся к нему в повторении.') : fixFrom.current != null && index >= fixFrom.current ? tr('Попробуем ещё раз чуть позже.') : tr('В конце урока можно будет исправить.'))]}
         extra={<SpeakButton text={kind === 'phrase' ? word.teacher : word.es} lang={word.lang} />}
         onNext={next}
       />
@@ -1151,6 +1204,7 @@ const styles = StyleSheet.create({
   speedBtnOn: { backgroundColor: colors.green },
   speedText: { fontSize: 14, fontWeight: '800', color: colors.green },
   speedTextOn: { color: '#FFFFFF' },
+  fixTag: { alignSelf: 'flex-start', fontSize: 14, fontWeight: '800', color: '#B4501E', backgroundColor: '#FDEBDD', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, overflow: 'hidden' },
   question: { fontSize: 18, fontWeight: '700', color: colors.text },
   promptBox: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, paddingHorizontal: 16, paddingTop: 22, paddingBottom: 14 },
   prompt: { fontSize: 22, fontWeight: '800', color: colors.text },

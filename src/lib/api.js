@@ -81,6 +81,23 @@ export async function recordAnswer(studentId, wordId, correct) {
   return data;
 }
 
+// Ошибку исправили в конце урока — засчитать как верный ответ с первого раза (и убрать ошибку).
+export async function fixAnswer(studentId, wordId) {
+  const { data, error } = await supabase.rpc('fix_answer', { p_student: studentId, p_word: wordId });
+  if (error) {
+    console.warn('fix_answer failed', error.message);
+    return recordAnswer(studentId, wordId, true);
+  }
+  return data;
+}
+
+// Уровень знаний: { level, correct, from, to, new_levels: [..], points_per_level }.
+export async function loadLevel(studentId) {
+  const { data, error } = await supabase.rpc('my_level', { p_student: studentId });
+  if (error) { console.warn('my_level failed', error.message); return null; }
+  return data;
+}
+
 // Серия: { streak, freezes, used_freezes, week: [{ day, status: 'done'|'frozen'|'none' }] }.
 // Если были пропуски, на которые хватает заморозок, база тратит их и сохраняет серию.
 export async function loadStreak(studentId) {
