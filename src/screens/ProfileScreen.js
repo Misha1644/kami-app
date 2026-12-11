@@ -101,14 +101,14 @@ export default function ProfileScreen({
   }
 
   // Нажатие надевает сразу; второе нажатие быстрее 300 мс (двойное, как в Instagram/Telegram)
-  // или нажатие на уже надетое — открывает страницу предмета.
+  // открывает страницу предмета. Медленные нажатия просто выбирают вещь.
   const lastTap = useRef({ id: null, at: 0 });
   function tapItem(i, worn) {
     const now = Date.now();
     const double = lastTap.current.id === i.id && now - lastTap.current.at < 300;
     lastTap.current = { id: i.id, at: double ? 0 : now };
-    if (double || worn) { setPage(i); return; }
-    act(() => onEquip(i.id));
+    if (double) { setPage(i); return; }
+    if (!worn) act(() => onEquip(i.id));
   }
 
   async function act(fn) {
@@ -209,7 +209,7 @@ export default function ProfileScreen({
               accessibilityState={{ selected: worn }}
               onPress={() => tapItem(i, worn)}
               onLongPress={() => setPage(i)}
-              accessibilityHint={worn ? tr('Открыть страницу предмета') : tr('Надеть. Удерживай — откроется страница предмета')}
+              accessibilityHint={tr('Надеть. Удерживай — откроется страница предмета')}
               style={[styles.pick, worn && styles.pickActive]}
             >
               <UserAvatar value={i.value} size={56} kamiColor={kamiColor} />
@@ -234,7 +234,7 @@ export default function ProfileScreen({
               accessibilityState={{ selected: worn }}
               onPress={() => tapItem(i, worn)}
               onLongPress={() => setPage(i)}
-              accessibilityHint={worn ? tr('Открыть страницу предмета') : tr('Надеть. Удерживай — откроется страница предмета')}
+              accessibilityHint={tr('Надеть. Удерживай — откроется страница предмета')}
               style={[styles.swatchWrap, worn && styles.pickActive]}
             >
               <BgSwatch value={i.value} style={styles.swatch} />
@@ -260,7 +260,7 @@ export default function ProfileScreen({
               accessibilityState={{ selected: worn }}
               onPress={() => tapItem(i, worn)}
               onLongPress={() => setPage(i)}
-              accessibilityHint={worn ? tr('Открыть страницу предмета') : tr('Надеть. Удерживай — откроется страница предмета')}
+              accessibilityHint={tr('Надеть. Удерживай — откроется страница предмета')}
               style={[styles.pick, worn && styles.pickActive]}
             >
               <Kami size={56} color={i.value} />
@@ -292,7 +292,7 @@ export default function ProfileScreen({
               accessibilityState={{ selected: worn }}
               onPress={() => tapItem(i, worn)}
               onLongPress={() => setPage(i)}
-              accessibilityHint={worn ? tr('Открыть страницу предмета') : tr('Надеть. Удерживай — откроется страница предмета')}
+              accessibilityHint={tr('Надеть. Удерживай — откроется страница предмета')}
               style={[styles.pick, worn && styles.pickActive]}
             >
               <Kami size={56} color={kamiColor} hat={i.value} />
