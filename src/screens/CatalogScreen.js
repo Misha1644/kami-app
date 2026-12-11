@@ -150,7 +150,7 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
         <View style={styles.badges}>
           {mine && <Text style={[styles.badge, styles.badgeMine]}>✓ {tr('Есть')}</Text>}
           {!mine && inShop(i) && <Text style={[styles.badge, styles.badgeShop]}>🛍</Text>}
-          {!!r && <Text style={[styles.badge, { color: r.color, backgroundColor: r.bg }]}>{r.key === 'mythic' ? '✦' : '★'}</Text>}
+          {!!r && <Text style={[styles.badge, { color: r.color, backgroundColor: r.bg }]}>{r.key === 'mythic' ? tr('Миф') : tr('Легенда')}</Text>}
         </View>
       </Pressable>
     );
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   price: { fontSize: 12, fontWeight: '800', color: '#7A5200' },
   free: { fontSize: 11, fontWeight: '700', color: colors.muted },
-  badges: { flexDirection: 'row', gap: 4, minHeight: 18 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4, minHeight: 18 },
   badge: { fontSize: 11, fontWeight: '800', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, overflow: 'hidden' },
   badgeMine: { color: colors.greenDark, backgroundColor: '#E3F5EC' },
   badgeShop: { backgroundColor: '#FFF4CC' },
