@@ -35,6 +35,7 @@ MODULES = [
     ('src/components/KamiCheer.js', ['KamiCheer', 'KAMI_CHEERS', 'KamiCheerScreen', 'FixAskScreen', 'LevelUpScreen']),
     ('src/components/CompareCard.js', ['CompareCard', 'LESSON_FACTS', 'pickFact']),
     ('src/components/ItemPage.js', ['ItemPage']),
+    ('src/components/KeyboardDone.js', ['KeyboardDone', 'DONE_BLUE']),
     ('src/screens/YearReviewScreen.js', ['YearReviewScreen', 'buildSlides']),
     ('src/components/Teacher.js', ['Teacher']),
     ('src/components/Animals.js', ['ANIMALS', 'AnimalFace']),

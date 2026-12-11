@@ -1,5 +1,6 @@
 // «Только для взрослых»: перед выходом, удалением аккаунта и подпиской нужно решить пример.
 // Так ребёнок случайно не удалит аккаунт и не оформит подписку.
+import KeyboardDone from './KeyboardDone';
 import { useState } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { Button, Card } from './ui';
@@ -36,8 +37,12 @@ export default function ParentalGate({ title = tr('Для взрослых'), on
         keyboardType="number-pad"
         maxLength={3}
         accessibilityLabel={tr('Ответ')}
+        returnKeyType="done"
         onSubmitEditing={check}
+        inputAccessoryViewID="gate-done"
+        autoFocus
       />
+      <KeyboardDone id="gate-done" title={tr('Ввести')} onPress={check} disabled={!value} />
       {!!error && <Text style={styles.error}>{error}</Text>}
       <View style={{ gap: 8 }}>
         <Button title={tr('Продолжить')} onPress={check} disabled={!value} />

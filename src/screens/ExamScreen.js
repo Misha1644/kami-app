@@ -99,10 +99,10 @@ export default function ExamScreen({ topics, exams, plan, kamiColor, onCreate, o
                   <View style={{ gap: 8 }}>
                     <Text style={styles.body}>{tr('Удалить эту контрольную?')}</Text>
                     <Button title={tr('Удалить')} variant="secondary" onPress={() => { setConfirm(null); onDelete(e.id); }} />
-                    <Text style={styles.link} onPress={() => setConfirm(null)}>{tr('Отмена')}</Text>
+                    <Text accessibilityRole="button" style={styles.link} onPress={() => setConfirm(null)}>{tr('Отмена')}</Text>
                   </View>
                 ) : (
-                  <Text style={styles.link} onPress={() => setConfirm(e.id)}>{tr('Удалить')}</Text>
+                  <Text accessibilityRole="button" style={styles.link} onPress={() => setConfirm(e.id)}>{tr('Удалить')}</Text>
                 )}
               </Card>
             );
@@ -147,7 +147,7 @@ export default function ExamScreen({ topics, exams, plan, kamiColor, onCreate, o
               </View>
               {!!error && <Text style={styles.error}>{error}</Text>}
               <Button title={busy ? tr('Сохраняем…') : tr('Сохранить')} onPress={save} disabled={busy} />
-              {upcoming.length > 0 && <Text style={styles.link} onPress={() => setAdding(false)}>{tr('Отмена')}</Text>}
+              {upcoming.length > 0 && <Text accessibilityRole="button" style={styles.link} onPress={() => setAdding(false)}>{tr('Отмена')}</Text>}
             </Card>
           )}
 

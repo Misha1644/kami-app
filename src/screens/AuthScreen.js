@@ -1,6 +1,7 @@
 // Вход и регистрация. Аккаунт заводит родитель.
 // Почта подтверждается 6-значным кодом из письма (без ссылок — так работает
 // и в приложении, и в браузере). Так же — сброс пароля.
+import KeyboardDone from '../components/KeyboardDone';
 import { useEffect, useState } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Pressable } from 'react-native';
 import Kami from '../components/Kami';
@@ -180,6 +181,8 @@ export default function AuthScreen({ lang = 'ru', onLang }) {
               onChangeText={setEmail}
               autoCapitalize="none"
               keyboardType="email-address"
+              returnKeyType="go"
+              onSubmitEditing={submit}
               autoComplete="email"
               textContentType="emailAddress"
               placeholder="name@example.com"
@@ -196,6 +199,9 @@ export default function AuthScreen({ lang = 'ru', onLang }) {
               value={code}
               onChangeText={setCode}
               keyboardType="number-pad"
+              returnKeyType="done"
+              onSubmitEditing={submit}
+              inputAccessoryViewID="code-done"
               autoComplete="one-time-code"
               textContentType="oneTimeCode"
               maxLength={10}
@@ -214,6 +220,8 @@ export default function AuthScreen({ lang = 'ru', onLang }) {
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPass}
+                returnKeyType="go"
+                onSubmitEditing={submit}
                 autoCapitalize="none"
                 autoComplete={mode === 'signIn' ? 'password' : 'new-password'}
                 textContentType={mode === 'signIn' ? 'password' : 'newPassword'}
@@ -248,7 +256,7 @@ export default function AuthScreen({ lang = 'ru', onLang }) {
               {consent && <Text style={styles.tick}>✓</Text>}
             </View>
             <Text style={styles.consentText}>{tr('Мне есть 18 лет, я родитель или законный представитель ребёнка и согласен(на) с')}{' '}
-              <Text style={styles.inlineLink} onPress={() => setShowPrivacy(true)}>{tr('политикой конфиденциальности')}</Text>.
+              <Text accessibilityRole="link" style={styles.inlineLink} onPress={() => setShowPrivacy(true)}>{tr('политикой конфиденциальности')}</Text>.
             </Text>
           </Pressable>
         )}
@@ -257,6 +265,7 @@ export default function AuthScreen({ lang = 'ru', onLang }) {
         {!!info && <Text style={styles.info}>{info}</Text>}
 
         <Button title={busy ? tr('Подождите…') : buttonTitle} onPress={submit} disabled={busy} />
+        {needsCode && <KeyboardDone id="code-done" title={tr('Ввести')} onPress={submit} disabled={busy || !code} />}
 
         {needsCode && (
           <Text

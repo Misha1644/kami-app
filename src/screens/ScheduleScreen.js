@@ -117,6 +117,7 @@ function Holidays({ holidays = [], onAdd, onDelete }) {
               placeholder={tr('с 22.12.2026')}
               placeholderTextColor="#8A928E"
               keyboardType="numbers-and-punctuation"
+              returnKeyType="next"
               maxLength={10}
             />
             <TextInput
@@ -126,6 +127,8 @@ function Holidays({ holidays = [], onAdd, onDelete }) {
               placeholder={tr('по 06.01.2027')}
               placeholderTextColor="#8A928E"
               keyboardType="numbers-and-punctuation"
+              returnKeyType="done"
+              onSubmitEditing={addCustom}
               maxLength={10}
             />
           </View>

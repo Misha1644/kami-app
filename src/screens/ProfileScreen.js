@@ -432,7 +432,7 @@ export default function ProfileScreen({
               <Button title={tr('Отмена')} variant="secondary" onPress={() => setConfirmDelete(false)} disabled={deleting} />
             </View>
           )}
-          <Text style={styles.link} onPress={() => { setAdult('closed'); setConfirmDelete(false); }}>{tr('Закрыть')}</Text>
+          <Text accessibilityRole="button" style={styles.link} onPress={() => { setAdult('closed'); setConfirmDelete(false); }}>{tr('Закрыть')}</Text>
         </Card>
       )}
       {!!page && (

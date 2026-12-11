@@ -3,6 +3,7 @@
 //   «собери фразу учителя на слух», «диктант».
 // В конце, если слов 4 и больше, — «соедини пары».
 // Режим повторения (review) пропускает карточки и сразу проверяет.
+import KeyboardDone from '../components/KeyboardDone';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, View, Text, TextInput, Pressable, StyleSheet, Modal } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -806,8 +807,11 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
             placeholder={tr('Твой ответ')}
             placeholderTextColor="#8A928E"
             returnKeyType="done"
+            enablesReturnKeyAutomatically
             onSubmitEditing={checkTypedAnswer}
+            inputAccessoryViewID="lesson-typed"
           />
+          <KeyboardDone id="lesson-typed" title={tr('Проверить')} onPress={checkTypedAnswer} disabled={answered || !typed.trim()} />
           {almost && <AlmostBanner text={tr('Ошибка в одной букве. Посмотри внимательно и попробуй ещё раз.')} />}
           {!answered && <Button title={tr('Проверить')} onPress={checkTypedAnswer} disabled={!typed.trim()} />}
           {typedResult === 'accents' && <Text style={styles.note}>{tr('Верно! Только с ударением: {0}', word.es)}</Text>}

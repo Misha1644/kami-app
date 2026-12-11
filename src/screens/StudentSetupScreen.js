@@ -50,6 +50,7 @@ export default function StudentSetupScreen({ onCreated, lang: uiLang = 'ru', onL
           value={nickname}
           onChangeText={setNickname}
           maxLength={30}
+          returnKeyType="done"
           placeholder={tr('Например, Алекс')}
           placeholderTextColor="#8A928E"
         />

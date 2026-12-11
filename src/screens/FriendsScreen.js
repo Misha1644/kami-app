@@ -113,6 +113,8 @@ export default function FriendsScreen({ student, onBack }) {
             autoCapitalize="characters"
             autoCorrect={false}
             maxLength={8}
+            returnKeyType="send"
+            onSubmitEditing={() => input.trim() && submitCode()}
             placeholder="ABC234"
             placeholderTextColor="#8A928E"
             accessibilityLabel={tr('Код друга')}
@@ -203,8 +205,8 @@ export default function FriendsScreen({ student, onBack }) {
                 </View>
               ) : (
                 <View style={styles.manage}>
-                  <Text style={styles.link} onPress={() => setConfirm({ id: f.id, action: 'remove' })}>{tr('Удалить')}</Text>
-                  <Text style={styles.danger} onPress={() => setConfirm({ id: f.id, action: 'block' })}>{tr('Заблокировать')}</Text>
+                  <Text accessibilityRole="button" style={styles.link} onPress={() => setConfirm({ id: f.id, action: 'remove' })}>{tr('Удалить')}</Text>
+                  <Text accessibilityRole="button" style={styles.danger} onPress={() => setConfirm({ id: f.id, action: 'block' })}>{tr('Заблокировать')}</Text>
                 </View>
               )}
             </>
@@ -220,7 +222,7 @@ export default function FriendsScreen({ student, onBack }) {
             <Card key={f.id} style={styles.row}>
               <UserAvatar value={f.avatar} size={40} kamiColor={f.kami_color} hat={f.hat_value || null} />
               <Text style={[styles.body, { flex: 1 }]}>{f.nickname}</Text>
-              <Text style={styles.link} onPress={() => act(() => friendAction(student.id, f.id, 'remove'))}>{tr('Отменить')}</Text>
+              <Text accessibilityRole="button" style={styles.link} onPress={() => act(() => friendAction(student.id, f.id, 'remove'))}>{tr('Отменить')}</Text>
             </Card>
           ))}
         </>
@@ -257,6 +259,6 @@ const styles = StyleSheet.create({
   cheerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   manage: { flexDirection: 'row', gap: 20 },
   link: { fontSize: 14, fontWeight: '700', color: colors.muted, paddingVertical: 12 },
-  danger: { fontSize: 14, fontWeight: '700', color: colors.danger, paddingVertical: 6 },
+  danger: { fontSize: 14, fontWeight: '700', color: colors.danger, paddingVertical: 12 },
   safety: { fontSize: 12, color: colors.muted, textAlign: 'center', lineHeight: 17, marginTop: 8 },
 });
