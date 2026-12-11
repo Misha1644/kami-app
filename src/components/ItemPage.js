@@ -42,10 +42,18 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
   else if (item.exclusive || !item.price) priceLine = tr('Награда — в магазине не продаётся');
 
   let shopLine = null;
-  if (!isDefault && !item.exclusive && !item.plus_only && item.price > 0) {
+  let inShop = false;
+  // Головные уборы продаются всегда (не по витрине дня).
+  if (item.kind === 'hat' && item.price > 0 && !item.exclusive && !item.plus_only) {
+    inShop = true;
+    shopLine = tr('Головные уборы продаются всегда.');
+  } else if (!isDefault && !item.exclusive && !item.plus_only && item.price > 0) {
+    if (hist?.in_shop_today) inShop = true;
     if (hist === undefined) shopLine = tr('Загружаю…');
     else if (!hist) shopLine = tr('Не получилось узнать историю. Проверь интернет.');
-    else if (hist.in_shop_today) shopLine = tr('Сейчас есть в магазине!');
+    else if (hist.in_shop_today) shopLine = hist.last_day
+      ? tr('До этого был в магазине {0}.', fmtDate(hist.last_day))
+      : tr('Появился в магазине впервые.');
     else if (hist.last_day) {
       const n = daysAgo(hist.last_day);
       shopLine = tr('Последний раз был в магазине {0} — {1} назад.', fmtDate(hist.last_day), `${n} ${plural(n, tr('день'), tr('дня'), tr('дней'))}`);
@@ -76,6 +84,11 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
               </View>
             )}
           </View>
+          {inShop && (
+            <View style={styles.inShop} accessibilityLiveRegion="polite">
+              <Text style={styles.inShopText}>🛍 {tr('Сейчас в магазине')}</Text>
+            </View>
+          )}
           {!!shopLine && (
             <View style={styles.card}>
               <Text style={styles.label}>{tr('В магазине')}</Text>
@@ -114,6 +127,8 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '800', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.4 },
   value: { fontSize: 17, fontWeight: '700', color: colors.text },
   small: { fontSize: 14, color: colors.muted },
+  inShop: { backgroundColor: '#E3F5EC', borderRadius: radius.lg, borderWidth: 2, borderColor: colors.green, paddingVertical: 12, alignItems: 'center' },
+  inShopText: { fontSize: 18, fontWeight: '900', color: colors.greenDark },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   price: { fontSize: 24, fontWeight: '900', color: '#7A5200' },
   bottom: { padding: 20, paddingBottom: 24 },

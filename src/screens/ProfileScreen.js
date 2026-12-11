@@ -100,15 +100,24 @@ export default function ProfileScreen({
     );
   }
 
-  // Нажатие надевает сразу; второе нажатие быстрее 300 мс (двойное, как в Instagram/Telegram)
-  // открывает страницу предмета. Медленные нажатия просто выбирают вещь.
-  const lastTap = useRef({ id: null, at: 0 });
+  // Одно нажатие — надеть, двойное (второе быстрее 300 мс, как в Instagram/Telegram) — только открыть
+  // страницу предмета. Поэтому одиночное нажатие срабатывает через 300 мс, если второго не было.
+  const tapTimer = useRef(null);
+  const tapId = useRef(null);
+  useEffect(() => () => clearTimeout(tapTimer.current), []);
   function tapItem(i, worn) {
-    const now = Date.now();
-    const double = lastTap.current.id === i.id && now - lastTap.current.at < 300;
-    lastTap.current = { id: i.id, at: double ? 0 : now };
-    if (double) { setPage(i); return; }
-    if (!worn) act(() => onEquip(i.id));
+    if (tapTimer.current && tapId.current === i.id) {
+      clearTimeout(tapTimer.current);
+      tapTimer.current = null;
+      setPage(i);
+      return;
+    }
+    clearTimeout(tapTimer.current);
+    tapId.current = i.id;
+    tapTimer.current = setTimeout(() => {
+      tapTimer.current = null;
+      if (!worn) act(() => onEquip(i.id));
+    }, 300);
   }
 
   async function act(fn) {
@@ -208,7 +217,7 @@ export default function ProfileScreen({
               accessibilityLabel={tr('Аватар {0}', itemTitle(i))}
               accessibilityState={{ selected: worn }}
               onPress={() => tapItem(i, worn)}
-              onLongPress={() => setPage(i)}
+              onLongPress={() => { clearTimeout(tapTimer.current); tapTimer.current = null; setPage(i); }}
               accessibilityHint={tr('Надеть. Удерживай — откроется страница предмета')}
               style={[styles.pick, worn && styles.pickActive]}
             >
@@ -233,7 +242,7 @@ export default function ProfileScreen({
               accessibilityLabel={tr('Фон {0}', itemTitle(i))}
               accessibilityState={{ selected: worn }}
               onPress={() => tapItem(i, worn)}
-              onLongPress={() => setPage(i)}
+              onLongPress={() => { clearTimeout(tapTimer.current); tapTimer.current = null; setPage(i); }}
               accessibilityHint={tr('Надеть. Удерживай — откроется страница предмета')}
               style={[styles.swatchWrap, worn && styles.pickActive]}
             >
@@ -259,7 +268,7 @@ export default function ProfileScreen({
               accessibilityLabel={itemTitle(i)}
               accessibilityState={{ selected: worn }}
               onPress={() => tapItem(i, worn)}
-              onLongPress={() => setPage(i)}
+              onLongPress={() => { clearTimeout(tapTimer.current); tapTimer.current = null; setPage(i); }}
               accessibilityHint={tr('Надеть. Удерживай — откроется страница предмета')}
               style={[styles.pick, worn && styles.pickActive]}
             >
@@ -291,7 +300,7 @@ export default function ProfileScreen({
               accessibilityLabel={itemTitle(i)}
               accessibilityState={{ selected: worn }}
               onPress={() => tapItem(i, worn)}
-              onLongPress={() => setPage(i)}
+              onLongPress={() => { clearTimeout(tapTimer.current); tapTimer.current = null; setPage(i); }}
               accessibilityHint={tr('Надеть. Удерживай — откроется страница предмета')}
               style={[styles.pick, worn && styles.pickActive]}
             >
