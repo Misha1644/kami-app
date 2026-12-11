@@ -24,6 +24,7 @@ import ClassroomScreen from './src/screens/ClassroomScreen';
 import LeagueScreen from './src/screens/LeagueScreen';
 import ParentScreen from './src/screens/ParentScreen';
 import OnboardingScreen from './src/screens/OnboardingScreen';
+import PlacementScreen from './src/screens/PlacementScreen';
 import Skeleton from './src/components/Skeleton';
 import FriendsScreen from './src/screens/FriendsScreen';
 import ExamScreen from './src/screens/ExamScreen';
@@ -50,7 +51,7 @@ import {
   getStudent, loadTopics, loadLearned, loadStreak, recordAnswer, loadWordsToday,
   loadShop, buyItem, equipItem, openChest, myCheers, setFriendsEnabled, CHEERS,
   loadExams, createExam, deleteExam, saveExamScore, loadSchedule, saveScheduleDay, updateStudent, startTrial,
-  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadRewards, claimDailyReward, claimStreakReward, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, fixAnswer, loadLevel, loadCurrentTopics, saveCurrentTopic,
+  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadRewards, claimDailyReward, claimStreakReward, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, fixAnswer, loadLevel, markKnown, loadCurrentTopics, saveCurrentTopic,
   updateGrade, loadDueWords, taskHelpAvailable,
 } from './src/lib/api';
 import { remindersSupported, remindersEnabled, rescheduleReminders, setRemindersEnabled, setReminderHolidays } from './src/lib/reminders';
@@ -96,6 +97,7 @@ export default function App() {
   const [savedLessons, setSavedLessons] = useState({}); // уроки, которые можно продолжить
   const [showParent, setShowParent] = useState(false); // «Как дела у ребёнка»
   const [onboarding, setOnboarding] = useState(false); // первые 2 минуты
+  const [placement, setPlacement] = useState(false); // тест уровня после знакомства
   const [firstLesson, setFirstLesson] = useState(false);
   const [league, setLeague] = useState(null);
   const [quests, setQuests] = useState(null); // задания дня
@@ -661,13 +663,27 @@ export default function App() {
         onClose={() => setChestType(null)}
       />
     );
+  } else if (onboarding && placement && !lessonTopic) {
+    screen = (
+      <PlacementScreen
+        topics={allTopics}
+        kamiColor={kamiColor}
+        onSkip={() => { setPlacement(false); finishOnboarding(true); }}
+        onFinish={async (wordIds) => {
+          await markKnown(studentId, wordIds).catch(() => null);
+          if (wordIds.length) setLearned((prev) => ({ ...prev, ...Object.fromEntries(wordIds.map((id) => [id, true])) }));
+          setPlacement(false);
+          finishOnboarding(true);
+        }}
+      />
+    );
   } else if (onboarding && !lessonTopic) {
     screen = (
       <OnboardingScreen
         student={student}
         kamiColor={kamiColor}
         firstTopic={firstTopic}
-        onStart={() => finishOnboarding(true)}
+        onStart={() => setPlacement(true)}
         onSkip={() => finishOnboarding(false)}
       />
     );

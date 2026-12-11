@@ -113,6 +113,14 @@ export async function loadItemsLastSeen() {
   return data || {};
 }
 
+// Тест уровня: слова, которые ребёнок уже знает, — отметить выученными (без монет и очков).
+export async function markKnown(studentId, wordIds) {
+  if (!wordIds.length) return null;
+  const { data, error } = await supabase.rpc('mark_known', { p_student: studentId, p_words: wordIds });
+  if (error) { console.warn('mark_known failed', error.message); return null; }
+  return data;
+}
+
 // Уровень знаний: { level, correct, from, to, new_levels: [..], points_per_level }.
 export async function loadLevel(studentId) {
   const { data, error } = await supabase.rpc('my_level', { p_student: studentId });
