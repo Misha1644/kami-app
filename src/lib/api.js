@@ -75,7 +75,10 @@ export async function loadLearned(studentId) {
 export async function recordAnswer(studentId, wordId, correct, review) {
   const params = { p_student: studentId, p_word: wordId, p_correct: correct };
   if (review) params.p_review = true; // повторение: 3 очка в лигу вместо 5
-  const { data, error } = await supabase.rpc('record_answer', params);
+  let { data, error } = await supabase.rpc('record_answer', params);
+  if (error && review) { // старая база без p_review — записать ответ всё равно
+    ({ data, error } = await supabase.rpc('record_answer', { p_student: studentId, p_word: wordId, p_correct: correct }));
+  }
   if (error) {
     console.warn('record_answer failed', error.message);
     return null;
@@ -87,7 +90,8 @@ export async function recordAnswer(studentId, wordId, correct, review) {
 export async function fixAnswer(studentId, wordId, review) {
   const params = { p_student: studentId, p_word: wordId };
   if (review) params.p_review = true;
-  const { data, error } = await supabase.rpc('fix_answer', params);
+  let { data, error } = await supabase.rpc('fix_answer', params);
+  if (error && review) ({ data, error } = await supabase.rpc('fix_answer', { p_student: studentId, p_word: wordId }));
   if (error) {
     console.warn('fix_answer failed', error.message);
     return recordAnswer(studentId, wordId, true, review);
@@ -354,7 +358,8 @@ export async function completeExtraLesson(studentId) {
 export async function completeLesson(studentId, perfect) {
   const params = { p_student: studentId };
   if (perfect) params.p_perfect = true;
-  const { data, error } = await supabase.rpc('complete_lesson', params);
+  let { data, error } = await supabase.rpc('complete_lesson', params);
+  if (error && perfect) ({ data, error } = await supabase.rpc('complete_lesson', { p_student: studentId }));
   if (error) return null;
   return data;
 }
