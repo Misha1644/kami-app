@@ -73,7 +73,7 @@ MODULES = [
     ('src/data/glossary.js', ['buildGlossary', 'lookup']),
     ('src/data/classroom.js', ['CLASSROOM_TOPICS', 'CLASSROOM_SUBJECT', 'isClassroomTopic']),
     ('src/screens/ClassroomScreen.js', ['ClassroomScreen']),
-    ('src/screens/LeagueScreen.js', ['LeagueScreen']),
+    ('src/screens/LeagueScreen.js', ['LeagueScreen', 'Quests']),
     ('src/screens/ParentScreen.js', ['ParentScreen']),
     ('src/components/Skeleton.js', ['Skeleton']),
     ('src/screens/OnboardingScreen.js', ['OnboardingScreen']),

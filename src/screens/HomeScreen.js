@@ -1,4 +1,5 @@
 // Главная: серия, монеты, цель дня и подготовка к следующему учебному дню по расписанию.
+import { Quests } from './LeagueScreen';
 import { fmtCoins } from '../components/CoinBalance';
 import { useState } from 'react';
 import { ScrollView, View, Text, Pressable, RefreshControl, StyleSheet, Modal } from 'react-native';
@@ -28,7 +29,7 @@ export default function HomeScreen({
   onStartTopic, onOpenTask, onOpenSchedule, onOpenChest, exams = [], examsDone = {}, onOpenExams, onStartExam, newCheers = [], cheerLabels = {}, onOpenFriends, refreshing, onRefresh,
   rewards, onOpenStreakRewards, onOpenDaily, onStartHoliday, onOpenClassroom, onOpenLeague, league,
   currentTopics, onOpenTopics, onOpenCurrentTopics, dueCount, onStartReview,
-  dayPath, holidays = [], scenery = 'meadow', onOpenYearReview, level,
+  dayPath, holidays = [], scenery = 'meadow', onOpenYearReview, level, quests, onClaimQuest,
 }) {
   const [levelOpen, setLevelOpen] = useState(false);
   const next = nextSchoolDay();
@@ -485,6 +486,9 @@ export default function HomeScreen({
           />
         </>
       )}
+
+      {/* Задания дня — здесь, на главной, чтобы их было видно сразу */}
+      <Quests quests={quests} onClaim={onClaimQuest} />
 
       {!hasSchedule && shownCodes.length > 0 && (
         <>

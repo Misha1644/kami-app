@@ -853,6 +853,8 @@ export default function App() {
       screen = (
         <HomeScreen
           level={level}
+          quests={quests}
+          onClaimQuest={onClaimQuest}
           savedLessons={savedLessons}
           topics={allTopics}
           student={student}

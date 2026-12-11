@@ -36,7 +36,8 @@ function hoursLeft(at) {
   return Math.max(1, Math.ceil((new Date(at) - Date.now()) / 3600000));
 }
 
-function Quests({ quests, onClaim }) {
+// Задания дня — показываются на главной (там их видно сразу).
+export function Quests({ quests, onClaim }) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState('');
   const [bonus, setBonus] = useState(false);
@@ -131,7 +132,6 @@ export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends,
           <CoinBalance />
         </View>
         <Text style={styles.small}>{tr('Друзья выключены в разделе «Для взрослых». Попроси родителей включить их.')}</Text>
-        <Quests quests={quests} onClaim={onClaimQuest} />
       </ScrollView>
     );
   }
@@ -214,9 +214,8 @@ export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends,
       )}
 
       <Text style={styles.rules}>
-        {tr('Как получить очки: верный ответ в уроке или «Фразах для школы» — 5, в повторении — 3, первый урок дня — 15, урок без ошибок — 20, задание дня — 20 (за все три — ещё 40), новый уровень — 50. Если уровни в лиге разные, за уроки игроку с уровнем ниже дают чуть меньше очков. Участвуют те, у кого 50+ очков. Награды за прошлую неделю: 🥇 — сундук со скинами, 🥈 и 🥉 — сундук за урок. Видят друг друга только друзья.')}
+        {tr('Очки дают за уроки, задания дня и новые уровни. Чем больше занимаешься — тем выше в лиге. Награды за неделю: 🥇 — сундук со скинами, 🥈 и 🥉 — сундук за урок.')}
       </Text>
-      <Quests quests={quests} onClaim={onClaimQuest} />
     </ScrollView>
   );
 }
