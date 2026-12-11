@@ -10,7 +10,7 @@ import { Coin } from '../components/icons';
 import ItemPage from '../components/ItemPage';
 import { colors, radius } from '../theme';
 import { tr, itemTitle } from '../i18n';
-import { rarityOf, MYTHIC, LEGEND } from '../lib/rarity';
+import { rarityOf } from '../lib/rarity';
 import { loadItemsLastSeen } from '../lib/api';
 
 const KINDS = [
@@ -36,9 +36,11 @@ const SHOW = [
   { id: 'inshop', title: 'Сейчас в магазине' },
 ];
 const PRICE = [
-  { id: 'any', title: 'Любая цена' },
-  { id: 'cheap', title: 'До 500' },
-  { id: 'mid', title: '500–5 000' },
+  { id: 'any', title: 'Любая' },
+  { id: 'common', title: 'Обычные' },
+  { id: 'uncommon', title: 'Необычные' },
+  { id: 'rare', title: 'Редкие' },
+  { id: 'epic', title: 'Эпические' },
   { id: 'legend', title: 'Легендарные 5 000+' },
   { id: 'mythic', title: 'Мифические 75 000+' },
   { id: 'reward', title: 'Награды' },
@@ -101,10 +103,7 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
       && (!q || itemTitle(i).toLowerCase().includes(q) || (i.title_ru || '').toLowerCase().includes(q))
       && (show === 'all' || (show === 'mine' && owned(i)) || (show === 'notmine' && !owned(i)) || (show === 'inshop' && inShop(i)))
       && (price === 'any'
-        || (price === 'cheap' && i.price > 0 && i.price <= 500)
-        || (price === 'mid' && i.price > 500 && i.price < LEGEND)
-        || (price === 'legend' && i.price >= LEGEND && i.price < MYTHIC)
-        || (price === 'mythic' && i.price >= MYTHIC)
+        || (['common', 'uncommon', 'rare', 'epic', 'legend', 'mythic'].includes(price) && rarityOf(i.price)?.key === price)
         || (price === 'reward' && (i.exclusive || (!i.price && !i.plus_only && !DEFAULTS.includes(i.id))))
         || (price === 'plus' && i.plus_only)));
     const lastOf = (i) => seen[i.id]?.last || '';
@@ -138,7 +137,7 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
         accessibilityRole="button"
         accessibilityLabel={`${itemTitle(i)}, ${i.price ? tr('{0} монет', i.price) : ''}${mine ? `, ${tr('есть у тебя')}` : ''}`}
         onPress={() => setPage(i)}
-        style={({ pressed }) => [styles.card, r && { borderColor: r.color }, pressed && { opacity: 0.8 }]}
+        style={({ pressed }) => [styles.card, r && { borderColor: r.color, backgroundColor: r.bg }, pressed && { opacity: 0.8 }]}
       >
         <View style={styles.artBox}>{art(i)}</View>
         <Text style={styles.cardTitle} numberOfLines={2}>{itemTitle(i)}</Text>
@@ -150,7 +149,7 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
         <View style={styles.badges}>
           {mine && <Text style={[styles.badge, styles.badgeMine]}>✓ {tr('Есть')}</Text>}
           {!mine && inShop(i) && <Text style={[styles.badge, styles.badgeShop]}>🛍</Text>}
-          {!!r && <Text style={[styles.badge, { color: r.color, backgroundColor: r.bg }]}>{r.key === 'mythic' ? tr('Миф') : tr('Легенда')}</Text>}
+          {!!r && <Text style={[styles.badge, { color: r.color, backgroundColor: '#FFFFFF' }]}>{r.short}</Text>}
         </View>
       </Pressable>
     );
@@ -184,7 +183,7 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
           <Chips label={tr('Тип')} items={KINDS} value={kind} onChange={setKind} />
           <Chips label={tr('Сортировка')} items={SORTS} value={sort} onChange={setSort} />
           <Chips label={tr('Показать')} items={SHOW} value={show} onChange={setShow} />
-          <Chips label={tr('Цена и редкость')} items={PRICE} value={price} onChange={setPrice} />
+          <Chips label={tr('Редкость')} items={PRICE} value={price} onChange={setPrice} />
           {filtersOn && (
             <Pressable accessibilityRole="button" onPress={reset} style={styles.reset}>
               <Text style={styles.resetText}>{tr('Сбросить фильтры')}</Text>

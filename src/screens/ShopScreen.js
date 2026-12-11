@@ -62,9 +62,10 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
             const locked = item.plus_only && !plan.plus;
             const isWorn = worn[kind] === item.id;
             return (
-              <Card key={item.id} style={[styles.colorCard, isWorn && styles.colorCardWorn, (item.price >= 75000 ? styles.mythicCard : item.price >= 5000 && styles.legendCard)]}>
+              <Card key={item.id} style={[styles.colorCard, isWorn && styles.colorCardWorn, rarityCard(item.price)]}>
                 <Tag tag={rot[item.id]?.tag} away={rot[item.id]?.away} />
-                {!!rarityOf(item.price) && <Text style={[styles.legend, { color: rarityOf(item.price).color }]}>{rarityOf(item.price).label}</Text>}
+                <LeftDays left={rot[item.id]?.left} />
+                <RarityLabel price={item.price} />
                 {preview(item)}
                 <Text style={styles.itemTitle} numberOfLines={1}>{itemTitle(item)}</Text>
                 {isWorn ? (
@@ -187,6 +188,7 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
             <View style={styles.featuredRow}>
               {preview(featured)}
               <View style={{ flex: 1, gap: 6 }}>
+                <RarityLabel price={featured.price} left />
                 <Text style={styles.featuredTitle}>{itemTitle(featured)}</Text>
                 <Text style={styles.small}>{tr('{0} · только сегодня', { avatar: tr('Аватар'), color: tr('Цвет Ками'), bg: tr('Фон') }[featured.kind])}</Text>
                 {worn ? <Text style={styles.worn}>{tr('Надето')}</Text> : owned ? (
@@ -266,9 +268,9 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
           // новинка агента — первые 3 дня с меткой «НОВИНКА»
           const fresh = item.added_at && Date.now() - new Date(item.added_at).getTime() < 3 * 86400000 && item.id.startsWith('new-');
           return (
-            <Card key={item.id} style={[styles.colorCard, isWorn && styles.colorCardWorn, (item.price >= 75000 ? styles.mythicCard : item.price >= 5000 && styles.legendCard)]}>
+            <Card key={item.id} style={[styles.colorCard, isWorn && styles.colorCardWorn, rarityCard(item.price)]}>
               <Tag tag={fresh ? 'new' : null} />
-              {!!rarityOf(item.price) && <Text style={[styles.legend, { color: rarityOf(item.price).color }]}>{rarityOf(item.price).label}</Text>}
+              <RarityLabel price={item.price} />
               <Kami size={88} color={kamiColor} hat={item.value} />
               <Text style={styles.itemTitle} numberOfLines={1}>{itemTitle(item)}</Text>
               {isWorn ? (
@@ -319,8 +321,9 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
           const fresh = item.added_at && Date.now() - new Date(item.added_at).getTime() < 3 * 86400000 && String(item.id).startsWith('new-');
           const title = item.free ? tr(item.title_ru) : itemTitle(item);
           return (
-            <Card key={item.id} style={[styles.colorCard, chosen && styles.colorCardWorn, (item.price >= 75000 ? styles.mythicCard : item.price >= 5000 && styles.legendCard)]}>
+            <Card key={item.id} style={[styles.colorCard, chosen && styles.colorCardWorn, rarityCard(item.price)]}>
               <Tag tag={fresh ? 'new' : null} />
+              <RarityLabel price={item.price} />
               <View style={styles.worldPic}>
                 <MapScenery width={112} height={76} points={[]} kind={item.value} dark={false} seed={7} preview />
               </View>
@@ -368,9 +371,8 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
         {shop.items.filter((i) => i.kind === 'music').sort((a, b) => a.price - b.price || a.sort - b.sort).map((item, idx, arr) => {
           const owned = item.price === 0 || shop.owned.has(item.id);
           const playing = student.music === item.id;
-          const legend = item.price >= 5000;
           return (
-            <View key={item.id} style={[styles.musicRow, idx < arr.length - 1 && styles.musicBorder]}>
+            <View key={item.id} style={[styles.musicRow, idx < arr.length - 1 && styles.musicBorder, rarityOf(item.price) && { backgroundColor: rarityOf(item.price).bg, borderRadius: radius.md, paddingHorizontal: 8 }]}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={listening === item.value ? tr('Остановить') : tr('Послушать {0}', itemTitle(item))}
@@ -380,7 +382,7 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
                 <Text style={[styles.listenText, listening === item.value && { color: '#FFFFFF' }]}>{listening === item.value ? '■' : '▶'}</Text>
               </Pressable>
               <View style={{ flex: 1, gap: 2 }}>
-                {legend && <Text style={styles.legend}>{tr('ЛЕГЕНДАРНОЕ')}</Text>}
+                <RarityLabel price={item.price} left />
                 <Text style={styles.itemTitle} numberOfLines={1}>{itemTitle(item)}</Text>
               </View>
               {playing ? (
@@ -422,6 +424,29 @@ function awayText(days) {
     return tr('спустя {0} {1}', m, plural(m, tr('месяц'), tr('месяца'), tr('месяцев')));
   }
   return tr('спустя {0} {1}', days, plural(days, tr('день'), tr('дня'), tr('дней')));
+}
+
+// Фон и рамка карточки по редкости.
+function rarityCard(price) {
+  const r = rarityOf(price);
+  return r ? { backgroundColor: r.bg, borderColor: r.color, borderWidth: r.key === 'common' ? 1 : 2 } : null;
+}
+
+// Надпись редкости: «ОБЫЧНОЕ», «РЕДКОЕ», … «МИФИЧЕСКОЕ».
+function RarityLabel({ price, left }) {
+  const r = rarityOf(price);
+  if (!r) return null;
+  return <Text style={[styles.legend, { color: r.color }, left && { textAlign: 'left' }]}>{r.key === 'mythic' ? '✦ ' : ''}{r.label}</Text>;
+}
+
+// Сколько вещь ещё пробудет на витрине.
+function LeftDays({ left }) {
+  if (!left) return null;
+  return (
+    <Text style={[styles.leftDays, left === 1 && { color: '#C2410C' }]}>
+      {left === 1 ? tr('Последний день') : tr('Ещё {0} {1}', left, plural(left, tr('день'), tr('дня'), tr('дней')))}
+    </Text>
+  );
 }
 
 // Метка «НОВИНКА» (вещи ещё не было на витрине) / «ВЕРНУЛОСЬ спустя …».
@@ -524,6 +549,7 @@ const styles = StyleSheet.create({
   listenText: { fontSize: 16, fontWeight: '800', color: colors.green },
   mythicCard: { borderColor: '#E879F9', borderWidth: 2, backgroundColor: '#FDF4FF' },
   legendCard: { borderColor: '#F5C443', borderWidth: 2, backgroundColor: '#FFFBEB' },
+  leftDays: { fontSize: 11, fontWeight: '800', color: '#5B6470' },
   legend: { fontSize: 10, fontWeight: '800', letterSpacing: 0.8, color: '#B54708' },
   colorCardWorn: { borderColor: colors.green, borderWidth: 2 },
   worn: { fontSize: 14, fontWeight: '700', color: colors.green, paddingVertical: 10 },

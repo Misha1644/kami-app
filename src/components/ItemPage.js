@@ -86,7 +86,7 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
           <Text style={styles.backText}>‹ {tr('Назад')}</Text>
         </Pressable>
         <ScrollView contentContainerStyle={styles.wrap}>
-          <View style={styles.artBox}>{art}</View>
+          <View style={[styles.artBox, rare && { backgroundColor: rare.bg, borderColor: rare.color, borderWidth: 2 }]}>{art}</View>
           <Text style={styles.kind}>{tr(KIND_NAME[item.kind] || '').toUpperCase()}</Text>
           <Text style={styles.title}>{itemTitle(item)}</Text>
           {!!rare && <Text style={[styles.rare, { color: rare.color, backgroundColor: rare.bg }]}>{rare.key === 'mythic' ? '✦ ' : '★ '}{rare.label}</Text>}

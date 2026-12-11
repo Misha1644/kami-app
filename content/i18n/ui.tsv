@@ -1586,3 +1586,19 @@ Hola, ¿qué tal?	Hola, ¿qué tal?	Hola, ¿qué tal?
 Сейчас этой вещи нет в магазине — загляни позже.	This item isn't in the shop now — check back later.	هذا العنصر غير موجود في المتجر الآن — عد لاحقًا.
 Миф	Mythic	خارق
 Легенда	Legend	أسطوري
+ОБЫЧНОЕ	COMMON	عادي
+НЕОБЫЧНОЕ	UNCOMMON	غير عادي
+РЕДКОЕ	RARE	نادر
+ЭПИЧЕСКОЕ	EPIC	ملحمي
+Обычное	Common	عادي
+Необычное	Uncommon	غير عادي
+Редкое	Rare	نادر
+Эпик	Epic	ملحمي
+Обычные	Common	عادية
+Необычные	Uncommon	غير عادية
+Редкие	Rare	نادرة
+Эпические	Epic	ملحمية
+Любая	Any	أي
+Редкость	Rarity	الندرة
+Последний день	Last day	آخر يوم
+Ещё {0} {1}	{0} more {1}	{0} {1} أخرى
