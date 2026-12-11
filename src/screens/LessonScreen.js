@@ -4,7 +4,7 @@
 // В конце, если слов 4 и больше, — «соедини пары».
 // Режим повторения (review) пропускает карточки и сразу проверяет.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { ScrollView, View, Text, TextInput, Pressable, StyleSheet, Modal } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Coin } from '../components/icons';
 import { Button, Card } from '../components/ui';
@@ -128,6 +128,32 @@ function SpeakButton({ text, lang, label = tr('Послушать'), slow, disab
 }
 
 // Большая кнопка «послушать». Скорость голоса — переключатель вверху урока.
+// «Не могу говорить / слушать сейчас» — как в Duolingo: такие упражнения выключаются на 10 минут (и в следующих уроках тоже).
+const MUTE_MIN = 10;
+const MUTE_KEY = { speak: 'kami.mute.speak', listen: 'kami.mute.listen' };
+async function muteUntil(which) {
+  try { return Number(await AsyncStorage.getItem(MUTE_KEY[which])) || 0; } catch (e) { return 0; }
+}
+
+function MuteSheet({ which, onClose }) {
+  return (
+    <Modal transparent animationType="slide" visible onRequestClose={onClose}>
+      <View style={styles.muteBackdrop}>
+        <View style={styles.muteSheet} accessibilityLiveRegion="polite">
+          <Text style={styles.muteIcon}>{which === 'speak' ? '🔇' : '🎧'}</Text>
+          <Text style={styles.muteTitle}>
+            {which === 'speak'
+              ? tr('Упражнения на говорение отключены на {0} минут', MUTE_MIN)
+              : tr('Упражнения на слушание отключены на {0} минут', MUTE_MIN)}
+          </Text>
+          <Text style={styles.muteText}>{tr('Пока будут другие задания. Потом всё включится само.')}</Text>
+          <Button title={tr('Продолжить')} onPress={onClose} />
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
 function ListenButtons({ text, lang }) {
   return (
     <View style={styles.listenRow}>
@@ -155,6 +181,19 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   const [gotChest, setGotChest] = useState(false); // за урок выдан сундук
   const [voiceSpeed, setVoiceSpeedState] = useState(getVoiceSpeed());
   const [speakOff, setSpeakOff] = useState(prefs.speaking === false); // выключено в профиле или «не могу говорить сейчас»
+  const [listenOff, setListenOff] = useState(false); // «не могу слушать сейчас»
+  const [muteSheet, setMuteSheet] = useState(null); // 'speak' | 'listen' — показать «отключены на 10 минут»
+  useEffect(() => {
+    const now = Date.now();
+    muteUntil('speak').then((t) => { if (t > now) setSpeakOff(true); });
+    muteUntil('listen').then((t) => { if (t > now) setListenOff(true); });
+  }, []);
+  function mute(which) {
+    AsyncStorage.setItem(MUTE_KEY[which], String(Date.now() + MUTE_MIN * 60000)).catch(() => {});
+    if (which === 'speak') setSpeakOff(true); else setListenOff(true);
+    setMuteSheet(which);
+    haptic.tap?.();
+  }
   const [mistakes, setMistakes] = useState(0);
   const [combo, setCombo] = useState(0); // верных ответов подряд — для шкалы
   const comboRef = useRef(0);
@@ -250,6 +289,8 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   let kind = KINDS[(index + offset) % KINDS.length];
   if (kind === 'speak' && speakOff) kind = 'choose';
   if (kind === 'phrase' && !phraseOk(word)) kind = 'listen';
+  if (listenOff && kind === 'dictation') kind = 'type'; // написать по-русскому слову — без звука
+  if (listenOff && (kind === 'listen' || kind === 'phrase')) kind = 'choose';
 
   const options = useMemo(() => {
     const others = shuffle(uniq.filter((w) => w.id !== word.id)).slice(0, 2);
@@ -259,6 +300,7 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   // Озвучка: на карточке и в «услышь и выбери» слово звучит сразу.
   useEffect(() => {
     if (!ready) return;
+    if (listenOff) return; // слушать сейчас нельзя — не включаем звук сами
     if ((phase === 'learn' && prefs.autoplay !== false) || (phase === 'exercise' && (kind === 'listen' || kind === 'dictation'))) speak(word.es, { lang: word.lang });
     if (phase === 'exercise' && kind === 'phrase') speak(word.teacher, { lang: word.lang });
   }, [ready, phase, index, kind, word]);
@@ -617,7 +659,7 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
           word={word}
           answered={answered}
           onResult={(ok) => !answered && record(ok)}
-          onSkip={() => setSpeakOff(true)}
+          onSkip={() => mute('speak')}
         />
       )}
 
@@ -674,7 +716,12 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
         </>
       )}
 
+      {phase === 'exercise' && !answered && ['listen', 'dictation', 'phrase'].includes(kind) && (
+        <Button title={`🎧 ${tr('Не могу слушать сейчас')}`} variant="secondary" onPress={() => mute('listen')} />
+      )}
+
     </ScrollView>
+    {!!muteSheet && <MuteSheet which={muteSheet} onClose={() => setMuteSheet(null)} />}
     {celebrate && (
       <ComboCelebration
         key={celebrate.key}
@@ -995,6 +1042,11 @@ function MatchRound({ start = 0, words, kamiColor, teacher, sfx, onDone, onClose
 }
 
 const styles = StyleSheet.create({
+  muteBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' },
+  muteSheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 36, gap: 12, alignItems: 'stretch' },
+  muteIcon: { fontSize: 44, textAlign: 'center' },
+  muteTitle: { fontSize: 20, fontWeight: '900', color: colors.text, textAlign: 'center' },
+  muteText: { fontSize: 15, color: '#5B6470', textAlign: 'center', marginBottom: 4 },
   wrap: { padding: 20, gap: 16, flexGrow: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
