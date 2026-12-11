@@ -68,37 +68,50 @@ function ExitDialog({ resumable, onStay, onLeave }) {
   );
 }
 
-// Фраза учителя, где каждое слово можно нажать и увидеть перевод (как в Duolingo).
-function TapPhrase({ text, glossary, style }) {
+// Прерывистая линия под словом, как в Duolingo: короткие чёрточки, лишние обрезаются по ширине слова.
+function Dashes({ color = '#B5BDB8' }) {
+  return (
+    <View style={styles.dashRow} pointerEvents="none">
+      {Array.from({ length: 40 }, (_, k) => <View key={k} style={[styles.dash, { backgroundColor: color }]} />)}
+    </View>
+  );
+}
+
+// Испанский текст, где каждое знакомое слово подчёркнуто пунктиром; нажал — над словом перевод (как в Duolingo).
+function TapPhrase({ text, glossary, style, hint = true, tokenStyle }) {
   const tokens = useMemo(() => phraseTokens(text), [text]);
   const known = useMemo(() => tokens.map((_, i) => !!lookup(glossary, tokens, i)), [tokens, glossary]);
   const [sel, setSel] = useState(null);
   useEffect(() => { setSel(null); }, [text]);
+  const gap = Math.round(((StyleSheet.flatten(style)?.fontSize) || 17) * 0.3);
   return (
     <View style={{ gap: 8 }}>
-      <Text style={style}>
+      <View style={styles.tapRow} accessibilityLabel={text}>
         {tokens.map((t, i) => {
           const on = sel && i >= sel.from && i <= sel.to;
+          const first = sel && sel.from === i;
           return (
-            <Text
+            <Pressable
               key={i}
-              onPress={() => setSel(on ? null : lookup(glossary, tokens, i) || { from: i, to: i, text: t, tr: null })}
-              style={[known[i] && styles.tapWord, on && styles.tapWordOn]}
-              suppressHighlighting
+              accessibilityRole="button"
+              accessibilityHint={known[i] ? tr('Показать перевод') : undefined}
+              hitSlop={{ top: 8, bottom: 8 }}
+              onPress={() => { haptic.tap(); setSel(on ? null : lookup(glossary, tokens, i) || { from: i, to: i, text: t, tr: null }); }}
+              style={[styles.tapTok, { marginRight: i < tokens.length - 1 ? gap : 0 }, first && { zIndex: 10 }]}
             >
-              {t}{i < tokens.length - 1 ? ' ' : ''}
-            </Text>
+              <Text style={[style, tokenStyle?.(i), on && styles.tapWordOn]}>{t}</Text>
+              {known[i] && <Dashes color={on ? colors.greenDark : undefined} />}
+              {first && (
+                <View style={styles.tapPop} pointerEvents="none">
+                  <Text style={styles.tapPopTr}>{sel.tr || tr('Перевода пока нет')}</Text>
+                  <View style={styles.tapPopTail} />
+                </View>
+              )}
+            </Pressable>
           );
         })}
-      </Text>
-      {sel ? (
-        <View style={styles.tapBubble}>
-          <Text style={styles.tapBubbleEs}>{sel.text.replace(/[.,;:!¡?¿«»"]/g, '')}</Text>
-          <Text style={styles.tapBubbleTr}>{sel.tr || tr('Перевода пока нет')}</Text>
-        </View>
-      ) : (
-        <Text style={styles.tapHint}>{tr('Нажми на слово — покажу перевод')}</Text>
-      )}
+      </View>
+      {hint && !sel && <Text style={styles.tapHint}>{tr('Нажми на слово — покажу перевод')}</Text>}
     </View>
   );
 }
@@ -625,7 +638,9 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
                   <Text style={styles.teacherLabel}>{topic.custom ? tr('Пример') : tr('Как скажет учитель')}</Text>
                   <SpeakButton text={word.teacher} lang={word.lang} label={tr('Послушать фразу')} />
                 </View>
-                <TapPhrase text={word.teacher} glossary={glossary} style={styles.teacher} />
+                <View style={{ paddingTop: 8 }}>
+                  <TapPhrase text={word.teacher} glossary={glossary} style={styles.teacher} />
+                </View>
               </View>
             )}
           </Card>
@@ -657,6 +672,7 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
         <SpeakExercise
           key={word.id}
           word={word}
+          glossary={glossary}
           answered={answered}
           onResult={(ok) => !answered && record(ok)}
           onSkip={() => mute('speak')}
@@ -769,7 +785,7 @@ function PhraseTiles({ phrase, decoys, answered, retried, onAlmost, onEdit, onDr
 
 // «Скажи вслух». В браузере Ками сам проверяет произношение; на телефоне
 // ученик записывает себя, слушает и сравнивает с Ками.
-function SpeakExercise({ word, answered, onResult, onSkip }) {
+function SpeakExercise({ word, glossary, answered, onResult, onSkip }) {
   const auto = canAutoCheck();
   const voice = useVoiceRecorder();
   const [listening, setListening] = useState(false);
@@ -824,17 +840,15 @@ function SpeakExercise({ word, answered, onResult, onSkip }) {
       <Text style={styles.question}>{tr('Скажи вслух')}</Text>
       <Card style={{ gap: 6, padding: 16 }}>
         <View style={styles.wordRow}>
-          {useAuto ? (
-            <Text style={styles.word} accessibilityLabel={word.es}>
-              {tokens.map((t, i) => (
-                <Text key={i} style={lit[i] || answered ? styles.spokenOn : listening ? styles.spokenWait : null}>
-                  {t}{i < tokens.length - 1 ? ' ' : ''}
-                </Text>
-              ))}
-            </Text>
-          ) : (
-            <Text style={styles.word}>{word.es}</Text>
-          )}
+          <View style={{ flex: 1 }}>
+            <TapPhrase
+              text={word.es}
+              glossary={glossary}
+              hint={false}
+              style={styles.word}
+              tokenStyle={useAuto ? (i) => (lit[i] || answered ? styles.spokenOn : listening ? styles.spokenWait : null) : undefined}
+            />
+          </View>
           <View style={styles.speakPair}>
             <SpeakButton text={word.es} lang={word.lang} label={tr('Послушать Ками')} disabled={voice.playing} />
           </View>
@@ -1070,11 +1084,14 @@ const styles = StyleSheet.create({
   teacherBox: { backgroundColor: colors.bg, borderRadius: 12, padding: 12, gap: 4 },
   teacherLabel: { fontSize: 13, fontWeight: '700', color: colors.muted },
   teacher: { fontSize: 17, lineHeight: 26, color: colors.text },
-  tapWord: { textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: '#9AA49F' },
-  tapWordOn: { backgroundColor: '#FFF4CC', color: colors.greenDark, fontWeight: '800' },
-  tapBubble: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'baseline', backgroundColor: '#FFF4CC', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12 },
-  tapBubbleEs: { fontSize: 15, fontWeight: '800', color: colors.text },
-  tapBubbleTr: { fontSize: 15, color: colors.text },
+  tapRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', rowGap: 6 },
+  tapTok: { position: 'relative' },
+  dashRow: { flexDirection: 'row', overflow: 'hidden', height: 2, gap: 3, marginTop: 1 },
+  dash: { width: 5, height: 2, borderRadius: 1 },
+  tapWordOn: { color: colors.greenDark },
+  tapPop: { position: 'absolute', bottom: '100%', left: -6, marginBottom: 8, minWidth: 90, maxWidth: 230, backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 2, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 8, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
+  tapPopTr: { fontSize: 16, fontWeight: '800', color: colors.text },
+  tapPopTail: { position: 'absolute', bottom: -7, left: 14, width: 12, height: 12, backgroundColor: '#FFFFFF', borderRightWidth: 2, borderBottomWidth: 2, borderColor: colors.border, transform: [{ rotate: '45deg' }] },
   tapHint: { fontSize: 12, color: colors.muted },
   speak: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.greenLight, alignItems: 'center', justifyContent: 'center' },
   speakText: { fontSize: 20 },
