@@ -65,20 +65,26 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
                 {preview(item)}
                 <Text style={styles.itemTitle} numberOfLines={1}>{itemTitle(item)}</Text>
                 {isWorn ? (
-                  <Text style={styles.worn}>{WORN_TEXT[kind]}</Text>
+                  <View style={styles.ownedRow}>
+                    <Text style={styles.worn}>{WORN_TEXT[kind]}</Text>
+                    <PaidPrice price={item.price} />
+                  </View>
                 ) : locked ? (
                   <Pressable accessibilityRole="button" onPress={onOpenPlus} style={styles.plusLock}>
                     <Text style={styles.plusLockText}>{tr('Только с Плюсом')}</Text>
                   </Pressable>
                 ) : owned ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={busy === item.id}
-                    onPress={() => run(item.id, () => onEquip(item.id), OK_TEXT[kind])}
-                    style={styles.equip}
-                  >
-                    <Text style={styles.equipText}>{kind === 'color' ? tr('Надеть') : tr('Выбрать')}</Text>
-                  </Pressable>
+                  <View style={styles.ownedRow}>
+                    <Pressable
+                      accessibilityRole="button"
+                      disabled={busy === item.id}
+                      onPress={() => run(item.id, () => onEquip(item.id), OK_TEXT[kind])}
+                      style={styles.equip}
+                    >
+                      <Text style={styles.equipText}>{kind === 'color' ? tr('Надеть') : tr('Выбрать')}</Text>
+                    </Pressable>
+                    <PaidPrice price={item.price} />
+                  </View>
                 ) : item.price === 0 ? (
                   <Pressable
                     accessibilityRole="button"
@@ -160,9 +166,12 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
                 <Text style={styles.featuredTitle}>{itemTitle(featured)}</Text>
                 <Text style={styles.small}>{tr('{0} · только сегодня', { avatar: tr('Аватар'), color: tr('Цвет Ками'), bg: tr('Фон') }[featured.kind])}</Text>
                 {worn ? <Text style={styles.worn}>{tr('Надето')}</Text> : owned ? (
-                  <Pressable accessibilityRole="button" onPress={() => run(featured.id, () => onEquip(featured.id), tr('Готово!'))} style={styles.equip}>
-                    <Text style={styles.equipText}>{tr('Выбрать')}</Text>
-                  </Pressable>
+                  <View style={styles.ownedRow}>
+                    <Pressable accessibilityRole="button" onPress={() => run(featured.id, () => onEquip(featured.id), tr('Готово!'))} style={styles.equip}>
+                      <Text style={styles.equipText}>{tr('Выбрать')}</Text>
+                    </Pressable>
+                    <PaidPrice price={featured.price} />
+                  </View>
                 ) : (
                   <PriceButton
                     price={featured.price}
@@ -249,14 +258,17 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
                   <Text style={styles.equipText}>{tr('Снять')}</Text>
                 </Pressable>
               ) : owned ? (
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={busy === item.id}
-                  onPress={() => run(item.id, () => onEquip(item.id), tr('Ками переоделся!'))}
-                  style={styles.equip}
-                >
-                  <Text style={styles.equipText}>{tr('Надеть')}</Text>
-                </Pressable>
+                <View style={styles.ownedRow}>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={busy === item.id}
+                    onPress={() => run(item.id, () => onEquip(item.id), tr('Ками переоделся!'))}
+                    style={styles.equip}
+                  >
+                    <Text style={styles.equipText}>{tr('Надеть')}</Text>
+                  </Pressable>
+                  <PaidPrice price={item.price} />
+                </View>
               ) : (
                 <PriceButton
                   price={item.price}
@@ -298,9 +310,12 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
                   <Text style={styles.plusLockText}>{tr('Только с Плюсом')}</Text>
                 </Pressable>
               ) : owned ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={tr('Выбрать мир: {0}', title)} onPress={() => onSelectWorld(item.value)} style={styles.equip}>
-                  <Text style={styles.equipText}>{tr('Выбрать')}</Text>
-                </Pressable>
+                <View style={styles.ownedRow}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={tr('Выбрать мир: {0}', title)} onPress={() => onSelectWorld(item.value)} style={styles.equip}>
+                    <Text style={styles.equipText}>{tr('Выбрать')}</Text>
+                  </Pressable>
+                  <PaidPrice price={item.free ? 0 : item.price} />
+                </View>
               ) : item.price === 0 ? (
                 <Pressable
                   accessibilityRole="button"
@@ -349,9 +364,12 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
                   <Text style={styles.equipText}>{tr('Играет ♪')}</Text>
                 </Pressable>
               ) : owned ? (
-                <Pressable accessibilityRole="button" disabled={busy === item.id} onPress={() => run(item.id, () => onEquip(item.id), tr('Музыка включена!'))} style={styles.equip}>
-                  <Text style={styles.equipText}>{tr('Включить')}</Text>
-                </Pressable>
+                <View style={styles.ownedRow}>
+                  <Pressable accessibilityRole="button" disabled={busy === item.id} onPress={() => run(item.id, () => onEquip(item.id), tr('Музыка включена!'))} style={styles.equip}>
+                    <Text style={styles.equipText}>{tr('Включить')}</Text>
+                  </Pressable>
+                  <PaidPrice price={item.price} />
+                </View>
               ) : (
                 <PriceButton
                   price={item.price}
@@ -413,6 +431,17 @@ function Countdown({ to, onExpire }) {
   return <Text style={styles.countdown}>{tr('Обновится через {0} ч {1} мин', h, m)}</Text>;
 }
 
+// Цена уже купленной вещи — рядом с «Надеть», серым и без кнопки (чтобы было видно, сколько она стоит).
+function PaidPrice({ price }) {
+  if (!price) return null;
+  return (
+    <View style={styles.paid} accessible accessibilityLabel={tr('Куплено за {0} монет', price)}>
+      <Coin size={13} />
+      <Text style={styles.paidText}>{price}</Text>
+    </View>
+  );
+}
+
 function PriceButton({ price, onPress, disabled }) {
   return (
     <Pressable
@@ -472,6 +501,9 @@ const styles = StyleSheet.create({
   colorCardWorn: { borderColor: colors.green, borderWidth: 2 },
   worn: { fontSize: 14, fontWeight: '700', color: colors.green, paddingVertical: 10 },
   equip: { minHeight: 40, paddingHorizontal: 16, borderRadius: radius.sm, borderWidth: 1.5, borderColor: colors.green, alignItems: 'center', justifyContent: 'center' },
+  ownedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, flexWrap: 'wrap' },
+  paid: { flexDirection: 'row', alignItems: 'center', gap: 3, opacity: 0.75 },
+  paidText: { fontSize: 13, fontWeight: '700', color: colors.muted },
   equipText: { fontSize: 14, fontWeight: '700', color: colors.green },
   plusLock: { minHeight: 40, paddingHorizontal: 12, borderRadius: radius.sm, backgroundColor: '#F3ECFC', alignItems: 'center', justifyContent: 'center' },
   plusLockText: { fontSize: 13, fontWeight: '700', color: '#6B3FB8' },

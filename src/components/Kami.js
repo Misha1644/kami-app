@@ -2,11 +2,79 @@
 // mood: happy | excited | worried | sleepy — меняет глаз, рот и щёки.
 // hat: головной убор из магазина (cap | beanie | grad | party | chef | crown). По умолчанию — без него.
 // Если hat не передан, Ками надевает то, что выбрал ученик (KamiHatContext).
-import { createContext, useContext } from 'react';
-import Svg, { G, Path, Ellipse, Rect, Circle, Line, Text as SvgText } from 'react-native-svg';
+import { createContext, useContext, useId } from 'react';
+import Svg, { G, Path, Ellipse, Rect, Circle, Line, Text as SvgText, Defs, Pattern, LinearGradient, Stop } from 'react-native-svg';
 import { tr } from '../i18n';
 
 export const KamiHatContext = createContext(null);
+
+// Узорчатые Ками: 'k:УЗОР~#ОСНОВНОЙ~#ЦВЕТ2[~#ЦВЕТ3…]'.
+// УЗОР: dots (в горошек), confetti (разноцветный горошек), stripes (полоски), spots (пятна),
+// stars (звёздочки), rainbow (радуга). Обычный цвет — просто '#RRGGBB'.
+export const SKIN_PATTERNS = ['dots', 'confetti', 'stripes', 'spots', 'stars', 'rainbow'];
+export function parseSkin(value) {
+  const m = /^k:([a-z]+)((?:~#[0-9A-Fa-f]{6})+)$/.exec(value || '');
+  if (!m || !SKIN_PATTERNS.includes(m[1])) return null;
+  return { pattern: m[1], colors: m[2].split('~').filter(Boolean) };
+}
+// Основной цвет Ками (для узорчатого — цвет фона узора).
+export function kamiBase(value) {
+  const sk = parseSkin(value);
+  return sk ? sk.colors[0] : value;
+}
+
+function SkinDefs({ id, skin }) {
+  const [b, c1 = '#FFFFFF', c2 = c1, c3 = c2] = skin.colors;
+  const star = (x, y, r, f) => {
+    const pts = [];
+    for (let k = 0; k < 10; k++) {
+      const a = (Math.PI / 5) * k - Math.PI / 2;
+      const rr = k % 2 ? r * 0.45 : r;
+      pts.push(`${(x + rr * Math.cos(a)).toFixed(2)},${(y + rr * Math.sin(a)).toFixed(2)}`);
+    }
+    return <Path d={`M${pts.join('L')}Z`} fill={f} />;
+  };
+  if (skin.pattern === 'rainbow') {
+    const cols = skin.colors.length > 2 ? skin.colors : ['#F25C54', '#F5A623', '#F5D33A', '#3DB37F', '#3D7BF2', '#9B6BFF'];
+    return (
+      <Defs>
+        <LinearGradient id={id} x1="30" y1="30" x2="112" y2="76" gradientUnits="userSpaceOnUse">
+          {cols.map((c, i) => <Stop key={i} offset={i / (cols.length - 1)} stopColor={c} />)}
+        </LinearGradient>
+      </Defs>
+    );
+  }
+  const size = { dots: 9, confetti: 14, stripes: 9, spots: 22, stars: 14 }[skin.pattern];
+  return (
+    <Defs>
+      <Pattern id={id} patternUnits="userSpaceOnUse" x={0} y={0} width={size} height={size} patternTransform={skin.pattern === 'stripes' ? 'rotate(30)' : undefined}>
+        <Rect x={0} y={0} width={size} height={size} fill={b} />
+        {skin.pattern === 'dots' && <Circle cx={4.5} cy={4.5} r={2} fill={c1} />}
+        {skin.pattern === 'confetti' && (
+          <>
+            <Circle cx={3} cy={3.5} r={1.8} fill={c1} />
+            <Circle cx={10.5} cy={5} r={1.6} fill={c2} />
+            <Circle cx={6.5} cy={10.5} r={1.9} fill={c3} />
+          </>
+        )}
+        {skin.pattern === 'stripes' && <Rect x={0} y={0} width={4} height={size} fill={c1} />}
+        {skin.pattern === 'spots' && (
+          <>
+            <Ellipse cx={6} cy={6} rx={4.5} ry={3.5} fill={c1} transform="rotate(-20 6 6)" />
+            <Ellipse cx={16} cy={15} rx={3.6} ry={4.4} fill={c2} transform="rotate(15 16 15)" />
+            <Circle cx={17} cy={4} r={1.6} fill={c1} />
+          </>
+        )}
+        {skin.pattern === 'stars' && (
+          <>
+            {star(4, 4, 2.6, c1)}
+            {star(11, 10.5, 2, c2)}
+          </>
+        )}
+      </Pattern>
+    </Defs>
+  );
+}
 
 // Шапки нарисованы в координатах большой иконки (голова: центр 730,452, радиус 120)
 // и уменьшаются до головы Ками (92,44, радиус 18).
@@ -181,15 +249,21 @@ export default function Kami({ size = 96, color = '#3DB37F', mood = 'happy', hat
   const worn = useContext(KamiHatContext);
   const hatValue = hat === undefined ? worn : hat;
   const height = (size * 90) / 120;
+  const skin = parseSkin(color);
+  const pid = `kskin${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const base = skin ? skin.colors[0] : color;
+  const body = skin ? `url(#${pid})` : color;
+  const limb = skin && skin.pattern === 'rainbow' ? (skin.colors[3] || base) : base;
   return (
     <Svg width={size} height={height} viewBox="0 0 120 90" accessibilityLabel={tr('Хамелеон Ками')}>
-      <Path d="M34 58 C12 58 8 84 26 84 C38 84 38 70 28 70" fill="none" stroke={color} strokeWidth={9} strokeLinecap="round" />
-      <Ellipse cx={62} cy={52} rx={30} ry={21} fill={color} />
+      {skin && <SkinDefs id={pid} skin={skin} />}
+      <Path d="M34 58 C12 58 8 84 26 84 C38 84 38 70 28 70" fill="none" stroke={skin && skin.pattern === 'rainbow' ? skin.colors[skin.colors.length - 1] : base} strokeWidth={9} strokeLinecap="round" />
+      <Ellipse cx={62} cy={52} rx={30} ry={21} fill={body} />
       <Rect x={46} y={26} width={24} height={22} rx={6} fill="#E8833A" />
       <Rect x={52} y={22} width={12} height={6} rx={3} fill="none" stroke="#C2661F" strokeWidth={2.5} />
-      <Line x1={50} y1={70} x2={46} y2={82} stroke={color} strokeWidth={6} strokeLinecap="round" />
-      <Line x1={74} y1={70} x2={78} y2={82} stroke={color} strokeWidth={6} strokeLinecap="round" />
-      <Circle cx={92} cy={44} r={18} fill={color} />
+      <Line x1={50} y1={70} x2={46} y2={82} stroke={skin ? limb : color} strokeWidth={6} strokeLinecap="round" />
+      <Line x1={74} y1={70} x2={78} y2={82} stroke={skin ? limb : color} strokeWidth={6} strokeLinecap="round" />
+      <Circle cx={92} cy={44} r={18} fill={body} />
       <Hat value={hatValue} />
       {mood === 'sleepy' ? (
         <Path d="M88 40 Q96 45 104 40" fill="none" stroke="#1F7A52" strokeWidth={2.5} strokeLinecap="round" />

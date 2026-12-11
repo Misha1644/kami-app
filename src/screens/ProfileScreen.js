@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, View, Text, Pressable, Switch, StyleSheet } from 'react-native';
 import Kami from '../components/Kami';
+import ItemPage from '../components/ItemPage';
 import { MapScenery, WORLDS } from '../components/MapScenery';
 import UserAvatar from '../components/UserAvatar';
 import { BgSwatch } from '../components/Background';
@@ -70,6 +71,7 @@ export default function ProfileScreen({
   const [deleting, setDeleting] = useState(false);
   const [weeklyEmail, setWeekly] = useState(true);
   const [restart, setRestart] = useState(false);
+  const [page, setPage] = useState(null); // открытая страница предмета
   useEffect(() => {
     if (adult === 'open' && plan?.plus) loadWeeklyEmail().then(setWeekly).catch(() => {});
   }, [adult, plan?.plus]);
@@ -193,7 +195,7 @@ export default function ProfileScreen({
               accessibilityRole="button"
               accessibilityLabel={tr('Аватар {0}', itemTitle(i))}
               accessibilityState={{ selected: worn }}
-              onPress={() => !worn && act(() => onEquip(i.id))}
+              onPress={() => setPage(i)}
               style={[styles.pick, worn && styles.pickActive]}
             >
               <UserAvatar value={i.value} size={56} kamiColor={kamiColor} />
@@ -216,7 +218,7 @@ export default function ProfileScreen({
               accessibilityRole="button"
               accessibilityLabel={tr('Фон {0}', itemTitle(i))}
               accessibilityState={{ selected: worn }}
-              onPress={() => !worn && act(() => onEquip(i.id))}
+              onPress={() => setPage(i)}
               style={[styles.swatchWrap, worn && styles.pickActive]}
             >
               <BgSwatch value={i.value} style={styles.swatch} />
@@ -240,7 +242,7 @@ export default function ProfileScreen({
               accessibilityRole="button"
               accessibilityLabel={itemTitle(i)}
               accessibilityState={{ selected: worn }}
-              onPress={() => !worn && act(() => onEquip(i.id))}
+              onPress={() => setPage(i)}
               style={[styles.pick, worn && styles.pickActive]}
             >
               <Kami size={56} color={i.value} />
@@ -270,7 +272,7 @@ export default function ProfileScreen({
               accessibilityRole="button"
               accessibilityLabel={itemTitle(i)}
               accessibilityState={{ selected: worn }}
-              onPress={() => !worn && act(() => onEquip(i.id))}
+              onPress={() => setPage(i)}
               style={[styles.pick, worn && styles.pickActive]}
             >
               <Kami size={56} color={kamiColor} hat={i.value} />
@@ -432,6 +434,16 @@ export default function ProfileScreen({
           )}
           <Text style={styles.link} onPress={() => { setAdult('closed'); setConfirmDelete(false); }}>{tr('Закрыть')}</Text>
         </Card>
+      )}
+      {!!page && (
+        <ItemPage
+          item={page}
+          kamiColor={kamiColor}
+          isDefault={DEFAULTS.has(page.id)}
+          worn={wornId[page.kind] === page.id}
+          onEquip={(id) => onEquip(id)}
+          onClose={() => setPage(null)}
+        />
       )}
     </ScrollView>
   );

@@ -91,6 +91,13 @@ export async function fixAnswer(studentId, wordId) {
   return data;
 }
 
+// История предмета в магазине: { in_shop_today, last_day, times, first_day }.
+export async function loadItemHistory(itemId) {
+  const { data, error } = await supabase.rpc('item_history', { p_item: itemId });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 // Уровень знаний: { level, correct, from, to, new_levels: [..], points_per_level }.
 export async function loadLevel(studentId) {
   const { data, error } = await supabase.rpc('my_level', { p_student: studentId });
