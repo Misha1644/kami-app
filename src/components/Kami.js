@@ -17,6 +17,15 @@ export function parseSkin(value) {
   if (!m || !SKIN_PATTERNS.includes(m[1])) return null;
   return { pattern: m[1], colors: m[2].split('~').filter(Boolean) };
 }
+// Светлый Ками (белый, леденцовый…) сливается со светлым фоном — ему рисуем тёмную обводку.
+function isLight(hex) {
+  const m = /^#([0-9A-Fa-f]{6})$/.exec(hex || '');
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.88;
+}
+
 // Основной цвет Ками (для узорчатого — цвет фона узора).
 export function kamiBase(value) {
   const sk = parseSkin(value);
@@ -253,17 +262,22 @@ export default function Kami({ size = 96, color = '#3DB37F', mood = 'happy', hat
   const pid = `kskin${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const base = skin ? skin.colors[0] : color;
   const body = skin ? `url(#${pid})` : color;
+  const outline = isLight(base) ? { stroke: '#2B2B33', strokeWidth: 1.6 } : null;
   const limb = skin && skin.pattern === 'rainbow' ? (skin.colors[3] || base) : base;
   return (
     <Svg width={size} height={height} viewBox="0 0 120 90" accessibilityLabel={tr('Хамелеон Ками')}>
       {skin && <SkinDefs id={pid} skin={skin} />}
       <Path d="M34 58 C12 58 8 84 26 84 C38 84 38 70 28 70" fill="none" stroke={skin && skin.pattern === 'rainbow' ? skin.colors[skin.colors.length - 1] : base} strokeWidth={9} strokeLinecap="round" />
-      <Ellipse cx={62} cy={52} rx={30} ry={21} fill={body} />
+      {outline && <Path d="M34 58 C12 58 8 84 26 84 C38 84 38 70 28 70" fill="none" stroke="#2B2B33" strokeWidth={12} strokeLinecap="round" />}
+      {outline && <Path d="M34 58 C12 58 8 84 26 84 C38 84 38 70 28 70" fill="none" stroke={base} strokeWidth={9} strokeLinecap="round" />}
+      <Ellipse cx={62} cy={52} rx={30} ry={21} fill={body} {...outline} />
       <Rect x={46} y={26} width={24} height={22} rx={6} fill="#E8833A" />
       <Rect x={52} y={22} width={12} height={6} rx={3} fill="none" stroke="#C2661F" strokeWidth={2.5} />
+      {outline && <Line x1={50} y1={70} x2={46} y2={82} stroke="#2B2B33" strokeWidth={9} strokeLinecap="round" />}
+      {outline && <Line x1={74} y1={70} x2={78} y2={82} stroke="#2B2B33" strokeWidth={9} strokeLinecap="round" />}
       <Line x1={50} y1={70} x2={46} y2={82} stroke={skin ? limb : color} strokeWidth={6} strokeLinecap="round" />
       <Line x1={74} y1={70} x2={78} y2={82} stroke={skin ? limb : color} strokeWidth={6} strokeLinecap="round" />
-      <Circle cx={92} cy={44} r={18} fill={body} />
+      <Circle cx={92} cy={44} r={18} fill={body} {...outline} />
       <Hat value={hatValue} />
       {mood === 'sleepy' ? (
         <Path d="M88 40 Q96 45 104 40" fill="none" stroke="#1F7A52" strokeWidth={2.5} strokeLinecap="round" />
