@@ -185,6 +185,7 @@ export default function ProfileScreen({
       )}
 
       {/* Стиль */}
+      <Text style={styles.pickHint}>{tr('Нажми — наденешь. Нажми на надетое или удерживай — увидишь цену и когда вещь была в магазине.')}</Text>
       <Text style={styles.h2}>{tr('Аватар')}</Text>
       <View style={styles.grid}>
         {limit(ownedOf('avatar'), 'avatar').map((i) => {
@@ -195,7 +196,9 @@ export default function ProfileScreen({
               accessibilityRole="button"
               accessibilityLabel={tr('Аватар {0}', itemTitle(i))}
               accessibilityState={{ selected: worn }}
-              onPress={() => setPage(i)}
+              onPress={() => (worn ? setPage(i) : act(() => onEquip(i.id)))}
+              onLongPress={() => setPage(i)}
+              accessibilityHint={worn ? tr('Открыть страницу предмета') : tr('Надеть. Удерживай — откроется страница предмета')}
               style={[styles.pick, worn && styles.pickActive]}
             >
               <UserAvatar value={i.value} size={56} kamiColor={kamiColor} />
@@ -218,7 +221,9 @@ export default function ProfileScreen({
               accessibilityRole="button"
               accessibilityLabel={tr('Фон {0}', itemTitle(i))}
               accessibilityState={{ selected: worn }}
-              onPress={() => setPage(i)}
+              onPress={() => (worn ? setPage(i) : act(() => onEquip(i.id)))}
+              onLongPress={() => setPage(i)}
+              accessibilityHint={worn ? tr('Открыть страницу предмета') : tr('Надеть. Удерживай — откроется страница предмета')}
               style={[styles.swatchWrap, worn && styles.pickActive]}
             >
               <BgSwatch value={i.value} style={styles.swatch} />
@@ -242,7 +247,9 @@ export default function ProfileScreen({
               accessibilityRole="button"
               accessibilityLabel={itemTitle(i)}
               accessibilityState={{ selected: worn }}
-              onPress={() => setPage(i)}
+              onPress={() => (worn ? setPage(i) : act(() => onEquip(i.id)))}
+              onLongPress={() => setPage(i)}
+              accessibilityHint={worn ? tr('Открыть страницу предмета') : tr('Надеть. Удерживай — откроется страница предмета')}
               style={[styles.pick, worn && styles.pickActive]}
             >
               <Kami size={56} color={i.value} />
@@ -272,7 +279,9 @@ export default function ProfileScreen({
               accessibilityRole="button"
               accessibilityLabel={itemTitle(i)}
               accessibilityState={{ selected: worn }}
-              onPress={() => setPage(i)}
+              onPress={() => (worn ? setPage(i) : act(() => onEquip(i.id)))}
+              onLongPress={() => setPage(i)}
+              accessibilityHint={worn ? tr('Открыть страницу предмета') : tr('Надеть. Удерживай — откроется страница предмета')}
               style={[styles.pick, worn && styles.pickActive]}
             >
               <Kami size={56} color={kamiColor} hat={i.value} />
@@ -450,6 +459,7 @@ export default function ProfileScreen({
 }
 
 const styles = StyleSheet.create({
+  pickHint: { fontSize: 13, color: colors.muted, marginTop: 4 },
   wrap: { padding: 20, gap: 12 },
   head: { alignItems: 'center', gap: 6, paddingVertical: 8 },
   h1: { fontSize: 24, fontWeight: '800', color: colors.text },
