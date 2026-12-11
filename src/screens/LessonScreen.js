@@ -158,10 +158,9 @@ function MuteSheet({ which, onClose }) {
           <Text style={styles.muteIcon}>{which === 'speak' ? '🔇' : '🎧'}</Text>
           <Text style={styles.muteTitle}>
             {which === 'speak'
-              ? tr('Хорошо, {0} минут без заданий «Скажи вслух»', MUTE_MIN)
-              : tr('Хорошо, {0} минут без заданий со звуком', MUTE_MIN)}
+              ? tr('Упражнения на произношение будут отключены на {0} минут', MUTE_MIN)
+              : tr('Упражнения на аудирование будут отключены на {0} минут', MUTE_MIN)}
           </Text>
-          <Text style={styles.muteText}>{tr('Пока дам другие задания. Через {0} минут всё вернётся само.', MUTE_MIN)}</Text>
           <Button title={tr('Продолжить')} onPress={onClose} />
         </View>
       </View>
@@ -215,6 +214,8 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   const [bestCombo, setBestCombo] = useState(0);
   const [cheer, setCheer] = useState(null); // похвала Ками на весь экран между заданиями
   const pendingCheer = useRef(null);
+  const sessionRight = useRef(0); // верных ответов в этом заходе — для похвалы
+  const cheerIdx = useRef(-1);
   const pendingChest = useRef(false);
   const [compare, setCompare] = useState(null); // после урока: «лучше, чем N%»
   const [celebrate, setCelebrate] = useState(null); // { n, key } — празднование 5, 10, 15… подряд
@@ -347,11 +348,17 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
     onAnswer(word.id, ok);
     doneSteps.current.add(index); // на это задание уже ответили — при возврате назад не отвечаем повторно
     if (ok) { earnedRef.current += 1; setEarned((c) => c + 1); }
-    // Ками хвалит 1–2 раза за урок (3-й и 7-й верный ответ): после «Дальше» — на весь экран.
-    if (ok && (earnedRef.current === 3 || earnedRef.current === 7)) {
-      pendingCheer.current = { key: Date.now(), i: Math.floor(Math.random() * KAMI_CHEERS.length) };
-    }
     else { setMistakes((m) => m + 1); if (!test) missedRef.current.add(word.id); }
+    // Ками хвалит на весь экран 1–2 раза за урок: на 3-м и 8-м верном ответе в этом заходе
+    // (считаем заново и после продолжения урока, чтобы похвала не пропадала).
+    if (ok) {
+      sessionRight.current += 1;
+      const n = sessionRight.current;
+      if (n === 3 || n === 8) {
+        cheerIdx.current = (cheerIdx.current + 1 + Math.floor(Math.random() * (KAMI_CHEERS.length - 1))) % KAMI_CHEERS.length;
+        pendingCheer.current = { key: Date.now(), i: cheerIdx.current };
+      }
+    }
   }
 
   // Ошибка на одну букву / одно слово: «Почти получилось!» и вторая попытка (один раз на задание).
@@ -1083,7 +1090,6 @@ const styles = StyleSheet.create({
   muteSheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 36, gap: 12, alignItems: 'stretch' },
   muteIcon: { fontSize: 44, textAlign: 'center' },
   muteTitle: { fontSize: 20, fontWeight: '900', color: colors.text, textAlign: 'center' },
-  muteText: { fontSize: 15, color: '#5B6470', textAlign: 'center', marginBottom: 4 },
   wrap: { padding: 20, gap: 16, flexGrow: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },

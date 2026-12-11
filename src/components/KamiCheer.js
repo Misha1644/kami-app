@@ -7,6 +7,7 @@ import { colors } from '../theme';
 import { tr } from '../i18n';
 
 export const KAMI_CHEERS = [
+  ['¡Qué bien!', 'Здорово!'],
   ['¡Muy bien!', 'Отличная работа!'],
   ['¡Genial!', 'Так держать!'],
   ['¡Increíble!', 'Ты молодец!'],
