@@ -1458,8 +1458,6 @@ Hola, ¿qué tal?	Hola, ¿qué tal?	Hola, ¿qué tal?
 🐢 Чуть медленнее	🐢 A bit slower	🐢 أبطأ قليلًا
 🐌 Очень медленно	🐌 Very slow	🐌 ببطء شديد
 «Очень медленно» — каждое слово тянется, чтобы расслышать все звуки. Менять можно и прямо в уроке.	“Very slow” stretches every word so you can hear every sound. You can also change it during a lesson.	«ببطء شديد» — تُمدّ كل كلمة لتسمع كل الأصوات. ويمكن تغييره أثناء الدرس أيضًا.
-🏆 +10 очков в лигу	🏆 +10 league points	🏆 +10 نقاط في الدوري
-Выполни все 3 задания — получишь сундук за урок и ещё +20 очков в лигу. Готово: {0} из 3.	Finish all 3 quests to get a lesson chest and +20 more league points. Done: {0} of 3.	أنجز المهام الثلاث لتحصل على صندوق الدرس و+20 نقطة إضافية في الدوري. المنجز: {0} من 3.
 Сегодня ты в ударе!	You're on fire today!	أنت متألق اليوم!
 Верных ответов сегодня: {0}. Учитель точно заметит!	Correct answers today: {0}. Your teacher will notice!	الإجابات الصحيحة اليوم: {0}. سيلاحظ معلمك ذلك!
 Твой словарь растёт!	Your vocabulary is growing!	مفرداتك تكبر!
@@ -1518,7 +1516,6 @@ Hola, ¿qué tal?	Hola, ¿qué tal?	Hola, ¿qué tal?
 Уровень растёт с каждым верным ответом. За каждый новый уровень — +50 очков в лигу.	Your level grows with every correct answer. Each new level gives +50 league points.	يرتفع مستواك مع كل إجابة صحيحة. كل مستوى جديد يمنح +50 نقطة في الدوري.
 Понятно	Got it	فهمت
 Уровень {0}	Level {0}	المستوى {0}
-Очки — верные ответы за неделю (уроки и «Фразы для школы»), задания дня (+10 за каждое и ещё +20 за все три) и новые уровни (+50 за каждый). Если уровни в лиге разные, за ответы игроку с уровнем ниже дают чуть меньше очков. Участвуют те, у кого 10+ очков. Награды за прошлую неделю: 🥇 — сундук со скинами, 🥈 и 🥉 — сундук за урок. Видят друг друга только друзья.	Points are correct answers this week (lessons and “School phrases”), daily quests (+10 for each and another +20 for all three) and new levels (+50 for each). If levels in the league differ, a player with a lower level gets slightly fewer points for answers. Players with 10+ points take part. Rewards for last week: 🥇 a skin chest, 🥈 and 🥉 a lesson chest. Only friends can see each other.	النقاط هي الإجابات الصحيحة هذا الأسبوع (الدروس و«عبارات المدرسة») ومهام اليوم (+10 لكل مهمة و+20 إضافية للثلاث) والمستويات الجديدة (+50 لكل مستوى). إذا اختلفت المستويات في الدوري، يحصل صاحب المستوى الأقل على نقاط أقل قليلًا مقابل الإجابات. يشارك من لديه 10 نقاط أو أكثر. جوائز الأسبوع الماضي: 🥇 صندوق أزياء، 🥈 و🥉 صندوق الدرس. يرى الأصدقاء بعضهم فقط.
 Куплено за {0} монет	Bought for {0} coins	تم الشراء مقابل {0} عملة
 Есть у всех с самого начала	Everyone has it from the start	متوفر للجميع منذ البداية
 Только с Ками Плюс	Kami Plus only	مع كامي بلس فقط
@@ -1537,3 +1534,9 @@ Hola, ¿qué tal?	Hola, ¿qué tal?	Hola, ¿qué tal?
 Выбрано	Selected	تم الاختيار
 Минутку…	Just a moment…	لحظة…
 Ввести	Enter	إدخال
+🏆 +20 очков в лигу	🏆 +20 league points	🏆 +20 نقطة في الدوري
+Выполни все 3 задания — получишь сундук за урок и ещё +40 очков в лигу. Готово: {0} из 3.	Complete all 3 quests to get a lesson chest and another +40 league points. Done: {0} of 3.	أكمل المهام الثلاث لتحصل على صندوق الدرس و+40 نقطة إضافية في الدوري. تم: {0} من 3.
+Как получить очки: верный ответ в уроке или «Фразах для школы» — 5, в повторении — 3, первый урок дня — 15, урок без ошибок — 20, задание дня — 20 (за все три — ещё 40), новый уровень — 50. Если уровни в лиге разные, за уроки игроку с уровнем ниже дают чуть меньше очков. Участвуют те, у кого 50+ очков. Награды за прошлую неделю: 🥇 — сундук со скинами, 🥈 и 🥉 — сундук за урок. Видят друг друга только друзья.	How to earn points: a correct answer in a lesson or “School phrases” — 5, in review — 3, first lesson of the day — 15, a lesson with no mistakes — 20, a daily quest — 20 (another 40 for all three), a new level — 50. If levels in the league differ, a player with a lower level gets slightly fewer points for lessons. Players with 50+ points take part. Rewards for last week: 🥇 a skin chest, 🥈 and 🥉 a lesson chest. Only friends can see each other.	كيف تحصل على النقاط: إجابة صحيحة في الدرس أو «عبارات المدرسة» — 5، في المراجعة — 3، أول درس في اليوم — 15، درس بلا أخطاء — 20، مهمة اليوم — 20 (و40 إضافية للثلاث)، مستوى جديد — 50. إذا اختلفت المستويات في الدوري، يحصل صاحب المستوى الأقل على نقاط أقل قليلًا مقابل الدروس. يشارك من لديه 50 نقطة أو أكثر. جوائز الأسبوع الماضي: 🥇 صندوق أزياء، 🥈 و🥉 صندوق الدرس. يرى الأصدقاء بعضهم فقط.
+Верные ответы: {0} × {1}	Correct answers: {0} × {1}	إجابات صحيحة: {0} × {1}
+Первый урок дня: +{0}	First lesson of the day: +{0}	أول درس في اليوم: +{0}
+Урок без ошибок: +{0}	Lesson with no mistakes: +{0}	درس بلا أخطاء: +{0}

@@ -72,8 +72,10 @@ export async function loadLearned(studentId) {
 }
 
 // Ответ ученика. Возвращает { coins, words_today, daily_goal, goal_bonus } или null при ошибке.
-export async function recordAnswer(studentId, wordId, correct) {
-  const { data, error } = await supabase.rpc('record_answer', { p_student: studentId, p_word: wordId, p_correct: correct });
+export async function recordAnswer(studentId, wordId, correct, review) {
+  const params = { p_student: studentId, p_word: wordId, p_correct: correct };
+  if (review) params.p_review = true; // повторение: 3 очка в лигу вместо 5
+  const { data, error } = await supabase.rpc('record_answer', params);
   if (error) {
     console.warn('record_answer failed', error.message);
     return null;
@@ -82,11 +84,13 @@ export async function recordAnswer(studentId, wordId, correct) {
 }
 
 // Ошибку исправили в конце урока — засчитать как верный ответ с первого раза (и убрать ошибку).
-export async function fixAnswer(studentId, wordId) {
-  const { data, error } = await supabase.rpc('fix_answer', { p_student: studentId, p_word: wordId });
+export async function fixAnswer(studentId, wordId, review) {
+  const params = { p_student: studentId, p_word: wordId };
+  if (review) params.p_review = true;
+  const { data, error } = await supabase.rpc('fix_answer', params);
   if (error) {
     console.warn('fix_answer failed', error.message);
-    return recordAnswer(studentId, wordId, true);
+    return recordAnswer(studentId, wordId, true, review);
   }
   return data;
 }
@@ -346,8 +350,11 @@ export async function completeExtraLesson(studentId) {
   return data;
 }
 
-export async function completeLesson(studentId) {
-  const { data, error } = await supabase.rpc('complete_lesson', { p_student: studentId });
+// perfect — урок без ошибок с первой попытки (+20 очков в лигу, до 5 раз в день).
+export async function completeLesson(studentId, perfect) {
+  const params = { p_student: studentId };
+  if (perfect) params.p_perfect = true;
+  const { data, error } = await supabase.rpc('complete_lesson', params);
   if (error) return null;
   return data;
 }

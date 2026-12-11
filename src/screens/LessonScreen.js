@@ -232,6 +232,8 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   const fixFrom = useRef(null); // с какого номера идут «исправления ошибок» (null — ещё не начинали)
   const [askFix, setAskFix] = useState(false); // «Исправим ошибки?» на весь экран
   const levelUpRef = useRef(null);
+  const firstTryMistakes = useRef(0); // ошибки с первой попытки — для «урока без ошибок»
+  const [leagueBonus, setLeagueBonus] = useState(null); // { first, perfect } из ответа сервера
   const [levelUp, setLevelUp] = useState(null); // «Новый уровень!» после статистики
   const [reveal, setReveal] = useState(null); // награда за урок большой анимацией
   // Реплики Ками: новые на каждое слово, но не меняются при перерисовке.
@@ -273,6 +275,7 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
         setEarned(s.earned || 0);
         missedRef.current = new Set(s.missed || []);
         fixFrom.current = s.fixFrom ?? null;
+        firstTryMistakes.current = s.mistakes || 0;
         setResumed(s.index + 1);
         setTimeout(() => setResumed(null), 5000);
       }
@@ -357,15 +360,15 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
     if (fixing) {
       // Исправление: верно — засчитываем, как будто ответил верно с первого раза; неверно — ещё раз позже.
       if (ok) {
-        onAnswer(word.id, true, true);
+        onAnswer(word.id, true, true, !!review);
         missedRef.current.delete(word.id);
         earnedRef.current += 1; setEarned((c) => c + 1);
         setMistakes((m) => Math.max(0, m - 1));
       }
     } else {
-      onAnswer(word.id, ok);
+      onAnswer(word.id, ok, false, !!review);
       if (ok) { earnedRef.current += 1; setEarned((c) => c + 1); }
-      else { setMistakes((m) => m + 1); if (!test) missedRef.current.add(word.id); }
+      else { firstTryMistakes.current += 1; setMistakes((m) => m + 1); if (!test) missedRef.current.add(word.id); }
     }
     // Ками хвалит на весь экран 1–2 раза за урок: на 3-м и 8-м верном ответе в этом заходе
     // (считаем заново и после продолжения урока, чтобы похвала не пропадала).
@@ -427,11 +430,12 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
   function finish() {
     setPhase('done');
     if (test) onTestScore?.(Math.round(((words.length - mistakes) / Math.max(1, words.length)) * 100));
-    Promise.resolve(onComplete?.(topic.id))
+    Promise.resolve(onComplete?.(topic.id, { perfect: firstTryMistakes.current === 0 }))
       .catch(() => null)
       .then(async (res) => {
         const chest = !!res?.chest;
         levelUpRef.current = res?.levelUp || null;
+        setLeagueBonus({ first: res?.first_bonus || 0, perfect: res?.perfect_bonus || 0 });
         if (chest) setGotChest(true);
         pendingChest.current = chest;
         factRef.current = !test && onLessonFacts ? await pickFact(await onLessonFacts().catch(() => null)) : null;
@@ -570,6 +574,23 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
             <View style={styles.statRow}><Coin size={20} /><Text style={styles.statValue}>+{earned}</Text></View>
           </View>
         </View>
+        {(() => {
+          // Очки в лигу за этот урок: ответы (5, в повторении 3) + бонусы от сервера.
+          const perAnswer = review && !test ? 3 : 5;
+          const fromAnswers = earned * perAnswer;
+          const first = leagueBonus?.first || 0;
+          const perfect = leagueBonus?.perfect || 0;
+          const total = fromAnswers + first + perfect;
+          if (!total) return null;
+          return (
+            <View style={styles.leagueBox} accessible accessibilityLabel={tr('+{0} очков в лигу', total)}>
+              <Text style={styles.leagueTotal}>🏆 {tr('+{0} очков в лигу', total)}</Text>
+              <Text style={styles.leagueLine}>{tr('Верные ответы: {0} × {1}', earned, perAnswer)}</Text>
+              {!!first && <Text style={styles.leagueLine}>{tr('Первый урок дня: +{0}', first)}</Text>}
+              {!!perfect && <Text style={styles.leagueLine}>{tr('Урок без ошибок: +{0}', perfect)}</Text>}
+            </View>
+          );
+        })()}
         {gotChest && !chestOpened && (
           <Pressable accessibilityRole="button" onPress={openChestHere} style={styles.chestGift}>
             <Chest type="lesson" size={64} />
@@ -1209,6 +1230,9 @@ const styles = StyleSheet.create({
   speedText: { fontSize: 14, fontWeight: '800', color: colors.green },
   speedTextOn: { color: '#FFFFFF' },
   fixTag: { alignSelf: 'flex-start', fontSize: 14, fontWeight: '800', color: '#B4501E', backgroundColor: '#FDEBDD', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, overflow: 'hidden' },
+  leagueBox: { alignSelf: 'stretch', backgroundColor: '#FFF6DB', borderRadius: radius.lg, paddingVertical: 10, paddingHorizontal: 14, gap: 2, alignItems: 'center' },
+  leagueTotal: { fontSize: 17, fontWeight: '900', color: '#8A5A00' },
+  leagueLine: { fontSize: 13, color: '#8A6A2A' },
   question: { fontSize: 18, fontWeight: '700', color: colors.text },
   promptBox: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, paddingHorizontal: 16, paddingTop: 22, paddingBottom: 14 },
   prompt: { fontSize: 22, fontWeight: '800', color: colors.text },

@@ -319,7 +319,7 @@ export default function App() {
   }
 
   const onAnswer = useCallback(
-    async (wordId, correct, fix) => {
+    async (wordId, correct, fix, review) => {
       // «Фразы для школы» — отдельный счёт: монеты есть, огонёк не продлевается.
       if (isClassroomTopic(wordId)) {
         const request = recordExtraAnswer(studentId, correct);
@@ -329,7 +329,7 @@ export default function App() {
         return;
       }
       if (correct) setLearned((prev) => ({ ...prev, [wordId]: true }));
-      const request = fix ? fixAnswer(studentId, wordId) : recordAnswer(studentId, wordId, correct);
+      const request = fix ? fixAnswer(studentId, wordId, review) : recordAnswer(studentId, wordId, correct, review);
       pendingAnswer.current = request;
       const res = await request;
       if (!res) return;
@@ -402,14 +402,14 @@ export default function App() {
   }
   const [lessonChest, setLessonChest] = useState(false);
   const lessonChestAfter = useRef(null);
-  async function onCompleteLesson(topicId) {
+  async function onCompleteLesson(topicId, opts = {}) {
     await pendingAnswer.current; // сначала дождаться записи последнего ответа
     if (isClassroomTopic(topicId)) {
       const extra = await completeExtraLesson(studentId);
       if (extra?.chest) setStudent((s) => ({ ...s, chests_lesson: (s.chests_lesson || 0) + 1 }));
       return { ...(extra || {}), levelUp: await checkLevel() };
     }
-    const res = await completeLesson(studentId);
+    const res = await completeLesson(studentId, opts.perfect);
     // Путь по дням: урок по предмету закрывает ближайший день, где этот предмет ещё не пройден.
     const done = allTopics.find((t) => t.id === topicId);
     if (done?.subjectCode) {

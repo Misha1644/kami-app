@@ -66,7 +66,7 @@ function Quests({ quests, onClaim }) {
           <View key={q.id} style={[styles.quest, ready && styles.questReady]} accessible accessibilityLabel={`${tr(QUEST_TITLE[q.id] || q.id)}. ${q.progress} / ${q.target}. ${q.claimed ? tr('Получено') : tr('Награда: {0} монет', q.reward)}`}>
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={styles.questTitle}>{tr(QUEST_TITLE[q.id] || q.id)}</Text>
-              <Text style={styles.questLeague}>{tr('🏆 +10 очков в лигу')}</Text>
+              <Text style={styles.questLeague}>{tr('🏆 +20 очков в лигу')}</Text>
               <View style={styles.questBarRow}>
                 <View style={{ flex: 1 }}><ProgressBar value={q.progress / q.target} /></View>
                 <Text style={styles.questCount}>{q.progress}/{q.target}</Text>
@@ -93,14 +93,14 @@ function Quests({ quests, onClaim }) {
         <Text style={[styles.small, { flex: 1 }]}>
           {quests.all_bonus_claimed || bonus
             ? tr('Все задания выполнены — сундук за урок уже у тебя! Новые задания завтра.')
-            : tr('Выполни все 3 задания — получишь сундук за урок и ещё +20 очков в лигу. Готово: {0} из 3.', doneCount)}
+            : tr('Выполни все 3 задания — получишь сундук за урок и ещё +40 очков в лигу. Готово: {0} из 3.', doneCount)}
         </Text>
       </View>
       {!!error && <Text style={styles.error}>{error}</Text>}
     </View>
   );
 }
-const MIN = 10; // очков, чтобы участвовать
+const MIN = 50; // очков, чтобы участвовать
 
 function daysLeft(endsAt) {
   const ms = new Date(endsAt) - Date.now();
@@ -207,7 +207,7 @@ export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends,
       )}
 
       <Text style={styles.rules}>
-        {tr('Очки — верные ответы за неделю (уроки и «Фразы для школы»), задания дня (+10 за каждое и ещё +20 за все три) и новые уровни (+50 за каждый). Если уровни в лиге разные, за ответы игроку с уровнем ниже дают чуть меньше очков. Участвуют те, у кого 10+ очков. Награды за прошлую неделю: 🥇 — сундук со скинами, 🥈 и 🥉 — сундук за урок. Видят друг друга только друзья.')}
+        {tr('Как получить очки: верный ответ в уроке или «Фразах для школы» — 5, в повторении — 3, первый урок дня — 15, урок без ошибок — 20, задание дня — 20 (за все три — ещё 40), новый уровень — 50. Если уровни в лиге разные, за уроки игроку с уровнем ниже дают чуть меньше очков. Участвуют те, у кого 50+ очков. Награды за прошлую неделю: 🥇 — сундук со скинами, 🥈 и 🥉 — сундук за урок. Видят друг друга только друзья.')}
       </Text>
       <Quests quests={quests} onClaim={onClaimQuest} />
     </ScrollView>
