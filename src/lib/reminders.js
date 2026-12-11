@@ -90,6 +90,15 @@ export async function rescheduleReminders(schedule) {
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: d },
     });
   }
+  // Воскресенье, 18:30 — родителям: отчёт за неделю готов (раздел «Для взрослых»).
+  const sun = new Date(now);
+  sun.setDate(sun.getDate() + ((7 - sun.getDay()) % 7));
+  sun.setHours(18, 30, 0, 0);
+  if (sun <= now) sun.setDate(sun.getDate() + 7);
+  await Notifications.scheduleNotificationAsync({
+    content: { title: tr('Ками · для родителей'), body: tr('Отчёт за неделю готов: сколько дней занимался ребёнок, сколько слов и какие трудные. Откройте «Для взрослых» в профиле.') },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: sun },
+  });
 }
 
 // Включить/выключить. Возвращает итоговое состояние (false, если нет разрешения).

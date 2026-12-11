@@ -29,15 +29,19 @@ export default function ParentScreen({ student, topics, learned, streakInfo, exa
   const name = student.nickname || tr('Ребёнок');
   const byDay = Object.fromEntries((activity || []).map((a) => [a.day, a]));
   const week = (shift) => {
-    let days = 0; let words = 0;
-    for (let i = 0; i < 7; i++) {
+    let days = 0; let words = 0; let lessons = 0;
+    const bars = [];
+    for (let i = 6; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i - shift);
       const row = byDay[isoDay(d)];
       if (row?.words > 0 || row?.lessons > 0) days += 1;
       words += row?.words || 0;
+      lessons += row?.lessons || 0;
+      bars.push({ day: d, words: row?.words || 0 });
     }
-    return { days, words };
+    // Время — оценка: ~12 с на ответ и ~30 с на сам урок.
+    return { days, words, lessons, minutes: Math.round((words * 12 + lessons * 30) / 60), bars };
   };
   const now = week(0);
   const before = week(7);
@@ -80,7 +84,29 @@ export default function ParentScreen({ student, topics, learned, streakInfo, exa
       </View>
 
       <Card style={{ gap: 10 }}>
-        <Text style={styles.h2}>{tr('Эта неделя')}</Text>
+        <Text style={styles.h2}>📊 {tr('Отчёт за неделю')}</Text>
+        {activity != null && (
+          <>
+            <View style={styles.bars} accessible accessibilityLabel={tr('Верные ответы по дням за последние 7 дней')}>
+              {now.bars.map((b, i) => {
+                const max = Math.max(5, ...now.bars.map((x) => x.words));
+                return (
+                  <View key={i} style={styles.barCol}>
+                    <Text style={styles.barNum}>{b.words || ''}</Text>
+                    <View style={[styles.bar, { height: 6 + (b.words / max) * 70 }, !b.words && styles.barEmpty]} />
+                    <Text style={styles.barDay}>{b.day.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2)}</Text>
+                  </View>
+                );
+              })}
+            </View>
+            <View style={styles.weekStats}>
+              <View style={styles.weekStat}><Text style={styles.weekNum}>{now.days}/7</Text><Text style={styles.weekLabel}>{tr('дней с занятиями')}</Text></View>
+              <View style={styles.weekStat}><Text style={styles.weekNum}>{now.lessons}</Text><Text style={styles.weekLabel}>{tr('уроков')}</Text></View>
+              <View style={styles.weekStat}><Text style={styles.weekNum}>{now.words}</Text><Text style={styles.weekLabel}>{tr('верных ответов')}</Text></View>
+              <View style={styles.weekStat}><Text style={styles.weekNum}>≈{now.minutes}</Text><Text style={styles.weekLabel}>{tr('минут')}</Text></View>
+            </View>
+          </>
+        )}
         <Text style={styles.body}>
           {activity == null ? tr('Загрузка…') : tr('Занятия {0} {1} из 7, повторено и выучено {2} {3}.', now.days, plural(now.days, tr('день'), tr('дня'), tr('дней')), now.words, plural(now.words, tr('слово'), tr('слова'), tr('слов')))}
         </Text>
@@ -153,6 +179,16 @@ export default function ParentScreen({ student, topics, learned, streakInfo, exa
 }
 
 const styles = StyleSheet.create({
+  bars: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 110, paddingTop: 6 },
+  barCol: { flex: 1, alignItems: 'center', gap: 4 },
+  bar: { width: 18, borderRadius: 6, backgroundColor: colors.green },
+  barEmpty: { backgroundColor: colors.border },
+  barNum: { fontSize: 11, fontWeight: '700', color: colors.muted, minHeight: 14 },
+  barDay: { fontSize: 12, color: colors.muted },
+  weekStats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  weekStat: { flexGrow: 1, flexBasis: '45%', backgroundColor: colors.bg, borderRadius: radius.md, padding: 10 },
+  weekNum: { fontSize: 22, fontWeight: '900', color: colors.text },
+  weekLabel: { fontSize: 13, color: colors.muted },
   wrap: { padding: 20, gap: 14 },
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { fontSize: 16, fontWeight: '700', color: colors.green },
