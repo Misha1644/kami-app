@@ -1,5 +1,6 @@
 // «Фразы для школы»: темы-уроки + шпаргалка (фразы с озвучкой и «показать крупно» — можно показать учителю).
 // Уроки здесь — дополнительные: монеты, серия верных ответов и сундуки есть, огонёк дней не продлевается.
+import CoinBalance, { coinRow } from '../components/CoinBalance';
 import { useState } from 'react';
 import { ScrollView, View, Text, Pressable, Modal, StyleSheet } from 'react-native';
 import { CLASSROOM_TOPICS } from '../data/classroom';
@@ -22,7 +23,10 @@ export default function ClassroomScreen({ gloss, onStart, onBack }) {
       <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}>
         <Text style={styles.backText}>‹ {tr('Назад')}</Text>
       </Pressable>
-      <Text style={styles.h1}>🏫 {tr('Фразы для школы')}</Text>
+      <View style={coinRow}>
+        <Text style={[styles.h1, { flex: 1 }]}>🏫 {tr('Фразы для школы')}</Text>
+        <CoinBalance />
+      </View>
       <Text style={styles.small}>
         {tr('Самое нужное для урока и перемены. Это дополнительные занятия: дают монеты и сундуки, но огонёк не продлевают.')}
       </Text>

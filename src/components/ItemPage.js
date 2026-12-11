@@ -1,4 +1,5 @@
 // Страница предмета (из профиля): большая картинка, цена и когда вещь последний раз была в магазине.
+import CoinBalance from './CoinBalance';
 import { useEffect, useState } from 'react';
 import { Modal, ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -84,9 +85,12 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
   return (
     <Modal animationType="slide" visible onRequestClose={onClose}>
       <SafeAreaView style={styles.full}>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr('Назад')} onPress={onClose} hitSlop={8} style={styles.back}>
-          <Text style={styles.backText}>‹ {tr('Назад')}</Text>
-        </Pressable>
+        <View style={styles.topRow}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Назад')} onPress={onClose} hitSlop={8} style={styles.back}>
+            <Text style={styles.backText}>‹ {tr('Назад')}</Text>
+          </Pressable>
+          <CoinBalance />
+        </View>
         <ScrollView contentContainerStyle={styles.wrap}>
           <View style={[styles.artBox, rare && { backgroundColor: rare.bg, borderColor: rare.color, borderWidth: 2 }]}>{art}</View>
           <Text style={styles.kind}>{tr(KIND_NAME[item.kind] || '').toUpperCase()}</Text>
@@ -153,6 +157,7 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
 
 const styles = StyleSheet.create({
   full: { flex: 1, backgroundColor: colors.bg },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingRight: 16 },
   back: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, alignSelf: 'flex-start' },
   backText: { fontSize: 17, fontWeight: '700', color: colors.green },
   wrap: { padding: 20, paddingTop: 4, gap: 12, alignItems: 'stretch' },

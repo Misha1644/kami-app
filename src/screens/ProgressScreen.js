@@ -1,5 +1,6 @@
 // «Успехи» — для ученика и для родителя (вход в тот же аккаунт со своего телефона).
 // Бесплатно: серия, слова, цель дня. С Ками Плюс: предметы, активность за 2 недели, трудные слова.
+import CoinBalance, { coinRow } from '../components/CoinBalance';
 import { useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { Card, ProgressBar } from '../components/ui';
@@ -82,7 +83,10 @@ export default function ProgressScreen({
         </Pressable>
       )}
       <View>
-        <Text style={styles.h1}>{tr('Мои успехи')}</Text>
+        <View style={coinRow}>
+          <Text style={[styles.h1, { flex: 1 }]}>{tr('Мои успехи')}</Text>
+          <CoinBalance />
+        </View>
         <Text style={styles.small}>{student.nickname} · {student.grade}</Text>
       </View>
 

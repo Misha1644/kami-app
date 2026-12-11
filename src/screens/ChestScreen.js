@@ -2,6 +2,7 @@
 // на выигрыше под жёлтым указателем. Что выпало, решает сервер (open_chest) ДО прокрутки;
 // лента вокруг выигрыша — просто для красоты. Шансы — по ссылке «Шансы выпадения» внизу экрана
 // (их обязательно показывать: правила App Store / Google Play для случайных наград).
+import CoinBalance, { coinRow } from '../components/CoinBalance';
 import { rarityOf } from '../lib/rarity';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View, Text, StyleSheet, Animated, Easing } from 'react-native';
@@ -190,6 +191,7 @@ export default function ChestScreen({ type, left, shopItems = [], onOpen, onEqui
             {plural(remaining, tr('Остался'), tr('Осталось'), tr('Осталось'))} {remaining} {plural(remaining, tr('сундук'), tr('сундука'), tr('сундуков'))}
           </Text>
         </View>
+        <CoinBalance />
       </View>
 
       {/* Рулетка */}

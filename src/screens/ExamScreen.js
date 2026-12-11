@@ -1,4 +1,5 @@
 // «Контрольные»: отметить контрольную (предмет, темы, дата) — Ками составит план подготовки.
+import CoinBalance, { coinRow } from '../components/CoinBalance';
 import { useState } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { Button, Card } from '../components/ui';
@@ -71,7 +72,10 @@ export default function ExamScreen({ topics, exams, plan, kamiColor, onCreate, o
       <Pressable onPress={onBack} accessibilityRole="button" style={styles.back}>
         <Text style={styles.backText}>{tr('‹ Назад')}</Text>
       </Pressable>
-      <Text style={styles.h1}>{tr('Контрольные')}</Text>
+      <View style={coinRow}>
+        <Text style={[styles.h1, { flex: 1 }]}>{tr('Контрольные')}</Text>
+        <CoinBalance />
+      </View>
       <Text style={styles.small}>{tr('Отметь, когда контрольная и какие темы будут. Ками составит план: каждый день немного слов, а накануне — пробная контрольная с оценкой.')}</Text>
 
       {locked ? (

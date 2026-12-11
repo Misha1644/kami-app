@@ -1,4 +1,5 @@
 // «Все предметы»: каталог всех вещей магазина — по типам, с поиском, сортировкой и фильтрами.
+import CoinBalance from '../components/CoinBalance';
 import { useMemo, useState, useEffect } from 'react';
 import { Modal, ScrollView, View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -80,6 +81,7 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
   const [query, setQuery] = useState('');
   const [seen, setSeen] = useState({}); // { id: { last, times } }
   const [page, setPage] = useState(null);
+  const [showFilters, setShowFilters] = useState(false); // сортировка и фильтры свёрнуты, чтобы вещи были видны сразу
   useEffect(() => { loadItemsLastSeen().then(setSeen).catch(() => {}); }, []);
 
   const rot = shop.rotation || {};
@@ -94,7 +96,7 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
     () => shop.items.filter((i) => KINDS.some((k) => k.id === i.kind) && !i.id.endsWith('-off')),
     [shop.items],
   );
-  const filtersOn = kind !== 'all' || show !== 'all' || price !== 'any' || !!query.trim();
+  const filtersOn = kind !== 'all' || show !== 'all' || price !== 'any' || sort !== 'expensive' || !!query.trim();
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -116,7 +118,7 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
     return res.sort((a, b) => cmp(a, b) || a.sort - b.sort);
   }, [all, kind, sort, show, price, query, seen, shop.owned, plan?.plus]);
 
-  function reset() { setKind('all'); setShow('all'); setPrice('any'); setQuery(''); }
+  function reset() { setKind('all'); setShow('all'); setPrice('any'); setSort('expensive'); setQuery(''); }
 
   function art(i) {
     if (i.kind === 'avatar') return <UserAvatar value={i.value} size={56} kamiColor={kamiColor} />;
@@ -166,6 +168,7 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
           </Pressable>
           <Text style={styles.title}>{tr('Все предметы')}</Text>
           <Text style={styles.count}>{list.length}</Text>
+          <CoinBalance />
         </View>
         <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
           <TextInput
@@ -179,9 +182,25 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
             accessibilityLabel={tr('Найти по названию')}
           />
           <Chips label={tr('Тип')} items={KINDS} value={kind} onChange={setKind} />
-          <Chips label={tr('Сортировка')} items={SORTS} value={sort} onChange={setSort} />
-          <Chips label={tr('Показать')} items={SHOW} value={show} onChange={setShow} />
-          <Chips label={tr('Редкость')} items={PRICE} value={price} onChange={setPrice} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showFilters }}
+            onPress={() => setShowFilters((v) => !v)}
+            style={styles.filterBtn}
+          >
+            <Text style={styles.filterBtnText}>
+              {showFilters ? '▴ ' : '▾ '}{tr('Сортировка и фильтры')}
+              {(sort !== 'expensive' || show !== 'all' || price !== 'any') ? ` · ${[sort !== 'expensive', show !== 'all', price !== 'any'].filter(Boolean).length}` : ''}
+            </Text>
+            <Text style={styles.filterNow} numberOfLines={1}>{tr(SORTS.find((x) => x.id === sort).title)}</Text>
+          </Pressable>
+          {showFilters && (
+            <>
+              <Chips label={tr('Сортировка')} items={SORTS} value={sort} onChange={setSort} />
+              <Chips label={tr('Показать')} items={SHOW} value={show} onChange={setShow} />
+              <Chips label={tr('Редкость')} items={PRICE} value={price} onChange={setPrice} />
+            </>
+          )}
           {filtersOn && (
             <Pressable accessibilityRole="button" onPress={reset} style={styles.reset}>
               <Text style={styles.resetText}>{tr('Сбросить фильтры')}</Text>
@@ -224,7 +243,7 @@ const styles = StyleSheet.create({
   back: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   backText: { fontSize: 17, fontWeight: '700', color: colors.green },
   title: { flex: 1, fontSize: 20, fontWeight: '900', color: colors.text },
-  count: { fontSize: 15, fontWeight: '800', color: colors.muted, paddingHorizontal: 8 },
+  count: { fontSize: 15, fontWeight: '800', color: colors.muted, paddingHorizontal: 4 },
   wrap: { padding: 16, paddingTop: 4, gap: 14, paddingBottom: 40 },
   search: { minHeight: 46, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 14, fontSize: 16, color: colors.text },
   rowLabel: { fontSize: 13, fontWeight: '800', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.4 },
@@ -233,7 +252,10 @@ const styles = StyleSheet.create({
   chipOn: { borderColor: colors.green, backgroundColor: '#E3F5EC' },
   chipText: { fontSize: 14, fontWeight: '700', color: colors.text },
   chipTextOn: { color: colors.greenDark },
-  reset: { alignSelf: 'flex-start', paddingVertical: 10 },
+  filterBtn: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 14, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 2, borderColor: colors.border },
+  filterBtnText: { fontSize: 15, fontWeight: '800', color: colors.text },
+  filterNow: { flexShrink: 1, fontSize: 13, color: colors.muted },
+  reset: { alignSelf: 'flex-start', paddingVertical: 12 },
   resetText: { fontSize: 15, fontWeight: '800', color: colors.green },
   empty: { padding: 24, alignItems: 'center' },
   emptyText: { fontSize: 15, color: colors.muted, textAlign: 'center' },

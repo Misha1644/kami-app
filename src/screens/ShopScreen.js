@@ -141,7 +141,7 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
         <Text style={styles.h1}>{tr('Магазин')}</Text>
         <View style={styles.balance}>
           <Coin size={20} />
-          <Text style={styles.balanceText}>{student.coins}</Text>
+          <Text style={styles.balanceText}>{Number(student.coins).toLocaleString('ru-RU')}</Text>
         </View>
       </View>
       <Text style={styles.muted}>{tr('1 монета за каждое верное слово, +10 за выполненную цель дня.')}</Text>
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
   tag: { alignSelf: 'center', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   tagNew: { backgroundColor: '#F79009' },
   tagBack: { backgroundColor: '#1570EF' },
-  tagText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.8, color: '#FFFFFF' },
+  tagText: { fontSize: 11, fontWeight: '800', letterSpacing: 0.8, color: '#FFFFFF' },
   musicRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   musicBorder: { borderBottomWidth: 1, borderBottomColor: colors.track },
   listen: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: colors.green, alignItems: 'center', justifyContent: 'center' },
@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
   mythicCard: { borderColor: '#E879F9', borderWidth: 2, backgroundColor: '#FDF4FF' },
   legendCard: { borderColor: '#F5C443', borderWidth: 2, backgroundColor: '#FFFBEB' },
   leftDays: { fontSize: 11, fontWeight: '800', color: '#5B6470' },
-  legend: { fontSize: 10, fontWeight: '800', letterSpacing: 0.8, color: '#B54708' },
+  legend: { fontSize: 11, fontWeight: '800', letterSpacing: 0.8, color: '#B54708' },
   colorCardWorn: { borderColor: colors.green, borderWidth: 2 },
   worn: { fontSize: 14, fontWeight: '700', color: colors.green, paddingVertical: 10 },
   equip: { minHeight: 40, paddingHorizontal: 16, borderRadius: radius.sm, borderWidth: 1.5, borderColor: colors.green, alignItems: 'center', justifyContent: 'center' },

@@ -263,6 +263,15 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
     return () => stopSfx('spin');
   }, [item?.id]);
 
+  // Нажал во время кручения — сразу показать вещь (долгое кручение у редких можно пропустить).
+  function skipSpin() {
+    if (stage !== 'spin') return;
+    turnRaw.stopAnimation((v) => {
+      stopSfx('spin');
+      reveal(Math.ceil(v || 0));
+    });
+  }
+
   // Кручение на белом экране: быстро, потом всё медленнее и останавливается лицом к ребёнку.
   function spin() {
     setStage('spin');
@@ -367,12 +376,18 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
       }]}>
         <View style={styles.center}>
           {stage === 'spin' ? (
-            <View style={styles.stage} accessibilityLabel={tr('Открываем…')} accessibilityLiveRegion="polite">
+            <Pressable
+              style={styles.stage}
+              onPress={skipSpin}
+              accessibilityRole="button"
+              accessibilityLabel={tr('Открываем… Нажми, чтобы показать сразу')}
+              accessibilityLiveRegion="polite"
+            >
               {shadow}
               <Animated.View style={{ transform: [{ scale: pop }] }}>
                 <Spinner turn={turnMod} muted><ItemArt item={item} kamiColor={kamiColor} /></Spinner>
               </Animated.View>
-            </View>
+            </Pressable>
           ) : stage === 'drop' ? (
             <>
               <Text style={[styles.rarity, { color: lvl.color }]}>{tr(lvl.label)}</Text>

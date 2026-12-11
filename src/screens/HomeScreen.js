@@ -1,4 +1,5 @@
 // Главная: серия, монеты, цель дня и подготовка к следующему учебному дню по расписанию.
+import { fmtCoins } from '../components/CoinBalance';
 import { useState } from 'react';
 import { ScrollView, View, Text, Pressable, RefreshControl, StyleSheet, Modal } from 'react-native';
 import Kami from '../components/Kami';
@@ -278,7 +279,7 @@ export default function HomeScreen({
           )}
           <View style={[styles.chip, { backgroundColor: '#FBF1D6' }]}>
             <Coin size={16} />
-            <Text style={[styles.chipText, { color: '#7A5200' }]}>{student.coins}</Text>
+            <Text style={[styles.chipText, { color: '#7A5200' }]}>{fmtCoins(student.coins)}</Text>
           </View>
         </View>
       </View>

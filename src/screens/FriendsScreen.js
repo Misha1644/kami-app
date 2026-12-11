@@ -3,6 +3,7 @@
 //   • добавление — после проверки «для взрослых», друг должен подтвердить;
 //   • писать сообщения нельзя — только готовые реакции на испанском;
 //   • удалить или заблокировать — в один клик.
+import CoinBalance, { coinRow } from '../components/CoinBalance';
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import UserAvatar from '../components/UserAvatar';
@@ -86,7 +87,10 @@ export default function FriendsScreen({ student, onBack }) {
       <Pressable onPress={onBack} accessibilityRole="button" style={styles.back}>
         <Text style={styles.backText}>{tr('‹ Назад')}</Text>
       </Pressable>
-      <Text style={styles.h1}>{tr('Друзья')}</Text>
+      <View style={coinRow}>
+        <Text style={[styles.h1, { flex: 1 }]}>{tr('Друзья')}</Text>
+        <CoinBalance />
+      </View>
 
       {/* Мой код */}
       <Card style={styles.codeCard}>

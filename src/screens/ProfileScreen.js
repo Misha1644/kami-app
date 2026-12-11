@@ -1,4 +1,5 @@
 // Профиль: аватар, фон, цвет Ками, учёба, звук, напоминания, подписка и раздел для взрослых.
+import CoinBalance, { coinRow } from '../components/CoinBalance';
 import { useEffect, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, View, Text, Pressable, Switch, StyleSheet } from 'react-native';
 import Kami from '../components/Kami';
@@ -154,6 +155,7 @@ export default function ProfileScreen({
     >
       {/* Шапка */}
       <View style={styles.head}>
+        <View style={{ position: 'absolute', top: 0, right: 0 }}><CoinBalance /></View>
         <UserAvatar value={avatarValue} size={92} kamiColor={kamiColor} />
         <Text style={styles.h1}>{student.nickname}</Text>
         <View style={styles.headStats}>

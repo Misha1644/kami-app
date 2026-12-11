@@ -31,6 +31,7 @@ import { todayTask, isDoneToday, markDoneToday } from './src/lib/exams';
 import { TabIcon } from './src/components/TabIcons';
 import UserAvatar from './src/components/UserAvatar';
 import { parseBg, PatternLayer, GradientLayer } from './src/components/Background';
+import { CoinsContext } from './src/components/CoinBalance';
 import { loadPrefs, savePrefs, DEFAULT_PREFS } from './src/lib/prefs';
 import ScheduleScreen from './src/screens/ScheduleScreen';
 import ShopScreen from './src/screens/ShopScreen';
@@ -896,6 +897,7 @@ export default function App() {
   }
 
   return (
+    <CoinsContext.Provider value={student ? student.coins : null}>
     <KamiHatContext.Provider value={kamiHat}>
     <SafeAreaProvider>
       <SafeAreaView style={[styles.root, { backgroundColor: bg.color || colors.bg }]} edges={['top', 'bottom']}>
@@ -958,6 +960,7 @@ export default function App() {
       </SafeAreaView>
     </SafeAreaProvider>
     </KamiHatContext.Provider>
+    </CoinsContext.Provider>
   );
 }
 

@@ -1,5 +1,6 @@
 // Расписание: ученик вносит свои уроки по дням недели.
 // По нему главная показывает, к каким предметам готовиться на следующий учебный день.
+import CoinBalance, { coinRow } from '../components/CoinBalance';
 import { useState } from 'react';
 import { ScrollView, View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { Button, Card } from '../components/ui';
@@ -179,7 +180,10 @@ export default function ScheduleScreen({ topics = [], learned, currentTopics = {
 
   return (
     <ScrollView contentContainerStyle={styles.wrap}>
-      <Text style={styles.h1}>{tr('Расписание')}</Text>
+      <View style={coinRow}>
+        <Text style={[styles.h1, { flex: 1 }]}>{tr('Расписание')}</Text>
+        <CoinBalance />
+      </View>
       <Text style={styles.muted}>{tr('Внеси уроки — и Ками будет готовить тебя к завтрашним предметам.')}</Text>
       {(() => {
         // Понятный путь: пусто — как заполнять; всё заполнено — куда идти дальше.

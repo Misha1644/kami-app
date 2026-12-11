@@ -1,5 +1,6 @@
 // Все темы предмета: карта-тропинка (как в Tutto: мир на выбор в профиле, зимой поляна в снегу) или список.
 // Нажатие на тему — карточка с «Учить» и «Проходим сейчас в классе».
+import CoinBalance, { coinRow } from '../components/CoinBalance';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet, Animated, Easing, Modal, useWindowDimensions } from 'react-native';
 import MapScenery, { hashKey } from '../components/MapScenery';
@@ -29,7 +30,10 @@ export default function TopicsScreen({ subjectCode, topics, learned, currentId, 
       </Pressable>
       <View>
         <Text style={styles.small}>{tr('Темы предмета')}</Text>
-        <Text style={styles.h1}>{subj.es}</Text>
+        <View style={coinRow}>
+          <Text style={[styles.h1, { flex: 1 }]}>{subj.es}</Text>
+          <CoinBalance />
+        </View>
         <Text style={styles.small}>{tr('Отметь тему, которую сейчас проходите в классе, — Ками покажет её на главной.')}</Text>
       </View>
 

@@ -2,6 +2,7 @@
 // Неделя — с понедельника по воскресенье. За прошлую неделю: 1-е место — сундук со скинами, 2–3-е — сундук за урок.
 // Внизу — задания дня (как в Duolingo): три задания с монетами, за все три — сундук за урок.
 // Задания видны и тем, у кого друзья выключены.
+import CoinBalance, { coinRow } from '../components/CoinBalance';
 import { useEffect, useState } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import UserAvatar from '../components/UserAvatar';
@@ -125,7 +126,10 @@ export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends,
     return (
       <ScrollView contentContainerStyle={styles.wrap}>
         {onBack && <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}><Text style={styles.backText}>‹ {tr('Назад')}</Text></Pressable>}
-        <Text style={styles.h1}>🏆 {tr('Лига друзей')}</Text>
+        <View style={coinRow}>
+          <Text style={[styles.h1, { flex: 1 }]}>🏆 {tr('Лига друзей')}</Text>
+          <CoinBalance />
+        </View>
         <Text style={styles.small}>{tr('Друзья выключены в разделе «Для взрослых». Попроси родителей включить их.')}</Text>
         <Quests quests={quests} onClaim={onClaimQuest} />
       </ScrollView>
@@ -163,7 +167,10 @@ export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends,
     <ScrollView contentContainerStyle={styles.wrap}>
       {reveal && <RewardReveal item={reveal} intro="box" onClose={() => setReveal(null)} />}
       {onBack && <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}><Text style={styles.backText}>‹ {tr('Назад')}</Text></Pressable>}
-      <Text style={styles.h1}>🏆 {tr('Лига друзей')}</Text>
+      <View style={coinRow}>
+        <Text style={[styles.h1, { flex: 1 }]}>🏆 {tr('Лига друзей')}</Text>
+        <CoinBalance />
+      </View>
       <Text style={styles.small}>
         {tr('Кто за неделю даст больше верных ответов. До конца недели: {0} {1}.', left, plural(left, tr('день'), tr('дня'), tr('дней')))}
       </Text>
