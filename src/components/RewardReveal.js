@@ -64,7 +64,9 @@ const DEPTH_STEP = 1.5;
 const TURN_STEPS = Array.from({ length: 65 }, (_, i) => i / 16); // 0…4 оборота
 const sinOut = (mult) => TURN_STEPS.map((x) => Math.round(Math.sin(2 * Math.PI * x) * mult * 100) / 100);
 
-function Spinner({ turn, children }) {
+// muted — пока крутится, вещь серая (силуэт), чтобы было не понять, что выпало.
+// На iPhone фильтр умеет только яркость, поэтому силуэт: brightness(0) (чёрный) + прозрачность всего блока на белом = серый.
+function Spinner({ turn, children, muted }) {
   const rotateY = turn.interpolate({ inputRange: [0, 4], outputRange: ['0deg', '1440deg'] });
   const layers = [];
   for (let k = DEPTH_LAYERS; k >= 1; k -= 1) {
@@ -73,16 +75,17 @@ function Spinner({ turn, children }) {
       <Animated.View
         key={k}
         pointerEvents="none"
-        style={[styles.depth, { filter: k === DEPTH_LAYERS ? 'brightness(0.75)' : 'brightness(0.5)', transform: [{ perspective: 800 }, { translateX: dx }, { rotateY }] }]}
+        style={[styles.depth, { filter: muted ? 'brightness(0)' : k === DEPTH_LAYERS ? 'brightness(0.75)' : 'brightness(0.5)', transform: [{ perspective: 800 }, { translateX: dx }, { rotateY }] }]}
       >
         {children}
       </Animated.View>,
     );
   }
   return (
-    <View style={styles.spinner}>
+    // Весь силуэт — одним слоем полупрозрачного чёрного: на белом экране выходит ровный серый.
+    <View style={[styles.spinner, muted && { opacity: 0.4 }]} needsOffscreenAlphaCompositing={!!muted}>
       {layers}
-      <Animated.View style={{ transform: [{ perspective: 800 }, { rotateY }] }}>{children}</Animated.View>
+      <Animated.View style={[{ transform: [{ perspective: 800 }, { rotateY }] }, muted && { filter: 'brightness(0)' }]}>{children}</Animated.View>
     </View>
   );
 }
@@ -367,7 +370,7 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
             <View style={styles.stage} accessibilityLabel={tr('Открываем…')} accessibilityLiveRegion="polite">
               {shadow}
               <Animated.View style={{ transform: [{ scale: pop }] }}>
-                <Spinner turn={turnMod}><ItemArt item={item} kamiColor={kamiColor} /></Spinner>
+                <Spinner turn={turnMod} muted><ItemArt item={item} kamiColor={kamiColor} /></Spinner>
               </Animated.View>
             </View>
           ) : stage === 'drop' ? (
