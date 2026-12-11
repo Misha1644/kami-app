@@ -64,8 +64,7 @@ const DEPTH_STEP = 1.5;
 const TURN_STEPS = Array.from({ length: 65 }, (_, i) => i / 16); // 0…4 оборота
 const sinOut = (mult) => TURN_STEPS.map((x) => Math.round(Math.sin(2 * Math.PI * x) * mult * 100) / 100);
 
-// muted — пока крутится, вещь серая (силуэт), чтобы было не понять, что выпало.
-// На iPhone фильтр умеет только яркость, поэтому силуэт: brightness(0) (чёрный) + прозрачность всего блока на белом = серый.
+// muted — пока крутится: вещь показана серым силуэтом (SilhouetteArt), ребро чуть темнее.
 function Spinner({ turn, children, muted }) {
   const rotateY = turn.interpolate({ inputRange: [0, 4], outputRange: ['0deg', '1440deg'] });
   const layers = [];
@@ -75,7 +74,7 @@ function Spinner({ turn, children, muted }) {
       <Animated.View
         key={k}
         pointerEvents="none"
-        style={[styles.depth, { filter: muted ? 'brightness(0)' : k === DEPTH_LAYERS ? 'brightness(0.75)' : 'brightness(0.5)', transform: [{ perspective: 800 }, { translateX: dx }, { rotateY }] }]}
+        style={[styles.depth, { filter: muted ? 'brightness(0.8)' : k === DEPTH_LAYERS ? 'brightness(0.75)' : 'brightness(0.5)', transform: [{ perspective: 800 }, { translateX: dx }, { rotateY }] }]}
       >
         {children}
       </Animated.View>,
@@ -83,9 +82,9 @@ function Spinner({ turn, children, muted }) {
   }
   return (
     // Весь силуэт — одним слоем полупрозрачного чёрного: на белом экране выходит ровный серый.
-    <View style={[styles.spinner, muted && { opacity: 0.4 }]} needsOffscreenAlphaCompositing={!!muted}>
+    <View style={styles.spinner}>
       {layers}
-      <Animated.View style={[{ transform: [{ perspective: 800 }, { rotateY }] }, muted && { filter: 'brightness(0)' }]}>{children}</Animated.View>
+      <Animated.View style={[{ transform: [{ perspective: 800 }, { rotateY }] }, null]}>{children}</Animated.View>
     </View>
   );
 }
@@ -155,7 +154,23 @@ function CountUp({ to, style }) {
   return <Text style={style}>+{n}</Text>;
 }
 
-function ItemArt({ item, kamiColor }) {
+// Силуэт вещи, пока она крутится: форма видна, а что именно выпало — нет.
+const SIL = '#9AA0A8';
+const SIL_LIGHT = '#D3D7DC';
+function SilhouetteArt({ item }) {
+  if (item.kind === 'color') return <Kami size={150} silhouette={SIL} hat={null} />;
+  if (item.kind === 'hat') return <Kami size={150} silhouette={SIL} hat={item.value} />;
+  if (item.kind === 'avatar') {
+    const m = /^a:([a-z-]+)/.exec(item.value || '');
+    if (m) return <UserAvatar value={`a:${m[1]}~${SIL}~${SIL_LIGHT}`} size={130} />;
+    return <View style={[styles.silCircle]} />;
+  }
+  if (item.kind === 'world') return <View style={[styles.silRect, { width: 200, height: 136, borderRadius: 18 }]} />;
+  return <View style={[styles.silRect, { width: 170, height: 120, borderRadius: 14 }]} />;
+}
+
+function ItemArt({ item, kamiColor, silhouette }) {
+  if (silhouette && item.kind !== 'pack') return <SilhouetteArt item={item} />;
   // Набор: монеты (с отсчётом), заморозка и/или сундуки.
   if (item.kind === 'pack') {
     const many = [item.coins, item.freeze, item.chests].filter(Boolean).length > 1;
@@ -385,7 +400,7 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
             >
               {shadow}
               <Animated.View style={{ transform: [{ scale: pop }] }}>
-                <Spinner turn={turnMod} muted><ItemArt item={item} kamiColor={kamiColor} /></Spinner>
+                <Spinner turn={turnMod} muted><ItemArt item={item} kamiColor={kamiColor} silhouette /></Spinner>
               </Animated.View>
             </Pressable>
           ) : stage === 'drop' ? (
@@ -504,6 +519,8 @@ const styles = StyleSheet.create({
   packText: { fontSize: 40, fontWeight: '900', color: '#FDE68A', textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 0 },
   flash: { backgroundColor: '#FFFFFF' },
   tapHint: { fontSize: 20, fontWeight: '900', color: '#FFFFFF', marginTop: 8 },
+  silRect: { backgroundColor: SIL },
+  silCircle: { width: 130, height: 130, borderRadius: 65, backgroundColor: SIL },
   shadow: { position: 'absolute', bottom: 46, width: 150, height: 26, borderRadius: 75, backgroundColor: '#000000' },
   rarityOnColor: { textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0, fontSize: 17 },
   pedestal: { position: 'absolute', bottom: 34, width: 170, height: 34, borderRadius: 85, backgroundColor: 'rgba(255,255,255,0.18)' },

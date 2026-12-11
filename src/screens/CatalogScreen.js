@@ -124,7 +124,7 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
     if (i.kind === 'avatar') return <UserAvatar value={i.value} size={56} kamiColor={kamiColor} />;
     if (i.kind === 'bg') return <BgSwatch value={i.value} style={styles.bgArt} />;
     if (i.kind === 'hat') return <Kami size={70} color={kamiColor} hat={i.value} />;
-    if (i.kind === 'world') return <MapScenery width={84} height={56} points={[]} kind={i.value} dark={false} seed={7} preview />;
+    if (i.kind === 'world') return <View style={styles.worldArt}><MapScenery width={84} height={56} points={[]} kind={i.value} dark={false} seed={7} preview /></View>;
     return <Kami size={70} color={i.value} hat={null} />;
   }
 
@@ -264,6 +264,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   card: { width: '31.5%', backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, padding: 8, alignItems: 'center', gap: 4 },
   artBox: { height: 64, alignItems: 'center', justifyContent: 'center' },
+  worldArt: { width: 84, height: 56, borderRadius: 8, overflow: 'hidden' },
   bgArt: { width: 64, height: 48, borderRadius: 8, borderWidth: 1, borderColor: colors.border },
   cardTitle: { fontSize: 12, fontWeight: '800', color: colors.text, textAlign: 'center', minHeight: 30 },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },

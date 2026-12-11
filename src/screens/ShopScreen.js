@@ -216,7 +216,7 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
             <Chest type="skin" size={80} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.itemTitle}>{itemTitle(chest)}</Text>
-              <Text style={styles.small}>{tr('Только вещи: аватары, цвета, фоны. Вещи дороже 500 — с шансом 1,5%. Повторов не бывает.')}</Text>
+              <Text style={styles.small}>{tr('Только вещи — любые из приложения: Ками, аватары, фоны, головные уборы и миры. Вещи дороже 500 — с шансом 1,5%. Повторов не бывает.')}</Text>
             </View>
           </View>
           <View style={styles.chestRow}>

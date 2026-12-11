@@ -254,10 +254,26 @@ export const HATS = {
   },
 };
 
-export default function Kami({ size = 96, color = '#3DB37F', mood = 'happy', hat }) {
+// silhouette — цвет силуэта: Ками и шапка одним цветом, без деталей (пока вещь крутится в награде).
+export default function Kami({ size = 96, color = '#3DB37F', mood = 'happy', hat, silhouette }) {
   const worn = useContext(KamiHatContext);
   const hatValue = hat === undefined ? worn : hat;
   const height = (size * 90) / 120;
+  if (silhouette) {
+    const h = parseHat(hatValue);
+    const c = silhouette;
+    return (
+      <Svg width={size} height={height} viewBox="0 0 120 90" accessibilityLabel={tr('Хамелеон Ками')}>
+        <Path d="M34 58 C12 58 8 84 26 84 C38 84 38 70 28 70" fill="none" stroke={c} strokeWidth={9} strokeLinecap="round" />
+        <Ellipse cx={62} cy={52} rx={30} ry={21} fill={c} />
+        <Rect x={46} y={26} width={24} height={22} rx={6} fill={c} />
+        <Line x1={50} y1={70} x2={46} y2={82} stroke={c} strokeWidth={6} strokeLinecap="round" />
+        <Line x1={74} y1={70} x2={78} y2={82} stroke={c} strokeWidth={6} strokeLinecap="round" />
+        <Circle cx={92} cy={44} r={18} fill={c} />
+        {!!h && <G transform="translate(92 44) scale(0.15) translate(-730 -470)">{h.draw(c, c)}</G>}
+      </Svg>
+    );
+  }
   const skin = parseSkin(color);
   const pid = `kskin${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const base = skin ? skin.colors[0] : color;

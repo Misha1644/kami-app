@@ -2,7 +2,8 @@
 // на выигрыше под жёлтым указателем. Что выпало, решает сервер (open_chest) ДО прокрутки;
 // лента вокруг выигрыша — просто для красоты. Шансы — по ссылке «Шансы выпадения» внизу экрана
 // (их обязательно показывать: правила App Store / Google Play для случайных наград).
-import CoinBalance, { coinRow } from '../components/CoinBalance';
+import CoinBalance from '../components/CoinBalance';
+import { MapScenery } from '../components/MapScenery';
 import { rarityOf } from '../lib/rarity';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View, Text, StyleSheet, Animated, Easing } from 'react-native';
@@ -32,7 +33,7 @@ const INFO = {
 const BOOST_ODDS = 'Шансы сейчас: 86,5% — от 1 до 15 монет · 12% — вещь до 500 монет · 1,5% — редкая вещь дороже 500.';
 const BOOST_TITLE = { new: '🎁 Бонус новичка: шанс вещи 12% вместо 1%', back: '🎁 С возвращением! Шанс вещи 12% вместо 1%' };
 
-const KIND_RU = { avatar: 'Аватар', color: 'Цвет Ками', bg: 'Фон' };
+const KIND_RU = { avatar: 'Аватар', color: 'Цвет Ками', bg: 'Фон', hat: 'Головной убор', world: 'Мир' };
 const TILE = 100;      // ширина плитки
 const GAP = 8;
 const STEP = TILE + GAP;
@@ -77,7 +78,9 @@ function TileArt({ tile, big }) {
   }
   const it = tile.item;
   if (it.kind === 'avatar') return <UserAvatar value={it.value} size={56 * s} />;
-  if (it.kind === 'color') return <Kami size={64 * s} color={it.value} />;
+  if (it.kind === 'color') return <Kami size={64 * s} color={it.value} hat={null} />;
+  if (it.kind === 'hat') return <Kami size={64 * s} hat={it.value} />;
+  if (it.kind === 'world') return <View style={{ width: 72 * s, height: 46 * s, borderRadius: 8, overflow: 'hidden' }}><MapScenery width={72 * s} height={46 * s} points={[]} kind={it.value} dark={false} seed={7} preview /></View>;
   return <BgSwatch value={it.value} style={{ width: 72 * s, height: 46 * s, borderRadius: 8, borderWidth: 1, borderColor: colors.border }} />;
 }
 
@@ -109,7 +112,7 @@ export default function ChestScreen({ type, left, shopItems = [], onOpen, onEqui
   const winRef = useRef(null);
 
   // Пул вещей для ленты: всё, что можно выиграть (не подписка, не бесплатное).
-  const pool = shopItems.filter((i) => ['avatar', 'color', 'bg'].includes(i.kind) && i.price > 0 && !i.plus_only);
+  const pool = shopItems.filter((i) => ['avatar', 'color', 'bg', 'hat', 'world'].includes(i.kind) && i.price > 0 && !i.plus_only && !i.exclusive);
 
   // Пока не крутили — показываем ленту-превью.
   useEffect(() => {

@@ -42,7 +42,7 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
   const art = item.kind === 'avatar' ? <UserAvatar value={item.value} size={150} kamiColor={kamiColor} />
     : item.kind === 'bg' ? <BgSwatch value={item.value} style={styles.bg} />
     : item.kind === 'hat' ? <Kami size={200} color={kamiColor} hat={item.value} />
-    : item.kind === 'world' ? <MapScenery width={280} height={180} points={[]} kind={item.value} dark={false} seed={7} preview />
+    : item.kind === 'world' ? <View style={{ width: 280, height: 180, borderRadius: 16, overflow: 'hidden' }}><MapScenery width={280} height={180} points={[]} kind={item.value} dark={false} seed={7} preview /></View>
     : item.kind === 'music' ? <Text style={{ fontSize: 90 }}>🎵</Text>
     : <Kami size={200} color={item.value} hat={null} />;
 
