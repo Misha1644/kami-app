@@ -1503,3 +1503,6 @@ Hola, ¿qué tal?	Hola, ¿qué tal?	Hola, ¿qué tal?
 Что это значит?	What does this mean?	ماذا يعني هذا؟
 Напиши {0}:	Write {0}:	اكتب {0}:
 Как это по-валенсийски?	How do you say this in Valencian?	كيف تقول هذا بالفالنسية؟
+Хорошо, {0} минут без заданий «Скажи вслух»	OK, no speaking exercises for {0} minutes	حسنًا، لا تمارين «قلها بصوت عالٍ» لمدة {0} دقائق
+Хорошо, {0} минут без заданий со звуком	OK, no listening exercises for {0} minutes	حسنًا، لا تمارين استماع لمدة {0} دقائق
+Пока дам другие задания. Через {0} минут всё вернётся само.	You will get other exercises for now. Everything comes back by itself in {0} minutes.	سأعطيك تمارين أخرى الآن. وبعد {0} دقائق سيعود كل شيء تلقائيًا.

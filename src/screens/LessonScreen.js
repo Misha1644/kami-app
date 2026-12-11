@@ -158,10 +158,10 @@ function MuteSheet({ which, onClose }) {
           <Text style={styles.muteIcon}>{which === 'speak' ? '🔇' : '🎧'}</Text>
           <Text style={styles.muteTitle}>
             {which === 'speak'
-              ? tr('Упражнения на говорение отключены на {0} минут', MUTE_MIN)
-              : tr('Упражнения на слушание отключены на {0} минут', MUTE_MIN)}
+              ? tr('Хорошо, {0} минут без заданий «Скажи вслух»', MUTE_MIN)
+              : tr('Хорошо, {0} минут без заданий со звуком', MUTE_MIN)}
           </Text>
-          <Text style={styles.muteText}>{tr('Пока будут другие задания. Потом всё включится само.')}</Text>
+          <Text style={styles.muteText}>{tr('Пока дам другие задания. Через {0} минут всё вернётся само.', MUTE_MIN)}</Text>
           <Button title={tr('Продолжить')} onPress={onClose} />
         </View>
       </View>
