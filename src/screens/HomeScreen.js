@@ -26,7 +26,7 @@ const DAY_LETTERS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 export default function HomeScreen({
   savedLessons,
   topics, student, kamiColor, learned, streakInfo, wordsToday, goalBanner, schedule,
-  onStartTopic, onOpenTask, onOpenSchedule, onOpenChest, exams = [], examsDone = {}, onOpenExams, onStartExam, newCheers = [], cheerLabels = {}, onOpenFriends, refreshing, onRefresh,
+  onStartTopic, onOpenSchedule, onOpenChest, exams = [], examsDone = {}, onOpenExams, onStartExam, newCheers = [], cheerLabels = {}, onOpenFriends, refreshing, onRefresh,
   rewards, onOpenStreakRewards, onOpenDaily, onStartHoliday, onOpenClassroom, onOpenLeague, league,
   currentTopics, onOpenTopics, onOpenCurrentTopics, dueCount, onStartReview,
   dayPath, holidays = [], scenery = 'meadow', onOpenYearReview, level, quests, onClaimQuest, onOpenPlus, plusNag, onHidePlusNag, onBuyPlus,
@@ -604,7 +604,6 @@ export default function HomeScreen({
       {!exams.some((e) => daysUntil(e.exam_date) >= 0) && (
         <Text style={styles.link} onPress={onOpenExams} accessibilityRole="button">{tr('📝 Скоро контрольная? Подготовимся вместе')}</Text>
       )}
-      {!!onOpenTask && <Button title={tr('Разобрать задание')} variant="secondary" onPress={onOpenTask} />}
 
       <FactCard kamiColor={kamiColor} />
       {!!onOpenPlus && (

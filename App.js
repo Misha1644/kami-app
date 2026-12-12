@@ -9,7 +9,6 @@ import AuthScreen from './src/screens/AuthScreen';
 import StudentSetupScreen from './src/screens/StudentSetupScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import LessonScreen from './src/screens/LessonScreen';
-import TaskScreen from './src/screens/TaskScreen';
 import ProgressScreen from './src/screens/ProgressScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import ChestScreen from './src/screens/ChestScreen';
@@ -52,7 +51,7 @@ import {
   loadShop, buyItem, equipItem, openChest, myCheers, setFriendsEnabled, CHEERS,
   loadExams, createExam, deleteExam, saveExamScore, loadSchedule, saveScheduleDay, updateStudent, startTrial,
   completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadRewards, claimDailyReward, claimStreakReward, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, fixAnswer, loadLevel, markKnown, loadCurrentTopics, saveCurrentTopic,
-  updateGrade, loadDueWords, taskHelpAvailable,
+  updateGrade, loadDueWords,
 } from './src/lib/api';
 import { remindersSupported, remindersEnabled, rescheduleReminders, setRemindersEnabled, setReminderHolidays } from './src/lib/reminders';
 import { tr, setLang, getLang, uiLangFor, deviceLang } from './src/i18n';
@@ -85,7 +84,6 @@ export default function App() {
   const [lessonTopic, setLessonTopic] = useState(null);
 
   const [plan, setPlan] = useState({ plus: false, trialUsed: false });
-  const [showTask, setShowTask] = useState(false);
   const [showFriends, setShowFriends] = useState(false);
   const [exams, setExams] = useState([]);
   const [examsDone, setExamsDone] = useState({}); // { [examId]: true } — сегодня уже готовился
@@ -131,7 +129,6 @@ export default function App() {
     return () => sub.remove();
   }, []);
   const [showPrivacy, setShowPrivacy] = useState(false);
-  const [taskReady, setTaskReady] = useState(false); // подключён ли ИИ для разбора заданий
   const [dueWords, setDueWords] = useState([]);
   const [currentTopics, setCurrentTopics] = useState({}); // { [код предмета]: id темы, которую проходят сейчас }
   const [topicsFor, setTopicsFor] = useState(null); // код предмета для экрана «Все темы»
@@ -151,10 +148,6 @@ export default function App() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  // Кнопку «Разобрать задание» показываем, только если на сервере подключён ИИ.
-  useEffect(() => {
-    if (session) taskHelpAvailable().then(setTaskReady);
-  }, [session]);
   // Настройки этого устройства (озвучка, «скажи вслух», скорость голоса).
   useEffect(() => { loadPrefs().then(setPrefs); }, []);
   function onSavePrefs(p) {
@@ -561,7 +554,6 @@ export default function App() {
     setSchedule(EMPTY_SCHEDULE);
     setShop(null);
     setPlan({ plus: false, trialUsed: false });
-    setShowTask(false);
     setChestType(null);
     setRewards(null);
     setHolidays([]);
@@ -781,16 +773,6 @@ export default function App() {
     screen = <PrivacyScreen onBack={() => setShowPrivacy(false)} />;
   } else if (showPlus) {
     screen = <PlusScreen plan={plan} toBuy={plusToBuy} onBack={() => setShowPlus(false)} onStartTrial={onStartTrial} />;
-  } else if (showTask && taskReady) {
-    screen = (
-      <TaskScreen
-        student={student}
-        kamiColor={kamiColor}
-        plan={plan}
-        onOpenPlus={openPlus}
-        onBack={() => setShowTask(false)}
-      />
-    );
   } else if (topicsFor) {
     screen = (
       <TopicsScreen
@@ -910,7 +892,6 @@ export default function App() {
           goalBanner={goalBanner}
           schedule={schedule}
           onStartTopic={(id) => { setGoalBanner(''); setLessonTopic(id); }}
-          onOpenTask={taskReady ? () => setShowTask(true) : null}
           onOpenChest={setChestType}
           exams={exams}
           examsDone={examsDone}

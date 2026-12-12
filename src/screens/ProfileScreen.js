@@ -173,8 +173,8 @@ export default function ProfileScreen({
             <Text style={styles.plusTitle}>✨ {plan.plus && plan.source !== 'free_period' ? planLine : tr('Ками Плюс')}</Text>
             <Text style={styles.small}>
               {plan.source === 'free_period'
-                ? tr('Сейчас бесплатно для всех. Отчёты для родителей, разбор заданий, 8 цветов оформления — тарифы и подписка здесь.')
-                : plan.plus ? tr('Отчёты и разбор заданий открыты.') : plan.trialUsed ? tr('Отчёты об успехах и разбор заданий по фото.') : tr('Попробуй 3 дня бесплатно: отчёты и разбор заданий по фото.')}
+                ? tr('Сейчас бесплатно для всех. Отчёты для родителей, трудные слова, 8 цветов оформления — тарифы и подписка здесь.')
+                : plan.plus ? tr('Отчёты и трудные слова открыты.') : plan.trialUsed ? tr('Отчёты об успехах и трудные слова.') : tr('Попробуй 3 дня бесплатно: отчёты и трудные слова.')}
             </Text>
           </View>
           <Text style={styles.plusArrow}>›</Text>

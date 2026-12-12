@@ -20,8 +20,6 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleAllowMixedLocalizations": true,
-        "NSCameraUsageDescription": "Камера нужна, чтобы сфотографировать школьное задание и получить объяснение.",
-        "NSPhotoLibraryUsageDescription": "Доступ к фото нужен, чтобы выбрать снимок школьного задания.",
         "NSMicrophoneUsageDescription": "Микрофон нужен, чтобы записать, как ты произносишь испанские слова. Запись остаётся на телефоне."
       }
     },
@@ -33,7 +31,6 @@
         "backgroundColor": "#1F7A52"
       },
       "permissions": [
-        "CAMERA",
         "RECORD_AUDIO",
         "POST_NOTIFICATIONS"
       ],
@@ -50,14 +47,6 @@
         "expo-audio",
         {
           "microphonePermission": "Микрофон нужен, чтобы записать, как ты произносишь испанские слова. Запись остаётся на телефоне."
-        }
-      ],
-      [
-        "expo-image-picker",
-        {
-          "cameraPermission": "Камера нужна, чтобы сфотографировать школьное задание и получить объяснение.",
-          "photosPermission": "Доступ к фото нужен, чтобы выбрать снимок школьного задания.",
-          "microphonePermission": false
         }
       ],
       [

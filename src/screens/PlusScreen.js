@@ -1,5 +1,5 @@
 // «Ками Плюс» — подписка для родителей.
-// Бесплатно работают уроки. С Плюсом — отчёты об успехах и разбор заданий по фото.
+// Бесплатно работают уроки. С Плюсом — отчёты об успехах, трудные слова, цвета оформления.
 // Пробный период 3 дня (один раз на аккаунт). Оплата — через App Store / Google Play,
 // пока не подключена (PAYMENTS_ENABLED). Цены — предварительные, их легко поменять в PLANS.
 import { useEffect, useRef, useState } from 'react';
@@ -23,7 +23,6 @@ const BENEFITS = [
   { title: 'Активность по дням', free: '—', plus: '✓' },
   { title: 'Готовность по предметам', free: '—', plus: '✓' },
   { title: 'Трудные слова', free: '—', plus: '✓' },
-  { title: 'Разбор заданий по фото', free: '—', plus: '15 в день' },
   { title: 'Фиолетовый Ками', free: '—', plus: '✓' },
   { title: 'Цвета оформления', free: '3', plus: '8' },
   { title: 'Подарок при оформлении', free: '—', plus: '+500 монет' },
@@ -63,7 +62,7 @@ export default function PlusScreen({ plan, onBack, onStartTrial, toBuy }) {
       <View style={styles.hero}>
         <Kami size={130} color={KAMI_COLORS['color-plus']} />
         <Text style={styles.h1}>{tr('Ками Плюс')}</Text>
-        <Text style={styles.muted}>{tr('Больше помощи с заданиями и подробные отчёты для родителей.')}</Text>
+        <Text style={styles.muted}>{tr('Подробные отчёты для родителей и больше красок для ребёнка.')}</Text>
       </View>
 
       {plan.plus && (

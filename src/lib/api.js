@@ -281,28 +281,6 @@ export async function recordCustomAnswer(studentId, wordId, correct) {
   return data;
 }
 
-// ----- Разбор задания по фото или файлу -----
-
-const TASK_ERRORS = {
-  limit: 'На сегодня разборы закончились. С Ками Плюс — до 15 в день. Без Плюса разбор недоступен.',
-  not_configured: 'Разбор фото ещё не включён: нужно добавить ключ ИИ в Supabase.',
-  too_large: 'Файл слишком большой. Попробуй фото поменьше или PDF до 5 МБ.',
-  forbidden: 'Не удалось проверить аккаунт. Выйди и войди снова.',
-  ai_failed: 'Ками не смог прочитать задание. Попробуй ещё раз или сделай фото чётче.',
-  failed: 'Что-то пошло не так. Попробуй ещё раз.',
-  bad_request: 'Этот тип файла не подходит. Нужны фото (JPG, PNG) или PDF.',
-};
-
-// Возвращает { result: { original, meaning, keywords: [{es, tr}], phrase_es, phrase_tr, not_a_task }, left }.
-export async function explainTask(studentId, { mediaType, base64 }) {
-  const { data, error } = await supabase.functions.invoke('explain-task', {
-    body: { studentId, mediaType, data: base64 },
-  });
-  if (error) throw new Error(tr(TASK_ERRORS.failed));
-  if (data.error) throw new Error(tr(TASK_ERRORS[data.error] || TASK_ERRORS.failed));
-  return data;
-}
-
 // Урок пройден до конца — именно это засчитывает день в серию.
 // Открыть сундук: type = 'lesson' | 'skin'. Что выпало — решает сервер.
 export async function openChest(studentId, type) {
@@ -428,16 +406,6 @@ export async function loadDueWords(studentId) {
   return (data || []).filter((r) => r.words).map(({ words: w }) => ({
     id: w.id, es: w.es, ru: w.ru, en: w.en, ar: w.ar, teacher: w.teacher, lang: langFor(w.topics?.subject_code),
   }));
-}
-
-// Подключён ли ИИ для разбора заданий (без расхода лимита). Если нет — вкладку прячем.
-export async function taskHelpAvailable() {
-  try {
-    const { data, error } = await supabase.functions.invoke('explain-task', { body: { ping: true } });
-    return !error && !!data?.configured;
-  } catch (e) {
-    return false;
-  }
 }
 
 // Удаление аккаунта родителя вместе со всеми данными детей.
