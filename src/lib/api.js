@@ -508,6 +508,13 @@ export async function saveCurrentTopic(studentId, subjectCode, topicId) {
   if (error) throw new Error(tr('Не получилось сохранить тему. Проверь интернет.'));
 }
 
+// Профиль друга из лиги (или свой): ник, аватар, уровень, очки за неделю, вещи.
+export async function loadFriendProfile(studentId, otherId) {
+  const { data, error } = await supabase.rpc('friend_profile', { p_student: studentId, p_other: otherId });
+  if (error) throw new Error(error.message.includes('not friends') ? tr('Профиль видят только друзья.') : tr('Не получилось открыть профиль. Проверь интернет.'));
+  return data;
+}
+
 export async function loadLeague(studentId) {
   const { data, error } = await supabase.rpc('league_status', { p_student: studentId });
   if (error) return null;

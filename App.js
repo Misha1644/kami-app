@@ -48,7 +48,7 @@ import {
   getStudent, loadTopics, loadLearned, loadStreak, recordAnswer, loadWordsToday,
   loadShop, buyItem, equipItem, openChest, myCheers, setFriendsEnabled, CHEERS,
   loadExams, createExam, deleteExam, saveExamScore, loadSchedule, saveScheduleDay, updateStudent, startTrial,
-  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, buyPlusWithCoins, setActiveStudent, listStudents, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, fixAnswer, loadLevel, markKnown, loadCurrentTopics, saveCurrentTopic,
+  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, buyPlusWithCoins, setActiveStudent, listStudents, loadHolidays, addHoliday, deleteHoliday, loadLeague, loadFriendProfile, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, fixAnswer, loadLevel, markKnown, loadCurrentTopics, saveCurrentTopic,
   updateGrade, loadDueWords,
 } from './src/lib/api';
 import { remindersSupported, remindersEnabled, rescheduleReminders, setRemindersEnabled, setReminderHolidays } from './src/lib/reminders';
@@ -731,6 +731,7 @@ export default function App() {
         onClaim={claimLeague}
         onOpenFriends={() => { setShowLeague(false); setShowFriends(true); }}
         onBack={() => setShowLeague(false)}
+        onLoadProfile={(otherId) => loadFriendProfile(studentId, otherId)}
       />
     );
   } else if (showClassroom) {
@@ -815,6 +816,7 @@ export default function App() {
           onReload={() => loadLeague(studentId).then(setLeague)}
           onClaim={claimLeague}
           onOpenFriends={() => setShowFriends(true)}
+          onLoadProfile={(otherId) => loadFriendProfile(studentId, otherId)}
         />
       );
     } else if (tab === 'profile' && showProgress) {

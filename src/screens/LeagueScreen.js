@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import UserAvatar from '../components/UserAvatar';
 import RewardReveal from '../components/RewardReveal';
+import FriendProfile from '../components/FriendProfile';
 import { Button, ProgressBar } from '../components/ui';
 import { Coin } from '../components/icons';
 import Chest from '../components/Chest';
@@ -110,8 +111,9 @@ function daysLeft(endsAt) {
   return Math.max(0, Math.ceil(ms / 86400000));
 }
 
-export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends, onBack, quests, onReloadQuests, onClaimQuest }) {
+export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends, onBack, quests, onReloadQuests, onClaimQuest, onLoadProfile }) {
   const [busy, setBusy] = useState(false);
+  const [profileOf, setProfileOf] = useState(null); // открытый профиль друга (id)
   const [error, setError] = useState('');
   const [reveal, setReveal] = useState(null);
   useEffect(() => { onReload?.(); onReloadQuests?.(); }, []);
@@ -167,6 +169,7 @@ export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends,
   return (
     <ScrollView contentContainerStyle={styles.wrap}>
       {reveal && <RewardReveal item={reveal} intro="box" onClose={() => setReveal(null)} />}
+      {!!profileOf && !!onLoadProfile && <FriendProfile otherId={profileOf} load={onLoadProfile} onClose={() => setProfileOf(null)} />}
       {onBack && <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}><Text style={styles.backText}>‹ {tr('Назад')}</Text></Pressable>}
       <View style={coinRow}>
         <Text style={[styles.h1, { flex: 1 }]}>🏆 {tr('Лига друзей')}</Text>
@@ -192,7 +195,14 @@ export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends,
 
       <View style={styles.table}>
         {rows.map((r, i) => (
-          <View key={r.id} style={[styles.row, r.me && styles.rowMe, i < rows.length - 1 && styles.rowBorder]}>
+          <Pressable
+            key={r.id}
+            accessibilityRole="button"
+            accessibilityLabel={tr('Профиль: {0}', r.nickname || tr('Без имени'))}
+            disabled={!onLoadProfile}
+            onPress={() => setProfileOf(r.id)}
+            style={({ pressed }) => [styles.row, r.me && styles.rowMe, i < rows.length - 1 && styles.rowBorder, pressed && { opacity: 0.7 }]}
+          >
             <Text style={styles.place}>{r.place ? (MEDAL[r.place - 1] || r.place) : '·'}</Text>
             <UserAvatar value={r.avatar} size={40} kamiColor={r.kami_color} hat={r.hat_value || null} />
             <View style={{ flex: 1 }}>
@@ -203,7 +213,8 @@ export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends,
               {!r.place && <Text style={styles.tiny}>{tr('Ещё {0} до участия', MIN - r.score)}</Text>}
             </View>
             <Text style={styles.score}>{r.score}</Text>
-          </View>
+            {!!onLoadProfile && <Text style={styles.chev}>›</Text>}
+          </Pressable>
         ))}
       </View>
 
@@ -230,6 +241,7 @@ registerStyles(() => {
   h1: { fontSize: 26, fontWeight: '900', color: colors.text },
   small: { fontSize: 14, color: colors.muted, lineHeight: 20 },
   tiny: { fontSize: 12, color: colors.muted },
+  chev: { fontSize: 22, color: colors.muted, marginLeft: 2 },
   error: { fontSize: 14, color: colors.danger },
   prize: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: 2, borderColor: line('#F5C443'), backgroundColor: surf('#FFFBEB') },
   prizeIcon: { fontSize: 34 },
