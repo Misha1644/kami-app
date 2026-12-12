@@ -7,7 +7,7 @@
 //   Повышения честные: итоговая редкость капсулы зависит только от того, что в ней уже лежит.
 // intro='flash' — без капсулы, сразу вспышка (после рулетки сундука).
 // Всё на Animated без нативного драйвера — работает и в Snack (веб), и на телефоне.
-import { line, registerStyles, surf } from '../theme';
+import { colors, isDark, line, registerStyles, surf } from '../theme';
 import { useEffect, useRef, useState } from 'react';
 import { Modal, View, Text, StyleSheet, Animated, Easing, Pressable } from 'react-native';
 import Svg, { Path, Circle, Ellipse } from 'react-native-svg';
@@ -36,7 +36,7 @@ function tint(price = 0, exclusive, pack) {
   return { ray: '#6FA8FF', glow: '#D6E6FF', label: '' };
 }
 
-// Как в Brawl Stars: пока вещь крутится — белый экран; потом экран цвета редкости.
+// Как в Brawl Stars: пока вещь крутится — фон приложения (светлый или тёмный, как в оформлении); потом экран цвета редкости.
 // Чем реже вещь, тем дольше она крутится.
 const RARITY_SCREEN = {
   common: { bg: '#7B8794', ms: 1400 },
@@ -379,7 +379,7 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
     <Animated.View
       pointerEvents="none"
       style={[styles.shadow, {
-        opacity: colorIn.interpolate({ inputRange: [0, 1], outputRange: [0.22, 0.3] }),
+        opacity: colorIn.interpolate({ inputRange: [0, 1], outputRange: [isDark() ? 0.6 : 0.22, 0.3] }), // на тёмном фоне тень гуще, чтобы была видна
         transform: [{ scaleX: turnMod.interpolate({ inputRange: SHADOW_STEPS, outputRange: SHADOW_SCALE }) }],
       }]}
     />
@@ -388,7 +388,7 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
   return (
     <Modal transparent animationType="none" visible onRequestClose={onClose}>
       <Animated.View style={[styles.backdrop, { opacity: fade }, spinFirst && {
-        backgroundColor: colorIn.interpolate({ inputRange: [0, 1], outputRange: ['#FFFFFF', scr.bg] }),
+        backgroundColor: colorIn.interpolate({ inputRange: [0, 1], outputRange: [colors.bg, scr.bg] }),
       }]}>
         <View style={styles.center}>
           {stage === 'spin' ? (
