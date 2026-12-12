@@ -29,7 +29,7 @@ export default function HomeScreen({
   onStartTopic, onOpenTask, onOpenSchedule, onOpenChest, exams = [], examsDone = {}, onOpenExams, onStartExam, newCheers = [], cheerLabels = {}, onOpenFriends, refreshing, onRefresh,
   rewards, onOpenStreakRewards, onOpenDaily, onStartHoliday, onOpenClassroom, onOpenLeague, league,
   currentTopics, onOpenTopics, onOpenCurrentTopics, dueCount, onStartReview,
-  dayPath, holidays = [], scenery = 'meadow', onOpenYearReview, level, quests, onClaimQuest, onOpenPlus,
+  dayPath, holidays = [], scenery = 'meadow', onOpenYearReview, level, quests, onClaimQuest, onOpenPlus, plusNag, onHidePlusNag, onBuyPlus,
 }) {
   const [levelOpen, setLevelOpen] = useState(false);
   const next = nextSchoolDay();
@@ -255,6 +255,24 @@ export default function HomeScreen({
       contentContainerStyle={styles.wrap}
       refreshControl={<RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.green} />}
     >
+      {!!plusNag && (
+        <View style={styles.nag} accessibilityRole="summary">
+          <View style={styles.nagTop}>
+            <Text style={styles.nagTitle} numberOfLines={2}>✨ {plusNag.free ? tr('Ками Плюс сейчас бесплатно, но подписка не оформлена') : tr('Ками Плюс не подключён')}</Text>
+            <Pressable onPress={onHidePlusNag} accessibilityRole="button" accessibilityLabel={tr('Закрыть')} hitSlop={10} style={styles.nagClose}>
+              <Text style={styles.nagCloseText}>✕</Text>
+            </Pressable>
+          </View>
+          <View style={styles.nagBtns}>
+            <Pressable onPress={onOpenPlus} accessibilityRole="button" style={[styles.nagBtn, styles.nagBtnGhost]}>
+              <Text style={styles.nagBtnGhostText}>{tr('Подробнее')}</Text>
+            </Pressable>
+            <Pressable onPress={onBuyPlus} accessibilityRole="button" style={styles.nagBtn}>
+              <Text style={styles.nagBtnText}>{tr('Оформить')}</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
       <View style={styles.header}>
         <Text style={styles.hello} numberOfLines={1}>Hola, {student.nickname}!</Text>
         <View style={styles.chips}>
@@ -615,6 +633,16 @@ export default function HomeScreen({
 let styles;
 registerStyles(() => {
   styles = StyleSheet.create({
+  nag: { backgroundColor: surf('#F3ECFC'), borderColor: '#B07CE8', borderWidth: 1.5, borderRadius: 16, padding: 12, gap: 10 },
+  nagTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  nagTitle: { flex: 1, fontSize: 15, fontWeight: '800', color: ink('#4B2A8A') },
+  nagClose: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', marginTop: -6, marginRight: -6 },
+  nagCloseText: { fontSize: 16, fontWeight: '800', color: colors.muted },
+  nagBtns: { flexDirection: 'row', gap: 8 },
+  nagBtn: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#8B5CD6' },
+  nagBtnText: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
+  nagBtnGhost: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: '#B07CE8' },
+  nagBtnGhostText: { fontSize: 15, fontWeight: '800', color: ink('#6B3FB8') },
   plusLink: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   plusLinkText: { fontSize: 14, fontWeight: '800', color: ink('#6B3FB8') },
   lvBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center', padding: 24 },

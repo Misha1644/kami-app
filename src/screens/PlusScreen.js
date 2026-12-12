@@ -2,7 +2,7 @@
 // Бесплатно работают уроки. С Плюсом — отчёты об успехах и разбор заданий по фото.
 // Пробный период 3 дня (один раз на аккаунт). Оплата — через App Store / Google Play,
 // пока не подключена (PAYMENTS_ENABLED). Цены — предварительные, их легко поменять в PLANS.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ParentalGate from '../components/ParentalGate';
 import { PAYMENTS_ENABLED, TRIAL_DAYS } from '../config';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
@@ -29,7 +29,14 @@ const BENEFITS = [
   { title: 'Подарок при оформлении', free: '—', plus: '+500 монет' },
 ];
 
-export default function PlusScreen({ plan, onBack, onStartTrial }) {
+export default function PlusScreen({ plan, onBack, onStartTrial, toBuy }) {
+  const scrollRef = useRef(null);
+  // «Оформить» с плашки на главной — сразу к тарифам
+  useEffect(() => {
+    if (!toBuy) return undefined;
+    const t = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 350);
+    return () => clearTimeout(t);
+  }, [toBuy]);
   const [picked, setPicked] = useState('year');
   const [note, setNote] = useState('');
   const [gate, setGate] = useState(false);
@@ -48,7 +55,7 @@ export default function PlusScreen({ plan, onBack, onStartTrial }) {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.wrap}>
+    <ScrollView ref={scrollRef} contentContainerStyle={styles.wrap}>
       <Pressable onPress={onBack} accessibilityRole="button" style={styles.back}>
         <Text style={styles.backText}>{tr('‹ Назад')}</Text>
       </Pressable>

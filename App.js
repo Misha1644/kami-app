@@ -2,7 +2,7 @@
 // Порядок: вход родителя → профиль ученика → основное приложение с вкладками.
 // Прогресс, серия, монеты, покупки и расписание хранятся в Supabase.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, ActivityIndicator, useColorScheme } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ActivityIndicator, useColorScheme, AppState } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import AuthScreen from './src/screens/AuthScreen';
@@ -118,6 +118,18 @@ export default function App() {
   const scheme = useColorScheme();
   const themeKey = useRef('');
   const [showPlus, setShowPlus] = useState(false);
+  const [plusToBuy, setPlusToBuy] = useState(false);
+  // Плашка «Ками Плюс не подключён»: крестик прячет её до следующего входа в приложение
+  // (новый запуск или возврат из фона).
+  const [plusNagHidden, setPlusNagHidden] = useState(false);
+  useEffect(() => {
+    let prev = AppState.currentState;
+    const sub = AppState.addEventListener('change', (next) => {
+      if (prev && prev.match(/inactive|background/) && next === 'active') setPlusNagHidden(false);
+      prev = next;
+    });
+    return () => sub.remove();
+  }, []);
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [taskReady, setTaskReady] = useState(false); // подключён ли ИИ для разбора заданий
   const [dueWords, setDueWords] = useState([]);
@@ -149,7 +161,9 @@ export default function App() {
     setPrefs(p);
     savePrefs(p);
   }
-  const openPlus = PLUS_ENABLED || plan.plus ? () => setShowPlus(true) : null;
+  const openPlus = PLUS_ENABLED || plan.plus ? () => { setPlusToBuy(false); setShowPlus(true); } : null;
+  // Подписка не оформлена: нет Плюса или он только из общего бесплатного периода. Пробный период и подарок — считаются.
+  const plusNag = PLUS_ENABLED && !plusNagHidden && (!plan.plus || plan.source === 'free_period');
   const themeId = THEMES.find((t) => t.id === prefs.theme && (!t.plus || plan.plus)) ? prefs.theme : 'kami';
   const nextThemeKey = `${prefs.themeMode || 'system'}|${themeId}|${scheme}`;
   if (themeKey.current !== nextThemeKey) {
@@ -766,7 +780,7 @@ export default function App() {
   } else if (showPrivacy) {
     screen = <PrivacyScreen onBack={() => setShowPrivacy(false)} />;
   } else if (showPlus) {
-    screen = <PlusScreen plan={plan} onBack={() => setShowPlus(false)} onStartTrial={onStartTrial} />;
+    screen = <PlusScreen plan={plan} toBuy={plusToBuy} onBack={() => setShowPlus(false)} onStartTrial={onStartTrial} />;
   } else if (showTask && taskReady) {
     screen = (
       <TaskScreen
@@ -808,6 +822,9 @@ export default function App() {
           onBuy={onBuy}
           onEquip={onEquip}
           onOpenPlus={openPlus}
+          plusNag={plusNag ? { free: plan.source === 'free_period' } : null}
+          onHidePlusNag={() => setPlusNagHidden(true)}
+          onBuyPlus={() => { setPlusToBuy(true); setShowPlus(true); }}
           refreshing={refreshing}
           onRefresh={refresh}
           world={world}
