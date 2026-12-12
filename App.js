@@ -654,10 +654,11 @@ export default function App() {
       />
     );
     // Сундук за урок открывается поверх урока: после него урок покажет статистику, а не главную.
-    if (lessonChest) {
-      screen = (
-        <View style={{ flex: 1 }}>
-          {screen}
+    // Обёртка View — всегда (и без сундука): иначе React пересоздаёт урок, он теряет итоги и начинается заново.
+    screen = (
+      <View style={{ flex: 1 }}>
+        {screen}
+        {lessonChest && (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: bg.color || colors.bg }]}>
             <ChestScreen
               type="lesson"
@@ -669,9 +670,9 @@ export default function App() {
               onClose={() => { setLessonChest(false); const f = lessonChestAfter.current; lessonChestAfter.current = null; f?.(); }}
             />
           </View>
-        </View>
-      );
-    }
+        )}
+      </View>
+    );
   } else if (chestType) {
     screen = (
       <ChestScreen
