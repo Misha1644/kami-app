@@ -11,7 +11,7 @@ import { Button, ProgressBar } from '../components/ui';
 import { Coin } from '../components/icons';
 import Chest from '../components/Chest';
 import haptic from '../lib/haptics';
-import { colors, radius } from '../theme';
+import { colors, radius, line, registerStyles, surf } from '../theme';
 import { plural } from '../data/content';
 import { tr } from '../i18n';
 
@@ -220,7 +220,9 @@ export default function LeagueScreen({ league, onReload, onClaim, onOpenFriends,
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { padding: 20, gap: 14 },
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { fontSize: 16, fontWeight: '700', color: colors.green },
@@ -228,7 +230,7 @@ const styles = StyleSheet.create({
   small: { fontSize: 14, color: colors.muted, lineHeight: 20 },
   tiny: { fontSize: 12, color: colors.muted },
   error: { fontSize: 14, color: colors.danger },
-  prize: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: 2, borderColor: '#F5C443', backgroundColor: '#FFFBEB' },
+  prize: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: 2, borderColor: line('#F5C443'), backgroundColor: surf('#FFFBEB') },
   prizeIcon: { fontSize: 34 },
   prizeTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
   claim: { minHeight: 42, paddingHorizontal: 14, borderRadius: radius.sm, backgroundColor: '#F79009', alignItems: 'center', justifyContent: 'center' },
@@ -256,4 +258,5 @@ const styles = StyleSheet.create({
   questReward: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   questRewardText: { fontSize: 14, fontWeight: '800', color: colors.text },
   questBonus: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 16, backgroundColor: colors.track },
+});
 });

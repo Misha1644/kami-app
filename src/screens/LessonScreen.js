@@ -9,7 +9,7 @@ import { ScrollView, View, Text, TextInput, Pressable, StyleSheet, Modal } from 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Coin } from '../components/icons';
 import { Button, Card } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, ink, line, registerStyles, surf } from '../theme';
 import { plural } from '../data/content';
 import { kamiSays } from '../data/kami';
 import { teacherFor, KAMI_TEACHER, pickLine } from '../data/teachers';
@@ -569,7 +569,7 @@ export default function LessonScreen({ topics, topicId, review, test, kamiColor,
             <Text style={[styles.statHead, { backgroundColor: colors.orange }]}>{tr('ЛУЧШАЯ СЕРИЯ')}</Text>
             <Text style={styles.statValue}>🔥 {bestCombo}</Text>
           </View>
-          <View style={[styles.stat, { borderColor: '#F5B800' }]}>
+          <View style={[styles.stat, { borderColor: line('#F5B800') }]}>
             <Text style={[styles.statHead, { backgroundColor: '#F5B800' }]}>{tr('МОНЕТЫ')}</Text>
             <View style={styles.statRow}><Coin size={20} /><Text style={styles.statValue}>+{earned}</Text></View>
           </View>
@@ -1163,9 +1163,11 @@ function MatchRound({ start = 0, words, kamiColor, teacher, sfx, onDone, onClose
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   muteBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' },
-  muteSheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 36, gap: 12, alignItems: 'stretch' },
+  muteSheet: { backgroundColor: surf('#FFFFFF'), borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 36, gap: 12, alignItems: 'stretch' },
   muteIcon: { fontSize: 44, textAlign: 'center' },
   muteTitle: { fontSize: 20, fontWeight: '900', color: colors.text, textAlign: 'center' },
   wrap: { padding: 20, gap: 16, flexGrow: 1 },
@@ -1185,9 +1187,9 @@ const styles = StyleSheet.create({
   caps: { fontSize: 13, fontWeight: '700', color: colors.muted },
   wordRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   word: { fontSize: 28, fontWeight: '800', color: colors.text, flexShrink: 1 },
-  translationBox: { backgroundColor: '#FFF4CC', borderLeftWidth: 5, borderLeftColor: '#F5B800', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
-  translationLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 0.8, color: '#9A6B00', textTransform: 'uppercase' },
-  translation: { fontSize: 24, fontWeight: '800', color: '#1D2939' },
+  translationBox: { backgroundColor: surf('#FFF4CC'), borderLeftWidth: 5, borderLeftColor: line('#F5B800'), borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
+  translationLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 0.8, color: ink('#9A6B00'), textTransform: 'uppercase' },
+  translation: { fontSize: 24, fontWeight: '800', color: ink('#1D2939') },
   teacherBox: { backgroundColor: colors.bg, borderRadius: 12, padding: 12, gap: 4 },
   teacherLabel: { fontSize: 13, fontWeight: '700', color: colors.muted },
   teacher: { fontSize: 17, lineHeight: 26, color: colors.text },
@@ -1196,21 +1198,21 @@ const styles = StyleSheet.create({
   dashRow: { flexDirection: 'row', overflow: 'hidden', height: 2, gap: 3, marginTop: 1 },
   dash: { width: 5, height: 2, borderRadius: 1 },
   tapWordOn: { color: colors.greenDark },
-  tapPop: { position: 'absolute', bottom: '100%', left: -6, marginBottom: 8, minWidth: 90, maxWidth: 230, backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 2, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 8, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
+  tapPop: { position: 'absolute', bottom: '100%', left: -6, marginBottom: 8, minWidth: 90, maxWidth: 230, backgroundColor: surf('#FFFFFF'), borderRadius: 12, borderWidth: 2, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 8, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
   tapPopTr: { fontSize: 16, fontWeight: '800', color: colors.text },
-  tapPopTail: { position: 'absolute', bottom: -7, left: 14, width: 12, height: 12, backgroundColor: '#FFFFFF', borderRightWidth: 2, borderBottomWidth: 2, borderColor: colors.border, transform: [{ rotate: '45deg' }] },
+  tapPopTail: { position: 'absolute', bottom: -7, left: 14, width: 12, height: 12, backgroundColor: surf('#FFFFFF'), borderRightWidth: 2, borderBottomWidth: 2, borderColor: colors.border, transform: [{ rotate: '45deg' }] },
   tapHint: { fontSize: 12, color: colors.muted },
   speak: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.greenLight, alignItems: 'center', justifyContent: 'center' },
   speakText: { fontSize: 20 },
   speakPair: { flexDirection: 'row', gap: 8 },
-  slots: { minHeight: 64, flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 10, alignItems: 'center', borderBottomWidth: 2, borderColor: '#C9D0CB' },
+  slots: { minHeight: 64, flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 10, alignItems: 'center', borderBottomWidth: 2, borderColor: line('#C9D0CB') },
   slotsRight: { borderColor: colors.green, borderBottomWidth: 3 },
   slotsWrong: { borderColor: colors.danger, borderBottomWidth: 3 },
   bank: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
-  tile: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: radius.md, borderWidth: 1.5, borderBottomWidth: 3, borderColor: '#C9D0CB', backgroundColor: colors.card },
+  tile: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: radius.md, borderWidth: 1.5, borderBottomWidth: 3, borderColor: line('#C9D0CB'), backgroundColor: colors.card },
   tileRight: { backgroundColor: colors.greenBar, borderColor: colors.greenDark },
   tileWrong: { backgroundColor: '#D92D20', borderColor: '#912018' },
-  tileUsed: { backgroundColor: '#E9ECEA', borderColor: '#E9ECEA' },
+  tileUsed: { backgroundColor: surf('#E9ECEA'), borderColor: line('#E9ECEA') },
   tileText: { fontSize: 16, color: colors.text },
   mic: { alignSelf: 'center', minWidth: 200, minHeight: 64, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, borderRadius: 999, backgroundColor: colors.green },
   micOn: { backgroundColor: colors.danger },
@@ -1229,14 +1231,14 @@ const styles = StyleSheet.create({
   speedBtnOn: { backgroundColor: colors.green },
   speedText: { fontSize: 14, fontWeight: '800', color: colors.green },
   speedTextOn: { color: '#FFFFFF' },
-  fixTag: { alignSelf: 'flex-start', fontSize: 14, fontWeight: '800', color: '#B4501E', backgroundColor: '#FDEBDD', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, overflow: 'hidden' },
-  leagueBox: { alignSelf: 'stretch', backgroundColor: '#FFF6DB', borderRadius: radius.lg, paddingVertical: 10, paddingHorizontal: 14, gap: 2, alignItems: 'center' },
-  leagueTotal: { fontSize: 17, fontWeight: '900', color: '#8A5A00' },
-  leagueLine: { fontSize: 13, color: '#8A6A2A' },
+  fixTag: { alignSelf: 'flex-start', fontSize: 14, fontWeight: '800', color: ink('#B4501E'), backgroundColor: surf('#FDEBDD'), borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, overflow: 'hidden' },
+  leagueBox: { alignSelf: 'stretch', backgroundColor: surf('#FFF6DB'), borderRadius: radius.lg, paddingVertical: 10, paddingHorizontal: 14, gap: 2, alignItems: 'center' },
+  leagueTotal: { fontSize: 17, fontWeight: '900', color: ink('#8A5A00') },
+  leagueLine: { fontSize: 13, color: ink('#8A6A2A') },
   question: { fontSize: 18, fontWeight: '700', color: colors.text },
-  promptBox: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, paddingHorizontal: 16, paddingTop: 22, paddingBottom: 14 },
+  promptBox: { backgroundColor: surf('#FFFFFF'), borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, paddingHorizontal: 16, paddingTop: 22, paddingBottom: 14 },
   prompt: { fontSize: 22, fontWeight: '800', color: colors.text },
-  option: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4, borderColor: '#D0D5DD', backgroundColor: colors.card },
+  option: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4, borderColor: line('#D0D5DD'), backgroundColor: colors.card },
   optionPressed: { borderBottomWidth: 2, transform: [{ translateY: 2 }] },
   optionRight: { backgroundColor: colors.greenBar, borderColor: colors.greenDark },
   optionHint: { backgroundColor: colors.greenLight, borderColor: colors.green },
@@ -1245,10 +1247,10 @@ const styles = StyleSheet.create({
   optionTextOn: { color: '#FFFFFF', fontWeight: '800' },
   optionTextHint: { color: colors.greenDark, fontWeight: '800' },
   optionMark: { fontSize: 20, fontWeight: '900', color: '#FFFFFF', marginLeft: 8 },
-  inputAlmost: { borderColor: '#F79009', borderWidth: 3, backgroundColor: '#FFFAEB' },
+  inputAlmost: { borderColor: line('#F79009'), borderWidth: 3, backgroundColor: surf('#FFFAEB') },
   inputRight: { borderColor: colors.green, borderWidth: 3, backgroundColor: colors.greenLight, color: colors.greenDark, fontWeight: '800' },
   inputWrong: { borderColor: colors.danger, borderWidth: 3, backgroundColor: colors.dangerLight, color: colors.danger, fontWeight: '800', textDecorationLine: 'line-through' },
-  input: { minHeight: 52, borderWidth: 2, borderColor: '#C9D0CB', borderRadius: radius.md, paddingHorizontal: 14, fontSize: 18, backgroundColor: colors.card, color: colors.text },
+  input: { minHeight: 52, borderWidth: 2, borderColor: line('#C9D0CB'), borderRadius: radius.md, paddingHorizontal: 14, fontSize: 18, backgroundColor: colors.card, color: colors.text },
   note: { fontSize: 14, fontWeight: '700', color: colors.greenDark },
   resumeBar: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.md, backgroundColor: colors.greenLight },
   spokenOn: { color: colors.green },
@@ -1263,8 +1265,8 @@ const styles = StyleSheet.create({
   notaCard: { alignItems: 'center', gap: 2, padding: 16, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignSelf: 'stretch' },
   notaValue: { fontSize: 44, fontWeight: '800', color: colors.text },
   notaLabel: { fontSize: 16, fontWeight: '800', color: colors.greenDark, textTransform: 'uppercase', letterSpacing: 1 },
-  chestGift: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.lg, borderWidth: 2, borderColor: '#D9A92B', backgroundColor: '#FFFBEB' },
-  chestTitle: { fontSize: 18, fontWeight: '800', color: '#7A5200' },
+  chestGift: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.lg, borderWidth: 2, borderColor: line('#D9A92B'), backgroundColor: surf('#FFFBEB') },
+  chestTitle: { fontSize: 18, fontWeight: '800', color: ink('#7A5200') },
   capsRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   helloRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   helloBubble: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 2 },
@@ -1272,15 +1274,16 @@ const styles = StyleSheet.create({
   kamiText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.text },
   h1: { fontSize: 24, fontWeight: '800', color: colors.text },
   mutedCenter: { fontSize: 15, color: colors.muted, textAlign: 'center' },
-  earned: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FBF1D6', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999 },
-  earnedText: { fontSize: 18, fontWeight: '800', color: '#7A5200' },
+  earned: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: surf('#FBF1D6'), paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999 },
+  earnedText: { fontSize: 18, fontWeight: '800', color: ink('#7A5200') },
   matchCols: { flexDirection: 'row', gap: 10 },
   matchCol: { flex: 1, gap: 10 },
-  matchItem: { minHeight: 56, justifyContent: 'center', paddingHorizontal: 10, borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4, borderColor: '#D0D5DD', backgroundColor: colors.card },
-  matchSelected: { borderWidth: 2, borderColor: '#1570EF', backgroundColor: '#EFF8FF' },
+  matchItem: { minHeight: 56, justifyContent: 'center', paddingHorizontal: 10, borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4, borderColor: line('#D0D5DD'), backgroundColor: colors.card },
+  matchSelected: { borderWidth: 2, borderColor: '#1570EF', backgroundColor: surf('#EFF8FF') },
   matchWrong: { borderWidth: 2, borderColor: '#912018', backgroundColor: '#D92D20' },
   matchJust: { borderWidth: 2, borderColor: colors.greenDark, backgroundColor: colors.greenBar },
   matchDone: { opacity: 0.35, borderColor: colors.green },
   matchText: { fontSize: 15, color: colors.text },
   matchDoneText: { color: colors.greenDark },
+});
 });

@@ -4,13 +4,10 @@ import { useEffect, useRef } from 'react';
 import { View, Text, Pressable, StyleSheet, Animated, Easing } from 'react-native';
 import { createAudioPlayer } from 'expo-audio';
 import { tr } from '../i18n';
-import { colors } from '../theme';
+import { colors, ink, line, registerStyles, surf } from '../theme';
 
 // Фирменные цвета Ками (не чужие).
-const GREEN = colors.green;
-const GREEN_DARK = colors.greenDark;
-const BAR = colors.greenBar;
-const ORANGE = colors.orange;
+// цвета берём из темы при каждом рисовании (оформление может меняться)
 const RED = '#D92D20';
 
 // ---------- звуки ответов ----------
@@ -57,7 +54,7 @@ export function LessonProgress({ value, combo = 0 }) {
   return (
     <View style={{ flex: 1, gap: 2 }}>
       <View style={styles.track}>
-        <Animated.View style={[styles.fill, { width, backgroundColor: hot ? ORANGE : BAR }]}>
+        <Animated.View style={[styles.fill, { width, backgroundColor: hot ? colors.orange : colors.greenBar }]}>
           <View style={styles.shine} />
         </Animated.View>
       </View>
@@ -168,19 +165,19 @@ export function FeedbackSheet({ ok, title, lines = [], extra, onNext }) {
       accessibilityLiveRegion="polite"
     >
       <View style={styles.sheetHead}>
-        <Animated.View style={[styles.badge, { backgroundColor: ok ? GREEN : RED, transform: [{ scale: icon }] }]}>
+        <Animated.View style={[styles.badge, { backgroundColor: ok ? colors.green : RED, transform: [{ scale: icon }] }]}>
           <Text style={styles.badgeText}>{ok ? '✓' : '✕'}</Text>
         </Animated.View>
-        <Text style={[styles.sheetTitle, { color: ok ? GREEN_DARK : colors.danger }]}>{title}</Text>
+        <Text style={[styles.sheetTitle, { color: ok ? colors.greenDark : colors.danger }]}>{title}</Text>
         {extra}
       </View>
       {lines.filter(Boolean).map((l, i) => (
-        <Text key={i} style={[styles.sheetLine, { color: ok ? GREEN_DARK : colors.danger }]}>{l}</Text>
+        <Text key={i} style={[styles.sheetLine, { color: ok ? colors.greenDark : colors.danger }]}>{l}</Text>
       ))}
       <Pressable
         accessibilityRole="button"
         onPress={onNext}
-        style={({ pressed }) => [styles.next, { backgroundColor: ok ? GREEN : RED, borderBottomColor: ok ? GREEN_DARK : colors.danger }, pressed && styles.nextPressed]}
+        style={({ pressed }) => [styles.next, { backgroundColor: ok ? colors.green : RED, borderBottomColor: ok ? colors.greenDark : colors.danger }, pressed && styles.nextPressed]}
       >
         <Text style={styles.nextText}>{tr('ДАЛЬШЕ')}</Text>
       </Pressable>
@@ -188,23 +185,25 @@ export function FeedbackSheet({ ok, title, lines = [], extra, onNext }) {
   );
 }
 
-const styles = StyleSheet.create({
-  track: { height: 16, borderRadius: 8, backgroundColor: '#E5E5E5', overflow: 'hidden' },
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
+  track: { height: 16, borderRadius: 8, backgroundColor: surf('#E5E5E5'), overflow: 'hidden' },
   fill: { height: 16, borderRadius: 8, minWidth: 16 },
   shine: { position: 'absolute', top: 3, left: 8, right: 8, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)' },
-  combo: { alignSelf: 'flex-start', fontSize: 12, fontWeight: '900', color: ORANGE },
-  almost: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: '#FFFAEB', borderWidth: 2, borderColor: '#F79009' },
+  combo: { alignSelf: 'flex-start', fontSize: 12, fontWeight: '900', color: colors.orange },
+  almost: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: surf('#FFFAEB'), borderWidth: 2, borderColor: line('#F79009') },
   almostIcon: { fontSize: 26 },
-  almostTitle: { fontSize: 17, fontWeight: '900', color: '#B54708' },
-  almostText: { fontSize: 14, color: '#93370D' },
+  almostTitle: { fontSize: 17, fontWeight: '900', color: ink('#B54708') },
+  almostText: { fontSize: 14, color: ink('#93370D') },
   comboLayer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  comboCard: { alignItems: 'center', gap: 4, paddingVertical: 18, paddingHorizontal: 28, borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 3, borderColor: ORANGE, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+  comboCard: { alignItems: 'center', gap: 4, paddingVertical: 18, paddingHorizontal: 28, borderRadius: 24, backgroundColor: surf('#FFFFFF'), borderWidth: 3, borderColor: colors.orange, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
   comboFire: { fontSize: 54 },
-  comboBig: { fontSize: 30, fontWeight: '900', color: ORANGE },
+  comboBig: { fontSize: 30, fontWeight: '900', color: colors.orange },
   comboCheer: { fontSize: 18, fontWeight: '800', color: colors.text },
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 28, gap: 8, borderTopLeftRadius: 18, borderTopRightRadius: 18 },
-  sheetOk: { backgroundColor: colors.greenLight, borderTopWidth: 2, borderColor: '#BFE3CE' },
-  sheetBad: { backgroundColor: colors.dangerLight, borderTopWidth: 2, borderColor: '#F7C1BB' },
+  sheetOk: { backgroundColor: colors.greenLight, borderTopWidth: 2, borderColor: line('#BFE3CE') },
+  sheetBad: { backgroundColor: colors.dangerLight, borderTopWidth: 2, borderColor: line('#F7C1BB') },
   sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   badge: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   badgeText: { color: '#FFFFFF', fontSize: 20, fontWeight: '900' },
@@ -213,4 +212,5 @@ const styles = StyleSheet.create({
   next: { marginTop: 8, minHeight: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4 },
   nextPressed: { borderBottomWidth: 0, transform: [{ translateY: 4 }] },
   nextText: { color: '#FFFFFF', fontSize: 17, fontWeight: '900', letterSpacing: 1 },
+});
 });

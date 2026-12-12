@@ -10,7 +10,7 @@ import Kami from '../components/Kami';
 import { MapScenery, WORLDS } from '../components/MapScenery';
 import { Coin, Snowflake } from '../components/icons';
 import { Card } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, ink, line, registerStyles, surf } from '../theme';
 import { tr, itemTitle } from '../i18n';
 import { plural } from '../data/content';
 import CatalogScreen from './CatalogScreen';
@@ -395,7 +395,7 @@ function RarityLabel({ price, left }) {
 function LeftDays({ left }) {
   if (!left) return null;
   return (
-    <Text style={[styles.leftDays, left === 1 && { color: '#C2410C' }]}>
+    <Text style={[styles.leftDays, left === 1 && { color: ink('#C2410C') }]}>
       {left === 1 ? tr('Последний день') : tr('Ещё {0} {1}', left, plural(left, tr('день'), tr('дня'), tr('дней')))}
     </Text>
   );
@@ -458,7 +458,9 @@ function PriceButton({ price, onPress, disabled }) {
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   allBtn: { alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 999, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.card },
   allBtnText: { fontSize: 14, fontWeight: '800', color: colors.text },
   wrap: { padding: 20, gap: 14 },
@@ -469,27 +471,27 @@ const styles = StyleSheet.create({
   small: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   ok: { fontSize: 14, color: colors.greenDark, fontWeight: '700' },
   error: { fontSize: 14, color: colors.danger },
-  balance: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FBF1D6', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999 },
-  balanceText: { fontSize: 17, fontWeight: '800', color: '#7A5200' },
+  balance: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: surf('#FBF1D6'), paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999 },
+  balanceText: { fontSize: 17, fontWeight: '800', color: ink('#7A5200') },
   freezeCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  freezeIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#E6F0FB', alignItems: 'center', justifyContent: 'center' },
+  freezeIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: surf('#E6F0FB'), alignItems: 'center', justifyContent: 'center' },
   itemTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   colorCard: { width: '48%', alignItems: 'center', gap: 8, padding: 12 },
   bgPreview: { width: 88, height: 64, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  chestCard: { gap: 10, borderColor: '#B07CE8', borderWidth: 2, backgroundColor: '#F7F2FD' },
+  chestCard: { gap: 10, borderColor: '#B07CE8', borderWidth: 2, backgroundColor: surf('#F7F2FD') },
   chestRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
   vitrine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 },
   vitrineTitle: { fontSize: 20, fontWeight: '800', color: colors.text },
   countdown: { fontSize: 13, fontWeight: '700', color: colors.orangeText },
-  featured: { gap: 10, borderColor: '#F5C443', borderWidth: 2, backgroundColor: '#FFFBEB' },
+  featured: { gap: 10, borderColor: line('#F5C443'), borderWidth: 2, backgroundColor: surf('#FFFBEB') },
   featuredHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  featuredLabel: { fontSize: 13, fontWeight: '800', letterSpacing: 1, color: '#B54708' },
+  featuredLabel: { fontSize: 13, fontWeight: '800', letterSpacing: 1, color: ink('#B54708') },
   featuredRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   featuredTitle: { fontSize: 20, fontWeight: '800', color: colors.text },
   tagSlot: { height: 34, alignItems: 'center', gap: 2 },
   tagInline: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  tagAway: { fontSize: 11, fontWeight: '700', color: '#1570EF' },
+  tagAway: { fontSize: 11, fontWeight: '700', color: ink('#1570EF') },
   tag: { alignSelf: 'center', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   tagNew: { backgroundColor: '#F79009' },
   tagBack: { backgroundColor: '#1570EF' },
@@ -499,10 +501,10 @@ const styles = StyleSheet.create({
   listen: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: colors.green, alignItems: 'center', justifyContent: 'center' },
   listenOn: { backgroundColor: colors.green },
   listenText: { fontSize: 16, fontWeight: '800', color: colors.green },
-  mythicCard: { borderColor: '#E879F9', borderWidth: 2, backgroundColor: '#FDF4FF' },
-  legendCard: { borderColor: '#F5C443', borderWidth: 2, backgroundColor: '#FFFBEB' },
-  leftDays: { fontSize: 11, fontWeight: '800', color: '#5B6470' },
-  legend: { fontSize: 11, fontWeight: '800', letterSpacing: 0.8, color: '#B54708' },
+  mythicCard: { borderColor: line('#E879F9'), borderWidth: 2, backgroundColor: surf('#FDF4FF') },
+  legendCard: { borderColor: line('#F5C443'), borderWidth: 2, backgroundColor: surf('#FFFBEB') },
+  leftDays: { fontSize: 11, fontWeight: '800', color: ink('#5B6470') },
+  legend: { fontSize: 11, fontWeight: '800', letterSpacing: 0.8, color: ink('#B54708') },
   colorCardWorn: { borderColor: colors.green, borderWidth: 2 },
   worn: { fontSize: 14, fontWeight: '700', color: colors.green, paddingVertical: 10 },
   equip: { minHeight: 40, paddingHorizontal: 16, borderRadius: radius.sm, borderWidth: 1.5, borderColor: colors.green, alignItems: 'center', justifyContent: 'center' },
@@ -510,9 +512,10 @@ const styles = StyleSheet.create({
   paid: { flexDirection: 'row', alignItems: 'center', gap: 3, opacity: 0.75 },
   paidText: { fontSize: 13, fontWeight: '700', color: colors.muted },
   equipText: { fontSize: 14, fontWeight: '700', color: colors.green },
-  plusLock: { minHeight: 40, paddingHorizontal: 12, borderRadius: radius.sm, backgroundColor: '#F3ECFC', alignItems: 'center', justifyContent: 'center' },
-  plusLockText: { fontSize: 13, fontWeight: '700', color: '#6B3FB8' },
+  plusLock: { minHeight: 40, paddingHorizontal: 12, borderRadius: radius.sm, backgroundColor: surf('#F3ECFC'), alignItems: 'center', justifyContent: 'center' },
+  plusLockText: { fontSize: 13, fontWeight: '700', color: ink('#6B3FB8') },
   price: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: radius.sm, backgroundColor: colors.green },
   priceText: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
   worldPic: { width: 112, height: 76, borderRadius: 12, overflow: 'hidden' },
+});
 });

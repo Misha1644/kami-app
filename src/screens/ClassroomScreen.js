@@ -6,7 +6,7 @@ import { ScrollView, View, Text, Pressable, Modal, StyleSheet } from 'react-nati
 import { CLASSROOM_TOPICS } from '../data/classroom';
 import { speak } from '../lib/speech';
 import { Button } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, registerStyles, surf } from '../theme';
 import { tr, getLang } from '../i18n';
 
 function title(t) {
@@ -84,7 +84,9 @@ export default function ClassroomScreen({ gloss, onStart, onBack }) {
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { padding: 20, gap: 14 },
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { fontSize: 16, fontWeight: '700', color: colors.green },
@@ -99,8 +101,9 @@ const styles = StyleSheet.create({
   sound: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.greenLight, alignItems: 'center', justifyContent: 'center' },
   soundText: { fontSize: 20 },
   es: { fontSize: 17, fontWeight: '800', color: colors.text },
-  bigWrap: { flex: 1, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', padding: 28, gap: 20 },
+  bigWrap: { flex: 1, backgroundColor: surf('#FFFFFF'), alignItems: 'center', justifyContent: 'center', padding: 28, gap: 20 },
   bigEs: { fontSize: 44, fontWeight: '900', color: colors.text, textAlign: 'center' },
   bigRu: { fontSize: 22, color: colors.muted, textAlign: 'center' },
   bigSound: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.greenLight, alignItems: 'center', justifyContent: 'center' },
+});
 });

@@ -9,7 +9,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import Kami from '../components/Kami';
 import { kamiSays } from '../data/kami';
 import { Button, Card } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, ink, line, registerStyles, surf } from '../theme';
 import { explainTask } from '../lib/api';
 import { tr } from '../i18n';
 
@@ -194,17 +194,19 @@ export default function TaskScreen({ student, kamiColor, plan, onOpenPlus, onBac
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { fontSize: 16, fontWeight: '700', color: colors.green },
-  locked: { gap: 6, padding: 16, borderRadius: 16, borderWidth: 1.5, borderColor: '#D9C8F5', backgroundColor: '#F7F2FD' },
+  locked: { gap: 6, padding: 16, borderRadius: 16, borderWidth: 1.5, borderColor: line('#D9C8F5'), backgroundColor: surf('#F7F2FD') },
   lockTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
-  lockCta: { fontSize: 14, fontWeight: '800', color: '#6B3FB8' },
+  lockCta: { fontSize: 14, fontWeight: '800', color: ink('#6B3FB8') },
   wrap: { padding: 20, gap: 14 },
   h1: { fontSize: 22, fontWeight: '800', color: colors.text },
   row: { flexDirection: 'row', gap: 10 },
-  paper: { backgroundColor: '#FFFDF6', borderColor: '#E4DCC4', borderWidth: 1, borderRadius: radius.md, padding: 10, alignItems: 'center' },
-  paperNote: { backgroundColor: '#FFFDF6', borderColor: '#E4DCC4', borderWidth: 1, borderRadius: radius.md, padding: 14, gap: 6 },
+  paper: { backgroundColor: surf('#FFFDF6'), borderColor: line('#E4DCC4'), borderWidth: 1, borderRadius: radius.md, padding: 10, alignItems: 'center' },
+  paperNote: { backgroundColor: surf('#FFFDF6'), borderColor: line('#E4DCC4'), borderWidth: 1, borderRadius: radius.md, padding: 14, gap: 6 },
   image: { width: '100%', height: 220 },
   paperText: { fontSize: 15, lineHeight: 22, color: colors.text, fontFamily: Platform.OS === 'ios' ? 'Georgia' : undefined },
   loading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -217,10 +219,11 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { backgroundColor: colors.greenLight, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.sm },
   chipText: { fontSize: 14, color: colors.greenDark },
-  subjectChip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.sm, borderWidth: 1.5, borderColor: '#C9D0CB', backgroundColor: colors.card },
+  subjectChip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.sm, borderWidth: 1.5, borderColor: line('#C9D0CB'), backgroundColor: colors.card },
   customChip: { borderColor: colors.orange, backgroundColor: colors.orangeLight },
   subjectChipText: { fontSize: 14, color: colors.text },
   link: { fontSize: 15, fontWeight: '700', color: colors.green, paddingVertical: 8 },
   kamiBox: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.orangeLight, borderRadius: radius.lg, padding: 12 },
-  kamiText: { flex: 1, fontSize: 14, lineHeight: 20, color: '#5A2C0C' },
+  kamiText: { flex: 1, fontSize: 14, lineHeight: 20, color: ink('#5A2C0C') },
+});
 });

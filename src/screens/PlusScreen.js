@@ -8,7 +8,7 @@ import { PAYMENTS_ENABLED, TRIAL_DAYS } from '../config';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import Kami from '../components/Kami';
 import { Button, Card } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, ink, line, registerStyles, surf } from '../theme';
 import { KAMI_COLORS } from '../data/content';
 import { tr } from '../i18n';
 
@@ -79,13 +79,13 @@ export default function PlusScreen({ plan, onBack, onStartTrial }) {
         <View style={[styles.row, styles.rowBorder]}>
           <Text style={[styles.cell, { flex: 2 }]} />
           <Text style={[styles.cellHead]}>{tr('Бесплатно')}</Text>
-          <Text style={[styles.cellHead, { color: '#6B3FB8' }]}>{tr('Плюс')}</Text>
+          <Text style={[styles.cellHead, { color: ink('#6B3FB8') }]}>{tr('Плюс')}</Text>
         </View>
         {BENEFITS.map((b, i) => (
           <View key={b.title} style={[styles.row, i < BENEFITS.length - 1 && styles.rowBorder]}>
             <Text style={[styles.cell, { flex: 2, fontWeight: '700' }]}>{tr(b.title)}</Text>
             <Text style={styles.cell}>{b.free}</Text>
-            <Text style={[styles.cell, { color: '#6B3FB8', fontWeight: '700' }]}>{tr(b.plus)}</Text>
+            <Text style={[styles.cell, { color: ink('#6B3FB8'), fontWeight: '700' }]}>{tr(b.plus)}</Text>
           </View>
         ))}
       </Card>
@@ -144,7 +144,9 @@ export default function PlusScreen({ plan, onBack, onStartTrial }) {
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { padding: 20, gap: 16 },
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { fontSize: 16, fontWeight: '700', color: colors.green },
@@ -152,16 +154,17 @@ const styles = StyleSheet.create({
   h1: { fontSize: 26, fontWeight: '800', color: colors.text },
   muted: { fontSize: 15, color: colors.muted, textAlign: 'center' },
   small: { fontSize: 13, color: colors.muted },
-  trial: { gap: 8, borderColor: '#B07CE8', borderWidth: 2, backgroundColor: '#F7F2FD' },
-  active: { backgroundColor: '#F3ECFC', borderColor: '#B07CE8', gap: 4 },
-  activeTitle: { fontSize: 16, fontWeight: '800', color: '#6B3FB8' },
+  trial: { gap: 8, borderColor: '#B07CE8', borderWidth: 2, backgroundColor: surf('#F7F2FD') },
+  active: { backgroundColor: surf('#F3ECFC'), borderColor: '#B07CE8', gap: 4 },
+  activeTitle: { fontSize: 16, fontWeight: '800', color: ink('#6B3FB8') },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 8 },
   rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.track },
   cell: { flex: 1, fontSize: 14, color: colors.text },
   cellHead: { flex: 1, fontSize: 13, fontWeight: '700', color: colors.muted },
-  plan: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.lg, borderWidth: 1.5, borderColor: '#C9D0CB', backgroundColor: colors.card },
-  planActive: { borderWidth: 2, borderColor: '#8E6FD8', backgroundColor: '#F3ECFC' },
+  plan: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.lg, borderWidth: 1.5, borderColor: line('#C9D0CB'), backgroundColor: colors.card },
+  planActive: { borderWidth: 2, borderColor: '#8E6FD8', backgroundColor: surf('#F3ECFC') },
   planTitle: { fontSize: 17, fontWeight: '800', color: colors.text },
-  planPrice: { fontSize: 18, fontWeight: '800', color: '#6B3FB8' },
+  planPrice: { fontSize: 18, fontWeight: '800', color: ink('#6B3FB8') },
   note: { fontSize: 14, color: colors.orangeText, lineHeight: 20 },
+});
 });

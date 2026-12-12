@@ -3,7 +3,7 @@
 import { Component } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import Kami from './Kami';
-import { colors } from '../theme';
+import { colors, registerStyles } from '../theme';
 import { tr } from '../i18n';
 
 export default class ErrorBoundary extends Component {
@@ -35,10 +35,13 @@ export default class ErrorBoundary extends Component {
   }
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12, backgroundColor: colors.bg },
   h1: { fontSize: 22, fontWeight: '800', color: colors.text, textAlign: 'center' },
   body: { fontSize: 15, color: colors.muted, textAlign: 'center' },
   button: { minHeight: 48, paddingHorizontal: 20, borderRadius: 12, backgroundColor: colors.green, justifyContent: 'center' },
   buttonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+});
 });

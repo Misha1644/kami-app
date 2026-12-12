@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Порядок важен: модуль идёт после всех, от которых зависит.
 MODULES = [
-    ('src/theme.js', ['colors', 'radius']),
+    ('src/theme.js', ['colors', 'radius', 'registerStyles', 'applyTheme', 'THEMES', 'isDark', 'surf', 'ink', 'line']),
     ('src/i18n_dict.js', ['DICT']),
     ('src/i18n.js', ['UI_LANGS', 'uiLangFor', 'deviceLang', 'getLang', 'isRTL', 'setLang', 'tr', 'itemTitle']),
     ('src/config.js', ['PLUS_ENABLED', 'PAYMENTS_ENABLED', 'TRIAL_DAYS', 'SUPPORT_EMAIL', 'PRIVACY_UPDATED']),

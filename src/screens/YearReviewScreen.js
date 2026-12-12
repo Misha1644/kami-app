@@ -1,6 +1,7 @@
 // «Итоги года» (как в Duolingo): яркие карточки одна за другой — листаются свайпом или стрелками.
 // Открываются с 1 декабря по 31 января сколько угодно раз. Цифры — за год по 30 ноября
 // (об этом написано на первой карточке).
+import { registerStyles } from '../theme';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -166,7 +167,9 @@ export default function YearReviewScreen({ review, topics, kamiColor, onClose })
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   full: { flex: 1 },
   dashes: { flexDirection: 'row', gap: 4, paddingHorizontal: 16, paddingTop: 8 },
   dash: { flex: 1, height: 4, borderRadius: 2 },
@@ -188,4 +191,5 @@ const styles = StyleSheet.create({
   arrowText: { fontSize: 32, fontWeight: '800', marginTop: -4 },
   done: { flex: 1, minHeight: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   doneText: { fontSize: 18, fontWeight: '900' },
+});
 });

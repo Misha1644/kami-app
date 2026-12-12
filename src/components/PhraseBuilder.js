@@ -6,7 +6,7 @@
 import { useRef, useState } from 'react';
 import { View, Text, StyleSheet, Animated, PanResponder, LayoutAnimation, Platform, UIManager } from 'react-native';
 import { Button } from './ui';
-import { colors, radius } from '../theme';
+import { colors, radius, line, registerStyles, surf } from '../theme';
 import haptic from '../lib/haptics';
 import { tr } from '../i18n';
 
@@ -248,21 +248,24 @@ export default function PhraseBuilder({ tokens, bank, answered, onCheck, onDragg
   );
 }
 
-const styles = StyleSheet.create({
-  slots: { minHeight: 70, flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 10, alignItems: 'center', borderRadius: radius.md, borderWidth: 2, borderStyle: 'dashed', borderColor: '#D0D5DD', backgroundColor: 'rgba(255,255,255,0.6)' },
-  slotsAlmost: { borderStyle: 'solid', borderColor: '#F79009', backgroundColor: '#FFFAEB' },
-  slotsOver: { borderColor: '#1570EF', backgroundColor: '#EFF8FF' },
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
+  slots: { minHeight: 70, flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 10, alignItems: 'center', borderRadius: radius.md, borderWidth: 2, borderStyle: 'dashed', borderColor: line('#D0D5DD'), backgroundColor: 'rgba(255,255,255,0.6)' },
+  slotsAlmost: { borderStyle: 'solid', borderColor: line('#F79009'), backgroundColor: surf('#FFFAEB') },
+  slotsOver: { borderColor: '#1570EF', backgroundColor: surf('#EFF8FF') },
   slotsRight: { borderStyle: 'solid', borderColor: colors.green, backgroundColor: colors.greenLight },
   slotsWrong: { borderStyle: 'solid', borderColor: colors.danger, backgroundColor: colors.dangerLight },
   hint: { fontSize: 14, color: colors.muted },
   bank: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
-  tile: { minHeight: 48, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4, borderColor: '#D0D5DD', backgroundColor: colors.card },
-  tilePressed: { borderBottomWidth: 2, transform: [{ translateY: 2 }, { scale: 0.97 }], borderColor: '#98A2B3' },
-  tileGhostSpot: { backgroundColor: '#E9ECEA', borderColor: '#E9ECEA' },
-  tileUsed: { backgroundColor: '#E9ECEA', borderColor: '#E9ECEA', borderBottomWidth: 2 },
+  tile: { minHeight: 48, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4, borderColor: line('#D0D5DD'), backgroundColor: colors.card },
+  tilePressed: { borderBottomWidth: 2, transform: [{ translateY: 2 }, { scale: 0.97 }], borderColor: line('#98A2B3') },
+  tileGhostSpot: { backgroundColor: surf('#E9ECEA'), borderColor: line('#E9ECEA') },
+  tileUsed: { backgroundColor: surf('#E9ECEA'), borderColor: line('#E9ECEA'), borderBottomWidth: 2 },
   tileRight: { backgroundColor: colors.greenBar, borderColor: colors.greenDark },
   tileWrong: { backgroundColor: '#D92D20', borderColor: '#912018' },
   tileText: { fontSize: 17, color: colors.text },
   tileTextOn: { color: '#FFFFFF', fontWeight: '800' },
   flying: { zIndex: 50, elevation: 12, borderColor: '#1570EF', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 6 } },
+});
 });

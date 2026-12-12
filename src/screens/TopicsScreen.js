@@ -9,7 +9,7 @@ import Teacher from '../components/Teacher';
 import { TEACHERS } from '../data/teachers';
 import { speak } from '../lib/speech';
 import { Button, Card, ProgressBar } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, registerStyles } from '../theme';
 import { learnedCount, subjectByCode } from '../data/content';
 import { tr } from '../i18n';
 
@@ -266,7 +266,9 @@ function MapNode({ topic, index, done, isNext, isCurrent, offset, last, report, 
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { padding: 20, gap: 12 },
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { fontSize: 16, fontWeight: '700', color: colors.green },
@@ -298,4 +300,5 @@ const styles = StyleSheet.create({
   sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 32, gap: 12 },
   close: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
+});
 });

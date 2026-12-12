@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { Card } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, line, registerStyles, surf } from '../theme';
 import { learnedCount, subjectByCode, plural } from '../data/content';
 import { loadHardWords, loadActivity } from '../lib/api';
 import { PLUS_ENABLED } from '../config';
@@ -178,7 +178,9 @@ export default function ParentScreen({ student, topics, learned, streakInfo, exa
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   bars: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 110, paddingTop: 6 },
   barCol: { flex: 1, alignItems: 'center', gap: 4 },
   bar: { width: 18, borderRadius: 6, backgroundColor: colors.green },
@@ -198,10 +200,11 @@ const styles = StyleSheet.create({
   small: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   verdict: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: radius.lg, borderWidth: 2 },
   v_good: { backgroundColor: colors.greenLight, borderColor: colors.green },
-  v_ok: { backgroundColor: '#FFFBEB', borderColor: '#F5C443' },
-  v_low: { backgroundColor: colors.dangerLight, borderColor: '#F3A7A0' },
+  v_ok: { backgroundColor: surf('#FFFBEB'), borderColor: line('#F5C443') },
+  v_low: { backgroundColor: colors.dangerLight, borderColor: line('#F3A7A0') },
   verdictIcon: { fontSize: 34 },
   verdictTitle: { fontSize: 18, fontWeight: '800', color: colors.text },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
   locked: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+});
 });

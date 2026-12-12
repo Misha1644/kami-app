@@ -6,7 +6,7 @@ import { View, Text, Pressable, StyleSheet, Animated, Easing, Modal, useWindowDi
 import MapScenery, { hashKey } from './MapScenery';
 import Kami from './Kami';
 import { Button, ProgressBar } from './ui';
-import { colors } from '../theme';
+import { colors, registerStyles } from '../theme';
 import { learnedCount, subjectByCode } from '../data/content';
 import { tr } from '../i18n';
 
@@ -213,7 +213,9 @@ function Node({ index, code, topic, done, locked, isCurrent, offset, last, repor
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   banner: { flexDirection: 'row', alignItems: 'center', borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 4 },
   bannerOpen: { backgroundColor: colors.green, borderBottomColor: colors.greenDark },
   bannerDone: { backgroundColor: colors.greenBar, borderBottomColor: colors.green },
@@ -232,4 +234,5 @@ const styles = StyleSheet.create({
   lockText: { fontSize: 15, lineHeight: 21, color: colors.text },
   close: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
   closeText: { fontSize: 14, fontWeight: '700', color: colors.muted },
+});
 });

@@ -9,7 +9,7 @@ import { RefreshControl, ScrollView, View, Text, TextInput, Pressable, StyleShee
 import UserAvatar from '../components/UserAvatar';
 import ParentalGate from '../components/ParentalGate';
 import { Button, Card } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, line, registerStyles } from '../theme';
 import { plural } from '../data/content';
 import {
   CHEERS, myFriendCode, addFriend, friendAction, listFriends, sendCheer, myCheers,
@@ -237,7 +237,9 @@ export default function FriendsScreen({ student, onBack }) {
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { padding: 20, gap: 12 },
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { fontSize: 16, fontWeight: '700', color: colors.green },
@@ -249,13 +251,13 @@ const styles = StyleSheet.create({
   error: { fontSize: 14, color: colors.danger },
   codeCard: { alignItems: 'center', gap: 6, borderColor: colors.green, borderWidth: 2 },
   code: { fontSize: 34, fontWeight: '800', letterSpacing: 6, color: colors.greenDark },
-  input: { minHeight: 52, borderWidth: 1.5, borderColor: '#C9D0CB', borderRadius: radius.md, paddingHorizontal: 14, fontSize: 24, letterSpacing: 4, textAlign: 'center', backgroundColor: colors.card, color: colors.text },
+  input: { minHeight: 52, borderWidth: 1.5, borderColor: line('#C9D0CB'), borderRadius: radius.md, paddingHorizontal: 14, fontSize: 24, letterSpacing: 4, textAlign: 'center', backgroundColor: colors.card, color: colors.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { fontSize: 16, fontWeight: '700', color: colors.text },
   chev: { fontSize: 20, color: colors.muted },
   accept: { minHeight: 40, paddingHorizontal: 14, borderRadius: radius.sm, backgroundColor: colors.green, justifyContent: 'center' },
   acceptText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
-  decline: { minWidth: 40, minHeight: 40, borderRadius: radius.sm, borderWidth: 1.5, borderColor: '#C9D0CB', alignItems: 'center', justifyContent: 'center' },
+  decline: { minWidth: 40, minHeight: 40, borderRadius: radius.sm, borderWidth: 1.5, borderColor: line('#C9D0CB'), alignItems: 'center', justifyContent: 'center' },
   declineText: { fontSize: 16, color: colors.muted },
   cheers: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cheer: { minHeight: 40, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.greenLight, justifyContent: 'center' },
@@ -265,4 +267,5 @@ const styles = StyleSheet.create({
   link: { fontSize: 14, fontWeight: '700', color: colors.muted, paddingVertical: 12 },
   danger: { fontSize: 14, fontWeight: '700', color: colors.danger, paddingVertical: 12 },
   safety: { fontSize: 12, color: colors.muted, textAlign: 'center', lineHeight: 17, marginTop: 8 },
+});
 });

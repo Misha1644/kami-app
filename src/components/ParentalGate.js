@@ -4,7 +4,7 @@ import KeyboardDone from './KeyboardDone';
 import { useState } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { Button, Card } from './ui';
-import { colors, radius } from '../theme';
+import { colors, radius, line, registerStyles } from '../theme';
 import { tr } from '../i18n';
 
 function makeTask() {
@@ -52,11 +52,14 @@ export default function ParentalGate({ title = tr('Для взрослых'), on
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   card: { gap: 10, borderColor: colors.orange, borderWidth: 1.5 },
   title: { fontSize: 17, fontWeight: '800', color: colors.text },
   small: { fontSize: 14, color: colors.muted },
   task: { fontSize: 28, fontWeight: '800', color: colors.text, textAlign: 'center' },
-  input: { minHeight: 50, borderWidth: 1.5, borderColor: '#C9D0CB', borderRadius: radius.md, paddingHorizontal: 14, fontSize: 22, textAlign: 'center', backgroundColor: colors.card, color: colors.text },
+  input: { minHeight: 50, borderWidth: 1.5, borderColor: line('#C9D0CB'), borderRadius: radius.md, paddingHorizontal: 14, fontSize: 22, textAlign: 'center', backgroundColor: colors.card, color: colors.text },
   error: { fontSize: 14, color: colors.danger },
+});
 });

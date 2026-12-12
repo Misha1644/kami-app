@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet, ScrollView } from 'react-native';
 import Kami from '../components/Kami';
 import { Button } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, line, registerStyles } from '../theme';
 import { createStudent } from '../lib/api';
 import { GRADES } from '../data/content';
 import { tr, uiLangFor } from '../i18n';
@@ -102,17 +102,20 @@ export default function StudentSetupScreen({ onCreated, lang: uiLang = 'ru', onL
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { padding: 24, gap: 16, flexGrow: 1, justifyContent: 'center' },
   h1: { fontSize: 24, fontWeight: '800', color: colors.text, textAlign: 'center' },
   muted: { fontSize: 15, color: colors.muted, textAlign: 'center' },
   small: { fontSize: 13, color: colors.muted },
   label: { fontSize: 14, fontWeight: '700', color: colors.text },
-  input: { minHeight: 50, borderWidth: 1.5, borderColor: '#C9D0CB', borderRadius: radius.md, paddingHorizontal: 14, fontSize: 16, backgroundColor: colors.card, color: colors.text },
+  input: { minHeight: 50, borderWidth: 1.5, borderColor: line('#C9D0CB'), borderRadius: radius.md, paddingHorizontal: 14, fontSize: 16, backgroundColor: colors.card, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.sm, borderWidth: 1.5, borderColor: '#C9D0CB', backgroundColor: colors.card },
+  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.sm, borderWidth: 1.5, borderColor: line('#C9D0CB'), backgroundColor: colors.card },
   chipActive: { borderColor: colors.green, backgroundColor: colors.greenLight },
   chipText: { fontSize: 15, color: colors.text },
   chipTextActive: { color: colors.greenDark, fontWeight: '700' },
   error: { color: colors.danger, fontSize: 14 },
+});
 });

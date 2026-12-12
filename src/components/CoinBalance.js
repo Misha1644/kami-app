@@ -1,4 +1,5 @@
 // Баланс монет в правом верхнем углу экранов. Число берётся из CoinsContext (его даёт App).
+import { ink, registerStyles, surf } from '../theme';
 import { createContext, useContext } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Coin } from './icons';
@@ -28,7 +29,10 @@ export default function CoinBalance() {
   );
 }
 
-const styles = StyleSheet.create({
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#FBF1D6', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, alignSelf: 'flex-start' },
-  text: { fontSize: 15, fontWeight: '800', color: '#7A5200' },
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: surf('#FBF1D6'), paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, alignSelf: 'flex-start' },
+  text: { fontSize: 15, fontWeight: '800', color: ink('#7A5200') },
+});
 });

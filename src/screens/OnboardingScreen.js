@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { View, Text, Pressable, Animated, StyleSheet } from 'react-native';
 import Kami from '../components/Kami';
 import { Button } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, registerStyles } from '../theme';
 import { tr } from '../i18n';
 
 function slides(name) {
@@ -75,7 +75,9 @@ export default function OnboardingScreen({ student, kamiColor, firstTopic, onSta
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { flex: 1, padding: 24, paddingTop: 56, gap: 20, backgroundColor: colors.bg },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   dots: { flexDirection: 'row', gap: 6 },
@@ -89,4 +91,5 @@ const styles = StyleSheet.create({
   first: { marginTop: 8, padding: 14, borderRadius: radius.lg, backgroundColor: colors.greenLight, alignItems: 'center', gap: 4, alignSelf: 'stretch' },
   firstTitle: { fontSize: 16, fontWeight: '800', color: colors.greenDark },
   small: { fontSize: 14, color: colors.muted, textAlign: 'center' },
+});
 });

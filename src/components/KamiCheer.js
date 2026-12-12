@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Kami from './Kami';
-import { colors } from '../theme';
+import { colors, ink, line, registerStyles, surf } from '../theme';
 import { tr } from '../i18n';
 
 export const KAMI_CHEERS = [
@@ -58,17 +58,20 @@ export default function KamiCheer({ cheer, kamiColor, raised }) {
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 12, right: 12, bottom: 110, alignItems: 'flex-start' },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   bubble: {
-    backgroundColor: '#FFFFFF', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 40, maxWidth: 220,
+    backgroundColor: surf('#FFFFFF'), borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 40, maxWidth: 220,
     borderWidth: 2, borderColor: colors.greenBar,
     shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4,
   },
   es: { fontSize: 18, fontWeight: '900', color: colors.greenDark },
   ru: { fontSize: 14, fontWeight: '700', color: colors.text },
-  tail: { position: 'absolute', left: -9, bottom: 12, width: 16, height: 16, backgroundColor: '#FFFFFF', borderLeftWidth: 2, borderBottomWidth: 2, borderColor: colors.greenBar, transform: [{ rotate: '45deg' }] },
+  tail: { position: 'absolute', left: -9, bottom: 12, width: 16, height: 16, backgroundColor: surf('#FFFFFF'), borderLeftWidth: 2, borderBottomWidth: 2, borderColor: colors.greenBar, transform: [{ rotate: '45deg' }] },
+});
 });
 
 // Похвала на весь экран (как в Duolingo): между заданиями, пока не нажмёшь «Продолжить» —
@@ -109,14 +112,17 @@ export function KamiCheerScreen({ cheer, kamiColor, onContinue, ContinueButton }
   );
 }
 
-const full = StyleSheet.create({
+let full;
+registerStyles(() => {
+  full = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.bg || '#F6F7F4' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 18, paddingHorizontal: 24 },
-  bubble: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: colors.greenBar, paddingHorizontal: 22, paddingVertical: 18, alignItems: 'center', gap: 4, maxWidth: 330 },
-  tail: { position: 'absolute', bottom: -11, alignSelf: 'center', width: 20, height: 20, backgroundColor: '#FFFFFF', borderRightWidth: 2, borderBottomWidth: 2, borderColor: colors.greenBar, transform: [{ rotate: '45deg' }] },
+  bubble: { backgroundColor: surf('#FFFFFF'), borderRadius: 24, borderWidth: 2, borderColor: colors.greenBar, paddingHorizontal: 22, paddingVertical: 18, alignItems: 'center', gap: 4, maxWidth: 330 },
+  tail: { position: 'absolute', bottom: -11, alignSelf: 'center', width: 20, height: 20, backgroundColor: surf('#FFFFFF'), borderRightWidth: 2, borderBottomWidth: 2, borderColor: colors.greenBar, transform: [{ rotate: '45deg' }] },
   es: { fontSize: 30, fontWeight: '900', color: colors.greenDark, textAlign: 'center' },
   ru: { fontSize: 19, fontWeight: '700', color: colors.text, textAlign: 'center' },
   bottom: { padding: 20, paddingBottom: 28 },
+});
 });
 
 // «Исправим ошибки?» — в конце урока, если были ошибки (как в Duolingo).
@@ -167,10 +173,13 @@ export function LevelUpScreen({ data, kamiColor, ContinueButton, onContinue }) {
   );
 }
 
-const lv = StyleSheet.create({
-  badge: { width: 140, height: 140, borderRadius: 70, backgroundColor: '#3D7BF2', alignItems: 'center', justifyContent: 'center', borderWidth: 6, borderColor: '#BFD3FB' },
+let lv;
+registerStyles(() => {
+  lv = StyleSheet.create({
+  badge: { width: 140, height: 140, borderRadius: 70, backgroundColor: '#3D7BF2', alignItems: 'center', justifyContent: 'center', borderWidth: 6, borderColor: line('#BFD3FB') },
   cap: { fontSize: 30, marginBottom: -6 },
   num: { fontSize: 56, fontWeight: '900', color: '#FFFFFF' },
   title: { fontSize: 28, fontWeight: '900', color: colors.text, textAlign: 'center' },
-  points: { fontSize: 18, fontWeight: '800', color: '#B07A00', textAlign: 'center' },
+  points: { fontSize: 18, fontWeight: '800', color: ink('#B07A00'), textAlign: 'center' },
+});
 });

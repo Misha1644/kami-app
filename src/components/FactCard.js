@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Kami from './Kami';
-import { colors, radius } from '../theme';
+import { colors, radius, registerStyles } from '../theme';
 import { factOfDay, dayKey } from '../data/facts';
 import { speak } from '../lib/speech';
 import { tr } from '../i18n';
@@ -62,7 +62,9 @@ export default function FactCard({ kamiColor }) {
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 10 },
   closed: { borderColor: colors.orange, borderWidth: 1.5, backgroundColor: colors.orangeLight },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -76,4 +78,5 @@ const styles = StyleSheet.create({
   wordRu: { fontSize: 13, color: colors.muted },
   open: { fontSize: 15, fontWeight: '700', color: colors.orangeText },
   small: { fontSize: 13, color: colors.muted },
+});
 });

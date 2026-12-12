@@ -1,6 +1,6 @@
 // Общие маленькие элементы интерфейса.
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { colors, radius } from '../theme';
+import { colors, radius, line, registerStyles } from '../theme';
 
 export function ProgressBar({ value, height = 8 }) {
   const pct = Math.max(0, Math.min(1, value)) * 100;
@@ -34,14 +34,17 @@ export function Card({ children, style }) {
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   track: { backgroundColor: colors.track, width: '100%', overflow: 'hidden' },
   fill: { backgroundColor: colors.greenBar },
   button: { minHeight: 52, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   primary: { backgroundColor: colors.green },
-  secondary: { backgroundColor: colors.card, borderWidth: 1.5, borderColor: '#C9D0CB' },
+  secondary: { backgroundColor: colors.card, borderWidth: 1.5, borderColor: line('#C9D0CB') },
   buttonText: { fontSize: 16, fontWeight: '700' },
   primaryText: { color: '#FFFFFF' },
   secondaryText: { color: colors.text },
   card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: 16 },
+});
 });

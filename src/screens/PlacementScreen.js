@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import Kami from '../components/Kami';
 import { Button, ProgressBar } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, registerStyles, surf } from '../theme';
 import { tr } from '../i18n';
 import { plural } from '../data/content';
 import haptic from '../lib/haptics';
@@ -146,7 +146,9 @@ export default function PlacementScreen({ topics, kamiColor, onFinish, onSkip })
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   full: { flex: 1, padding: 24, justifyContent: 'space-between' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },
   title: { fontSize: 26, fontWeight: '900', color: colors.text, textAlign: 'center' },
@@ -163,9 +165,10 @@ const styles = StyleSheet.create({
   wordBox: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, padding: 20, alignItems: 'center' },
   word: { fontSize: 28, fontWeight: '900', color: colors.text, textAlign: 'center' },
   opt: { minHeight: 56, justifyContent: 'center', backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 4, paddingHorizontal: 16 },
-  optRight: { borderColor: colors.green, backgroundColor: '#E3F5EC' },
-  optWrong: { borderColor: '#E5484D', backgroundColor: '#FDECEC' },
+  optRight: { borderColor: colors.green, backgroundColor: surf('#E3F5EC') },
+  optWrong: { borderColor: '#E5484D', backgroundColor: surf('#FDECEC') },
   optText: { fontSize: 17, fontWeight: '700', color: colors.text },
   dunno: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   dunnoText: { fontSize: 16, fontWeight: '800', color: colors.muted },
+});
 });

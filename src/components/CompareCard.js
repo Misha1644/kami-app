@@ -7,7 +7,7 @@ import { Animated, Easing, Modal, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Kami from './Kami';
 import { Button } from './ui';
-import { colors } from '../theme';
+import { colors, registerStyles, surf } from '../theme';
 import { tr } from '../i18n';
 import haptic from '../lib/haptics';
 
@@ -99,11 +99,13 @@ export default function CompareCard({ data, kamiColor, accuracy, onClose }) {
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   full: { flex: 1, backgroundColor: colors.bg || '#F6F7F4' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, gap: 14 },
-  bubble: { backgroundColor: '#FFFFFF', borderRadius: 22, borderWidth: 2, borderColor: colors.border, paddingHorizontal: 20, paddingVertical: 16, gap: 6, maxWidth: 340 },
-  tail: { position: 'absolute', bottom: -10, alignSelf: 'center', width: 18, height: 18, backgroundColor: '#FFFFFF', borderRightWidth: 2, borderBottomWidth: 2, borderColor: colors.border, transform: [{ rotate: '45deg' }] },
+  bubble: { backgroundColor: surf('#FFFFFF'), borderRadius: 22, borderWidth: 2, borderColor: colors.border, paddingHorizontal: 20, paddingVertical: 16, gap: 6, maxWidth: 340 },
+  tail: { position: 'absolute', bottom: -10, alignSelf: 'center', width: 18, height: 18, backgroundColor: surf('#FFFFFF'), borderRightWidth: 2, borderBottomWidth: 2, borderColor: colors.border, transform: [{ rotate: '45deg' }] },
   cheer: { fontSize: 17, fontWeight: '800', textAlign: 'center', maxWidth: 320 },
   title: { fontSize: 22, fontWeight: '900', color: colors.text, textAlign: 'center' },
   text: { fontSize: 17, lineHeight: 24, fontWeight: '600', color: colors.text, textAlign: 'center' },
@@ -112,4 +114,5 @@ const styles = StyleSheet.create({
   big: { fontSize: 46, fontWeight: '900', paddingVertical: 6 },
   note: { fontSize: 12, color: colors.muted, textAlign: 'center' },
   bottom: { padding: 20, paddingBottom: 28 },
+});
 });

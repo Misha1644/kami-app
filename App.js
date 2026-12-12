@@ -2,7 +2,7 @@
 // Порядок: вход родителя → профиль ученика → основное приложение с вкладками.
 // Прогресс, серия, монеты, покупки и расписание хранятся в Supabase.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ActivityIndicator, useColorScheme } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import AuthScreen from './src/screens/AuthScreen';
@@ -44,7 +44,7 @@ import TopicsScreen from './src/screens/TopicsScreen';
 import Snow, { isWinter } from './src/components/Snow';
 import { loadDayPath, saveDayPath, markLessonDone, upcomingSchoolDays } from './src/lib/dayPath';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { colors } from './src/theme';
+import { colors, line, registerStyles, applyTheme, THEMES, isDark } from './src/theme';
 import { supabase } from './src/lib/supabase';
 import { KAMI_COLORS, subjectByCode, setGradeContext } from './src/data/content';
 import {
@@ -113,6 +113,10 @@ export default function App() {
   const dailyShownFor = useRef(null); // чтобы окно само открывалось один раз за день
   const [chestType, setChestType] = useState(null); // открыт экран сундука: 'lesson' | 'skin'
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
+  // Оформление: тема телефона (useColorScheme) + выбор в профиле. Применяем до отрисовки экранов,
+  // чтобы их стили пересоздались с новыми цветами (см. src/theme.js).
+  const scheme = useColorScheme();
+  const themeKey = useRef('');
   const [showPlus, setShowPlus] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [taskReady, setTaskReady] = useState(false); // подключён ли ИИ для разбора заданий
@@ -146,6 +150,13 @@ export default function App() {
     savePrefs(p);
   }
   const openPlus = PLUS_ENABLED || plan.plus ? () => setShowPlus(true) : null;
+  const themeId = THEMES.find((t) => t.id === prefs.theme && (!t.plus || plan.plus)) ? prefs.theme : 'kami';
+  const nextThemeKey = `${prefs.themeMode || 'system'}|${themeId}|${scheme}`;
+  if (themeKey.current !== nextThemeKey) {
+    themeKey.current = nextThemeKey;
+    applyTheme(prefs.themeMode || 'system', themeId, scheme);
+  }
+  const darkNow = isDark();
 
   // После входа: ученик и контент.
   useEffect(() => {
@@ -921,7 +932,7 @@ export default function App() {
       <SafeAreaView style={[styles.root, { backgroundColor: bg.color || colors.bg }]} edges={['top', 'bottom']}>
         {!!bg.gradient && <GradientLayer colors={bg.gradient} />}
         {!!bg.pattern && <PatternLayer pattern={bg.pattern} />}
-        <StatusBar style="dark" />
+        <StatusBar style={darkNow ? 'light' : 'dark'} />
         {showTabs && !!returnTo && returnTo !== tab && (
           <Pressable
             accessibilityRole="button"
@@ -982,7 +993,9 @@ export default function App() {
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   backBar: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, paddingTop: 4 },
   backBarText: { fontSize: 16, fontWeight: '700', color: colors.green },
   root: { flex: 1, backgroundColor: colors.bg },
@@ -994,6 +1007,7 @@ const styles = StyleSheet.create({
   tabAvatar: { borderRadius: 14, borderWidth: 2, borderColor: 'transparent' },
   tabAvatarActive: { borderColor: colors.green },
   tabText: { fontSize: 11, color: colors.muted },
-  tabDot: { position: 'absolute', top: 2, right: '28%', width: 10, height: 10, borderRadius: 5, backgroundColor: '#F04438', borderWidth: 2, borderColor: '#FFFFFF' },
+  tabDot: { position: 'absolute', top: 2, right: '28%', width: 10, height: 10, borderRadius: 5, backgroundColor: '#F04438', borderWidth: 2, borderColor: line('#FFFFFF') },
   tabTextActive: { color: colors.green, fontWeight: '700' },
+});
 });

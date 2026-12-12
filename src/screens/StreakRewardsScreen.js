@@ -11,7 +11,7 @@ import { BgSwatch } from '../components/Background';
 import { milestones, streakReward, rewardText } from '../components/Rewards';
 import { Flame, Coin } from '../components/icons';
 import { Button, ProgressBar } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, ink, line, registerStyles, surf } from '../theme';
 import { plural } from '../data/content';
 import { tr, itemTitle } from '../i18n';
 
@@ -123,7 +123,9 @@ export default function StreakRewardsScreen({ streak, claimed = [], shopItems = 
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { padding: 20, gap: 12 },
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { fontSize: 16, fontWeight: '700', color: colors.green },
@@ -133,19 +135,20 @@ const styles = StyleSheet.create({
   small: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   error: { fontSize: 14, color: colors.danger },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  rowReady: { borderColor: '#F5C443', borderWidth: 2, backgroundColor: '#FFFBEB' },
+  rowReady: { borderColor: line('#F5C443'), borderWidth: 2, backgroundColor: surf('#FFFBEB') },
   rowGot: { opacity: 0.6 },
-  rowItem: { borderColor: '#FDB27B', borderWidth: 2 },
-  badge: { width: 54, height: 54, borderRadius: 27, backgroundColor: '#EEF0F2', alignItems: 'center', justifyContent: 'center' },
+  rowItem: { borderColor: line('#FDB27B'), borderWidth: 2 },
+  badge: { width: 54, height: 54, borderRadius: 27, backgroundColor: surf('#EEF0F2'), alignItems: 'center', justifyContent: 'center' },
   badgeOn: { backgroundColor: '#E8833A' },
   badgeNum: { fontSize: 17, fontWeight: '900', color: colors.text },
   badgeDays: { fontSize: 10, fontWeight: '700', color: colors.muted },
   art: { width: 60, alignItems: 'center' },
   bg: { width: 58, height: 40, borderRadius: 8, borderWidth: 1, borderColor: colors.border },
-  exclusive: { fontSize: 10, fontWeight: '900', letterSpacing: 0.8, color: '#C4320A' },
+  exclusive: { fontSize: 10, fontWeight: '900', letterSpacing: 0.8, color: ink('#C4320A') },
   itemTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
   got: { fontSize: 22, fontWeight: '900', color: colors.green, paddingHorizontal: 8 },
   claim: { minHeight: 40, paddingHorizontal: 14, borderRadius: radius.sm, backgroundColor: '#F79009', alignItems: 'center', justifyContent: 'center' },
   claimText: { fontSize: 14, fontWeight: '900', color: '#FFFFFF' },
   left: { fontSize: 13, fontWeight: '700', color: colors.muted },
+});
 });

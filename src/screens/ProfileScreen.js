@@ -9,7 +9,7 @@ import UserAvatar from '../components/UserAvatar';
 import ParentalGate from '../components/ParentalGate';
 import { Button, Card } from '../components/ui';
 import { Flame } from '../components/icons';
-import { colors, radius } from '../theme';
+import { colors, radius, ink, line, registerStyles, surf, THEMES } from '../theme';
 import { GRADES } from '../data/content';
 import { deleteAccount, loadWeeklyEmail, setWeeklyEmail } from '../lib/api';
 import { PLUS_ENABLED, SUPPORT_EMAIL } from '../config';
@@ -72,6 +72,7 @@ export default function ProfileScreen({
   const [weeklyEmail, setWeekly] = useState(true);
   const [restart, setRestart] = useState(false);
   const [page, setPage] = useState(null); // открытая страница предмета
+  const [themeNote, setThemeNote] = useState(null); // нажали на тему с Плюсом без Плюса
   useEffect(() => {
     if (adult === 'open' && plan?.plus) loadWeeklyEmail().then(setWeekly).catch(() => {});
   }, [adult, plan?.plus]);
@@ -318,6 +319,50 @@ export default function ProfileScreen({
         </View>
       </Card>
 
+      {/* Оформление: светлое / тёмное / как в телефоне + цветовая тема (часть — с Плюсом), как в Tutto */}
+      <Text style={styles.h2}>{tr('Оформление')}</Text>
+      <Card style={{ gap: 12 }}>
+        <View style={{ gap: 8 }}>
+          <Text style={styles.body}>{tr('Тёмный режим')}</Text>
+          <Chips
+            options={[
+              { value: 'system', label: tr('Как в телефоне') },
+              { value: 'light', label: tr('Светлый') },
+              { value: 'dark', label: tr('Тёмный') },
+            ]}
+            value={prefs.themeMode || 'system'}
+            onChange={(v) => onSavePrefs({ ...prefs, themeMode: v })}
+          />
+        </View>
+        <View style={{ gap: 8 }}>
+          <Text style={styles.body}>{tr('Цвет оформления')}</Text>
+          <View style={styles.themeGrid}>
+            {THEMES.map((t) => {
+              const locked = t.plus && !plan?.plus;
+              const on = (prefs.theme || 'kami') === t.id;
+              return (
+                <Pressable
+                  key={t.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on, disabled: locked }}
+                  accessibilityLabel={`${tr(t.title)}${locked ? `, ${tr('с Ками Плюс')}` : ''}`}
+                  onPress={() => (locked ? setThemeNote(t.id) : onSavePrefs({ ...prefs, theme: t.id }))}
+                  style={[styles.themeItem, on && { borderColor: t.swatch }]}
+                >
+                  <View style={[styles.themeDot, { backgroundColor: t.swatch }]}>
+                    {on && <Text style={styles.themeCheck}>✓</Text>}
+                    {locked && <Text style={styles.themeLock}>🔒</Text>}
+                  </View>
+                  <Text style={styles.themeName} numberOfLines={1}>{tr(t.title)}</Text>
+                  {t.plus && <Text style={styles.themePlus}>{tr('Плюс')}</Text>}
+                </Pressable>
+              );
+            })}
+          </View>
+          {!!themeNote && <Text style={styles.small}>{tr('Тема «{0}» — с Ками Плюс.', tr(THEMES.find((x) => x.id === themeNote)?.title || ''))}</Text>}
+        </View>
+      </Card>
+
       {/* Звук */}
       <Text style={styles.h2}>{tr('Звук и упражнения')}</Text>
       <Card style={{ gap: 14 }}>
@@ -445,7 +490,16 @@ export default function ProfileScreen({
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
+  themeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  themeItem: { width: '23%', minWidth: 70, alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: radius.md, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.card },
+  themeDot: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  themeCheck: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
+  themeLock: { fontSize: 14 },
+  themeName: { fontSize: 12, fontWeight: '700', color: colors.text },
+  themePlus: { fontSize: 10, fontWeight: '800', color: colors.muted },
   pickHint: { fontSize: 13, color: colors.muted, marginTop: 4 },
   wrap: { padding: 20, gap: 12 },
   head: { alignItems: 'center', gap: 6, paddingVertical: 8 },
@@ -455,19 +509,19 @@ const styles = StyleSheet.create({
   small: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
   headStats: { flexDirection: 'row', alignItems: 'center' },
-  plusBadge: { fontSize: 13, fontWeight: '800', color: '#6B3FB8', backgroundColor: '#F3ECFC', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
+  plusBadge: { fontSize: 13, fontWeight: '800', color: ink('#6B3FB8'), backgroundColor: surf('#F3ECFC'), paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   showAll: { fontSize: 14, fontWeight: '700', color: colors.green, paddingVertical: 4 },
   pick: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'transparent' },
   pickActive: { borderColor: colors.green, borderWidth: 3 },
-  more: { borderColor: '#C9D0CB', borderStyle: 'dashed', borderWidth: 1.5, backgroundColor: colors.card },
+  more: { borderColor: line('#C9D0CB'), borderStyle: 'dashed', borderWidth: 1.5, backgroundColor: colors.card },
   moreText: { fontSize: 12, fontWeight: '700', color: colors.green, textAlign: 'center' },
   swatchWrap: { width: 96, alignItems: 'center', gap: 4, borderRadius: radius.md, borderWidth: 2, borderColor: 'transparent', padding: 2 },
   swatch: { width: 88, height: 56, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   swatchText: { fontSize: 12, fontWeight: '700', color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   label: { fontSize: 15, fontWeight: '700', color: colors.text },
-  chip: { minHeight: 40, minWidth: 48, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#C9D0CB', alignItems: 'center', justifyContent: 'center' },
+  chip: { minHeight: 40, minWidth: 48, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: line('#C9D0CB'), alignItems: 'center', justifyContent: 'center' },
   chipActive: { borderColor: colors.green, backgroundColor: colors.greenLight },
   chipText: { fontSize: 14, color: colors.text },
   chipTextActive: { color: colors.greenDark, fontWeight: '700' },
@@ -475,10 +529,10 @@ const styles = StyleSheet.create({
   friends: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.green, backgroundColor: colors.greenLight },
   friendsIcon: { fontSize: 26 },
   friendsTitle: { fontSize: 16, fontWeight: '800', color: colors.greenDark },
-  plus: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.lg, borderWidth: 1.5, borderColor: '#B07CE8', backgroundColor: '#F7F2FD', marginTop: 8 },
-  plusActive: { backgroundColor: '#F3ECFC' },
-  plusTitle: { fontSize: 16, fontWeight: '800', color: '#6B3FB8' },
-  plusArrow: { fontSize: 26, color: '#6B3FB8' },
+  plus: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.lg, borderWidth: 1.5, borderColor: '#B07CE8', backgroundColor: surf('#F7F2FD'), marginTop: 8 },
+  plusActive: { backgroundColor: surf('#F3ECFC') },
+  plusTitle: { fontSize: 16, fontWeight: '800', color: ink('#6B3FB8') },
+  plusArrow: { fontSize: 26, color: ink('#6B3FB8') },
   link: { fontSize: 15, fontWeight: '700', color: colors.green, paddingVertical: 12 },
   danger: { fontSize: 15, fontWeight: '700', color: colors.danger, paddingVertical: 6 },
   worldTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
@@ -489,12 +543,16 @@ const styles = StyleSheet.create({
   worldMore: { fontSize: 14, fontWeight: '800', color: colors.green },
   worldName: { fontSize: 12, fontWeight: '700', color: colors.text, textAlign: 'center' },
 });
+});
 
 // Год итогов: в январе — прошлый.
 const yearOf = () => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); };
-const yrStyles = StyleSheet.create({
+let yrStyles;
+registerStyles(() => {
+  yrStyles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#1F7A52', borderRadius: 20, padding: 14, borderBottomWidth: 4, borderBottomColor: '#155A3C' },
   title: { fontSize: 18, fontWeight: '900', color: '#FFFFFF' },
   text: { fontSize: 13, fontWeight: '600', color: '#E6F4EC' },
   go: { fontSize: 30, fontWeight: '800', color: '#FFFFFF' },
+});
 });

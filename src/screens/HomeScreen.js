@@ -15,7 +15,7 @@ import { daysUntil, whenText } from '../lib/exams';
 import { greeting, kamiSays, kamiFact } from '../data/kami';
 import { Flame, Coin, Snowflake } from '../components/icons';
 import { Button, Card, ProgressBar } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, ink, line, registerStyles, surf } from '../theme';
 import { learnedCount, nextSchoolDay, subjectByCode, plural } from '../data/content';
 import { tr } from '../i18n';
 import DayPath from '../components/DayPath';
@@ -272,15 +272,15 @@ export default function HomeScreen({
               accessibilityLabel={tr('Уровень знаний {0}', level.level)}
               onPress={() => setLevelOpen(true)}
               hitSlop={6}
-              style={[styles.chip, { backgroundColor: '#E3ECFD' }]}
+              style={[styles.chip, { backgroundColor: surf('#E3ECFD') }]}
             >
               <Text style={{ fontSize: 15 }}>🎓</Text>
-              <Text style={[styles.chipText, { color: '#2A5DC4' }]}>{level.level}</Text>
+              <Text style={[styles.chipText, { color: ink('#2A5DC4') }]}>{level.level}</Text>
             </Pressable>
           )}
-          <View style={[styles.chip, { backgroundColor: '#FBF1D6' }]}>
+          <View style={[styles.chip, { backgroundColor: surf('#FBF1D6') }]}>
             <Coin size={16} />
-            <Text style={[styles.chipText, { color: '#7A5200' }]}>{fmtCoins(student.coins)}</Text>
+            <Text style={[styles.chipText, { color: ink('#7A5200') }]}>{fmtCoins(student.coins)}</Text>
           </View>
         </View>
       </View>
@@ -607,10 +607,12 @@ export default function HomeScreen({
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   lvBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center', padding: 24 },
   lvCard: { alignSelf: 'stretch', backgroundColor: colors.card, borderRadius: radius.xl, padding: 22, gap: 12, alignItems: 'stretch' },
-  lvBadge: { alignSelf: 'center', width: 84, height: 84, borderRadius: 42, backgroundColor: '#3D7BF2', borderWidth: 5, borderColor: '#BFD3FB', alignItems: 'center', justifyContent: 'center' },
+  lvBadge: { alignSelf: 'center', width: 84, height: 84, borderRadius: 42, backgroundColor: '#3D7BF2', borderWidth: 5, borderColor: line('#BFD3FB'), alignItems: 'center', justifyContent: 'center' },
   lvNum: { fontSize: 36, fontWeight: '900', color: '#FFFFFF' },
   lvText: { fontSize: 15, color: colors.muted, textAlign: 'center' },
   hero: { gap: 10, padding: 18, borderRadius: radius.xl, backgroundColor: colors.card, borderWidth: 2, borderColor: colors.green },
@@ -625,15 +627,15 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   hello: { fontSize: 24, fontWeight: '800', color: colors.text, flexShrink: 1 },
   chips: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  refresh: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: '#C9D0CB', backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  refresh: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: line('#C9D0CB'), backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   refreshText: { fontSize: 20, fontWeight: '700', color: colors.green, marginTop: -2 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
   chipText: { fontWeight: '800', fontSize: 15 },
-  banner: { backgroundColor: '#FBF1D6', borderRadius: radius.md, padding: 12 },
-  bannerText: { color: '#7A5200', fontWeight: '700', fontSize: 15 },
+  banner: { backgroundColor: surf('#FBF1D6'), borderRadius: radius.md, padding: 12 },
+  bannerText: { color: ink('#7A5200'), fontWeight: '700', fontSize: 15 },
   cardTitle: { fontSize: 17, fontWeight: '800', color: colors.text },
-  freezeChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#E6F0FB', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
-  freezeText: { color: '#1D5A9E', fontWeight: '700', fontSize: 13 },
+  freezeChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: surf('#E6F0FB'), paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+  freezeText: { color: ink('#1D5A9E'), fontWeight: '700', fontSize: 13 },
   week: { flexDirection: 'row', justifyContent: 'space-between' },
   dayCol: { alignItems: 'center', gap: 4 },
   dayLetter: { fontSize: 12, color: colors.muted },
@@ -645,29 +647,29 @@ const styles = StyleSheet.create({
   hint: { fontSize: 13, color: colors.orangeText },
   hintDone: { fontSize: 13, fontWeight: '700', color: colors.greenDark },
   kamiRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
-  review: { flexDirection: 'row', alignItems: 'center', gap: 12, borderColor: '#4A90D9', backgroundColor: '#EEF5FC' },
-  reviewTitle: { fontSize: 16, fontWeight: '800', color: '#1D5A9E' },
+  review: { flexDirection: 'row', alignItems: 'center', gap: 12, borderColor: '#4A90D9', backgroundColor: surf('#EEF5FC') },
+  reviewTitle: { fontSize: 16, fontWeight: '800', color: ink('#1D5A9E') },
   reviewButton: { minHeight: 44, paddingHorizontal: 14, borderRadius: radius.md, backgroundColor: '#2F6FB7', justifyContent: 'center' },
   reviewButtonText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
   bubble: { flex: 1, backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, borderBottomLeftRadius: 4, padding: 12 },
   bubbleText: { fontSize: 15, lineHeight: 21, color: colors.text },
-  examCard: { gap: 10, padding: 14, borderRadius: radius.lg, borderWidth: 2, borderColor: '#7A5AF8', backgroundColor: '#F4F1FF' },
+  examCard: { gap: 10, padding: 14, borderRadius: radius.lg, borderWidth: 2, borderColor: '#7A5AF8', backgroundColor: surf('#F4F1FF') },
   examHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  examTitle: { fontSize: 16, fontWeight: '800', color: '#4A2DB3' },
-  extraCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: 2, borderColor: '#B2CCFF', backgroundColor: '#F5F8FF' },
+  examTitle: { fontSize: 16, fontWeight: '800', color: ink('#4A2DB3') },
+  extraCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: 2, borderColor: line('#B2CCFF'), backgroundColor: surf('#F5F8FF') },
   extraIcon: { fontSize: 32 },
   topicsBanner: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.green, backgroundColor: colors.greenLight },
-  leagueCard: { borderColor: '#F5C443', backgroundColor: '#FFFBEB' },
-  holidayCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: 2, borderColor: '#84CAFF', backgroundColor: '#EFF8FF' },
+  leagueCard: { borderColor: line('#F5C443'), backgroundColor: surf('#FFFBEB') },
+  holidayCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: 2, borderColor: line('#84CAFF'), backgroundColor: surf('#EFF8FF') },
   holidayIcon: { fontSize: 32 },
-  dailyCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.lg, borderWidth: 2, borderColor: '#F5C443', backgroundColor: '#FFFBEB' },
+  dailyCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.lg, borderWidth: 2, borderColor: line('#F5C443'), backgroundColor: surf('#FFFBEB') },
   streakReward: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
-  streakRewardReady: { borderWidth: 2, borderColor: '#F79009', backgroundColor: '#FFF4E5' },
+  streakRewardReady: { borderWidth: 2, borderColor: line('#F79009'), backgroundColor: surf('#FFF4E5') },
   cheerCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.green, backgroundColor: colors.greenLight },
   cheerTitle: { fontSize: 16, fontWeight: '800', color: colors.greenDark },
-  chestCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.lg, borderWidth: 2, borderColor: '#D9A92B', backgroundColor: '#FFFBEB' },
-  chestTitle: { fontSize: 16, fontWeight: '800', color: '#7A5200' },
-  chestArrow: { fontSize: 26, color: '#7A5200' },
+  chestCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.lg, borderWidth: 2, borderColor: line('#D9A92B'), backgroundColor: surf('#FFFBEB') },
+  chestTitle: { fontSize: 16, fontWeight: '800', color: ink('#7A5200') },
+  chestArrow: { fontSize: 26, color: ink('#7A5200') },
   subjectRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   bubbleHint: { fontSize: 12, color: colors.muted, marginTop: 6 },
   h2: { fontSize: 18, fontWeight: '700', color: colors.text, marginTop: 4 },
@@ -677,12 +679,16 @@ const styles = StyleSheet.create({
   small: { fontSize: 13, color: colors.muted },
   link: { fontSize: 14, fontWeight: '700', color: colors.green, paddingVertical: 12 },
 });
+});
 
 // Год итогов: в январе — прошлый.
 const yearOf = () => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); };
-const yrStyles = StyleSheet.create({
+let yrStyles;
+registerStyles(() => {
+  yrStyles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#1F7A52', borderRadius: 20, padding: 14, borderBottomWidth: 4, borderBottomColor: '#155A3C' },
   title: { fontSize: 18, fontWeight: '900', color: '#FFFFFF' },
   text: { fontSize: 13, fontWeight: '600', color: '#E6F4EC' },
   go: { fontSize: 30, fontWeight: '800', color: '#FFFFFF' },
+});
 });

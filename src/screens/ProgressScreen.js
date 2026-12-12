@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { Card, ProgressBar } from '../components/ui';
 import { Flame } from '../components/icons';
-import { colors, radius } from '../theme';
+import { colors, radius, ink, line, registerStyles, surf } from '../theme';
 import { learnedCount, subjectByCode } from '../data/content';
 import { loadHardWords, loadActivity } from '../lib/api';
 import { PLUS_ENABLED } from '../config';
@@ -182,7 +182,9 @@ export default function ProgressScreen({
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { padding: 20, gap: 12 },
   h1: { fontSize: 24, fontWeight: '800', color: colors.text },
   h2: { fontSize: 18, fontWeight: '700', color: colors.text, marginTop: 8 },
@@ -202,8 +204,9 @@ const styles = StyleSheet.create({
   hardRow: { paddingVertical: 10 },
   rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.track },
   mistakes: { fontSize: 13, fontWeight: '700', color: colors.orangeText },
-  locked: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: radius.lg, borderWidth: 1.5, borderColor: '#D9C8F5', backgroundColor: '#F7F2FD', alignItems: 'flex-start' },
+  locked: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: radius.lg, borderWidth: 1.5, borderColor: line('#D9C8F5'), backgroundColor: surf('#F7F2FD'), alignItems: 'flex-start' },
   lockIcon: { fontSize: 22 },
   lockTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
-  lockCta: { fontSize: 14, fontWeight: '800', color: '#6B3FB8', marginTop: 4 },
+  lockCta: { fontSize: 14, fontWeight: '800', color: ink('#6B3FB8'), marginTop: 4 },
+});
 });

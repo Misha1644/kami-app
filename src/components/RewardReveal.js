@@ -7,6 +7,7 @@
 //   Повышения честные: итоговая редкость капсулы зависит только от того, что в ней уже лежит.
 // intro='flash' — без капсулы, сразу вспышка (после рулетки сундука).
 // Всё на Animated без нативного драйвера — работает и в Snack (веб), и на телефоне.
+import { line, registerStyles, surf } from '../theme';
 import { useEffect, useRef, useState } from 'react';
 import { Modal, View, Text, StyleSheet, Animated, Easing, Pressable } from 'react-native';
 import Svg, { Path, Circle, Ellipse } from 'react-native-svg';
@@ -200,7 +201,7 @@ function ItemArt({ item, kamiColor, silhouette }) {
   if (item.kind === 'hat') return <Kami size={150} color={kamiColor} hat={item.value} />;
   if (item.kind === 'world') {
     return (
-      <View style={{ width: 200, height: 136, borderRadius: 18, overflow: 'hidden', borderWidth: 3, borderColor: '#FFFFFF' }}>
+      <View style={{ width: 200, height: 136, borderRadius: 18, overflow: 'hidden', borderWidth: 3, borderColor: line('#FFFFFF') }}>
         <MapScenery width={200} height={136} points={[]} kind={item.value} dark={false} seed={7} preview />
       </View>
     );
@@ -490,14 +491,16 @@ export default function RewardReveal({ item, kamiColor, intro = 'flash', showPri
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(10,14,30,0.88)' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
   stage: { width: 300, height: 300, alignItems: 'center', justifyContent: 'center' },
   spinner: { alignItems: 'center', justifyContent: 'center' },
   depth: { position: 'absolute' },
   spark: { position: 'absolute' },
-  bg: { width: 170, height: 120, borderRadius: 14, borderWidth: 3, borderColor: '#FFFFFF' },
+  bg: { width: 170, height: 120, borderRadius: 14, borderWidth: 3, borderColor: line('#FFFFFF') },
   title: { alignItems: 'center', gap: 2 },
   rarity: { fontSize: 15, fontWeight: '900', letterSpacing: 2 },
   headline: {
@@ -512,16 +515,17 @@ const styles = StyleSheet.create({
   priceText: { fontSize: 17, fontWeight: '800', color: '#FDE68A' },
   extra: { fontSize: 16, fontWeight: '700', color: '#FDE68A', textAlign: 'center' },
   pack: { alignItems: 'center', gap: 6 },
-  note: { width: 140, height: 140, borderRadius: 70, backgroundColor: '#7A5AF8', borderWidth: 5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  note: { width: 140, height: 140, borderRadius: 70, backgroundColor: '#7A5AF8', borderWidth: 5, borderColor: line('#FFFFFF'), alignItems: 'center', justifyContent: 'center' },
   noteText: { fontSize: 84, fontWeight: '900', color: '#FFFFFF', marginTop: -8 },
-  freeze: { width: 100, height: 100, borderRadius: 50, backgroundColor: '#4A90D9', alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: '#FFFFFF' },
+  freeze: { width: 100, height: 100, borderRadius: 50, backgroundColor: '#4A90D9', alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: line('#FFFFFF') },
   packRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   packText: { fontSize: 40, fontWeight: '900', color: '#FDE68A', textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 0 },
-  flash: { backgroundColor: '#FFFFFF' },
+  flash: { backgroundColor: surf('#FFFFFF') },
   tapHint: { fontSize: 20, fontWeight: '900', color: '#FFFFFF', marginTop: 8 },
   silRect: { backgroundColor: SIL },
   silCircle: { width: 130, height: 130, borderRadius: 65, backgroundColor: SIL },
   shadow: { position: 'absolute', bottom: 46, width: 150, height: 26, borderRadius: 75, backgroundColor: '#000000' },
   rarityOnColor: { textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0, fontSize: 17 },
   pedestal: { position: 'absolute', bottom: 34, width: 170, height: 34, borderRadius: 85, backgroundColor: 'rgba(255,255,255,0.18)' },
+});
 });

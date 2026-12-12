@@ -6,7 +6,7 @@ import { Flame } from './icons';
 import Teacher from './Teacher';
 import { AnimalFace, ANIMALS } from './Animals';
 import { TEACHERS } from '../data/teachers';
-import { colors } from '../theme';
+import { colors, surf } from '../theme';
 
 const BY_AVATAR = {
   ...Object.fromEntries(Object.values(TEACHERS).map((t) => [t.avatar, t])),
@@ -47,7 +47,7 @@ export default function UserAvatar({ value = 'person', size = 40, kamiColor, hat
   // Ками-чемпион — эксклюзивный аватар за 300 дней серии: Ками в огненном круге.
   if (value === 'kami-streak') {
     return (
-      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#FFE8D1', borderWidth: Math.max(2, size * 0.06), borderColor: '#F97316', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: surf('#FFE8D1'), borderWidth: Math.max(2, size * 0.06), borderColor: '#F97316', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
         <Kami size={size * 0.74} color={kamiColor} hat={hat} />
         <View style={{ position: 'absolute', top: size * 0.02, right: size * 0.1 }}>
           <Flame size={size * 0.34} color="#F97316" />

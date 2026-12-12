@@ -1,6 +1,7 @@
 // Редкость вещи по цене — одна шкала для магазина, каталога и страницы предмета.
 // color — текст и рамка, bg — фон карточки, short — короткая метка для маленьких карточек.
 import { tr } from '../i18n';
+import { ink, surf } from '../theme';
 
 // Самые редкие — легендарные (от 10 000 ≈ год занятий), ниже — мифические (4 000–9 999, красные).
 export const LEGEND = 10000;
@@ -19,5 +20,6 @@ const TIERS = [
 export function rarityOf(price) {
   const t = TIERS.find((x) => price >= x.min);
   if (!t || !price) return null;
-  return { ...t, label: tr(t.label), short: tr(t.short) };
+  // в тёмном оформлении: светлый текст и тёмная подложка того же оттенка
+  return { ...t, color: ink(t.color), bg: surf(t.bg), label: tr(t.label), short: tr(t.short) };
 }

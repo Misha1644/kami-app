@@ -1,7 +1,7 @@
 // Заглушки на время загрузки: серые карточки вместо пустого экрана, чтобы было видно, что всё грузится.
 import { useEffect, useRef } from 'react';
 import { Animated, View, StyleSheet } from 'react-native';
-import { colors, radius } from '../theme';
+import { colors, radius, registerStyles, surf } from '../theme';
 
 export default function Skeleton() {
   const pulse = useRef(new Animated.Value(0.5)).current;
@@ -28,8 +28,11 @@ export default function Skeleton() {
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { flex: 1, padding: 20, paddingTop: 60, gap: 14, backgroundColor: colors.bg },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
-  box: { backgroundColor: '#E3E7E4' },
+  box: { backgroundColor: surf('#E3E7E4') },
+});
 });

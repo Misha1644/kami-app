@@ -4,7 +4,7 @@ import CoinBalance, { coinRow } from '../components/CoinBalance';
 import { useState } from 'react';
 import { ScrollView, View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { Button, Card } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, line, registerStyles, surf } from '../theme';
 import { learnedCount, subjectsForGrade, WEEKDAYS, subjectByCode, nextSchoolDay, customCode, isCustom, CUSTOM_MAX } from '../data/content';
 import { tr } from '../i18n';
 import { suggestions, fmtDate, parseDate, todayIso } from '../data/holidays';
@@ -397,7 +397,9 @@ export default function ScheduleScreen({ topics = [], learned, currentTopics = {
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { padding: 20, gap: 14 },
   steps: { gap: 8, padding: 14, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 2, borderColor: colors.green },
   stepsTitle: { fontSize: 17, fontWeight: '800', color: colors.text },
@@ -414,8 +416,8 @@ const styles = StyleSheet.create({
   radio: { fontSize: 18, color: colors.green, width: 20, textAlign: 'center' },
   nowText: { fontSize: 12, fontWeight: '800', color: '#FFFFFF', textTransform: 'uppercase' },
   status: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, maxWidth: 120 },
-  statusDone: { backgroundColor: '#E3F4EA' },
-  statusStarted: { backgroundColor: '#FDEBD9' },
+  statusDone: { backgroundColor: surf('#E3F4EA') },
+  statusStarted: { backgroundColor: surf('#FDEBD9') },
   statusNew: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   statusText: { fontSize: 12, fontWeight: '800', color: '#FFFFFF', textAlign: 'center' },
   h1: { fontSize: 24, fontWeight: '800', color: colors.text },
@@ -426,7 +428,7 @@ const styles = StyleSheet.create({
   small: { fontSize: 13, color: colors.muted },
   label: { fontSize: 15, fontWeight: '700', color: colors.text },
   days: { flexDirection: 'row', gap: 8 },
-  day: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#C9D0CB', backgroundColor: colors.card, minHeight: 52, justifyContent: 'center' },
+  day: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: radius.md, borderWidth: 1.5, borderColor: line('#C9D0CB'), backgroundColor: colors.card, minHeight: 52, justifyContent: 'center' },
   dayActive: { backgroundColor: colors.green, borderColor: colors.green },
   dayText: { fontSize: 15, fontWeight: '700', color: colors.text },
   dayCount: { fontSize: 12, color: colors.muted },
@@ -439,20 +441,21 @@ const styles = StyleSheet.create({
   wordsText: { fontSize: 13, fontWeight: '700', color: colors.greenDark },
   remove: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   removeText: { fontSize: 16, color: colors.muted },
-  addButton: { minHeight: 52, borderRadius: radius.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#9AA49F', alignItems: 'center', justifyContent: 'center' },
+  addButton: { minHeight: 52, borderRadius: radius.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: line('#9AA49F'), alignItems: 'center', justifyContent: 'center' },
   addText: { fontSize: 16, fontWeight: '700', color: colors.green },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  subjectChip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.sm, borderWidth: 1.5, borderColor: '#C9D0CB', backgroundColor: colors.card },
+  subjectChip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.sm, borderWidth: 1.5, borderColor: line('#C9D0CB'), backgroundColor: colors.card },
   subjectChipText: { fontSize: 14, color: colors.text },
   customChip: { borderColor: colors.orange, backgroundColor: colors.orangeLight },
   customChipText: { color: colors.orangeText },
   newChip: { borderStyle: 'dashed', borderColor: colors.green },
   newChipText: { fontSize: 14, fontWeight: '700', color: colors.green },
-  input: { minHeight: 50, borderWidth: 1.5, borderColor: '#C9D0CB', borderRadius: radius.md, paddingHorizontal: 14, fontSize: 16, backgroundColor: colors.card, color: colors.text },
+  input: { minHeight: 50, borderWidth: 1.5, borderColor: line('#C9D0CB'), borderRadius: radius.md, paddingHorizontal: 14, fontSize: 16, backgroundColor: colors.card, color: colors.text },
   saveButton: { minHeight: 50, borderRadius: radius.md, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
   saveText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
   link: { fontSize: 15, fontWeight: '700', color: colors.green, paddingVertical: 12 },
   error: { color: colors.danger, fontSize: 14 },
   mapLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   mapLinkText: { fontSize: 15, fontWeight: '800', color: colors.green },
+});
 });

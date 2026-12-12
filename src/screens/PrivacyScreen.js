@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { Button } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, line, registerStyles } from '../theme';
 import { PRIVACY } from '../data/privacy';
 import { PRIVACY_UPDATED, SUPPORT_EMAIL } from '../config';
 import { tr, getLang } from '../i18n';
@@ -42,10 +42,12 @@ export default function PrivacyScreen({ onBack }) {
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { padding: 20, gap: 14 },
   langRow: { flexDirection: 'row', gap: 8 },
-  chip: { minHeight: 40, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#C9D0CB', justifyContent: 'center' },
+  chip: { minHeight: 40, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: line('#C9D0CB'), justifyContent: 'center' },
   chipActive: { borderColor: colors.green, backgroundColor: colors.greenLight },
   chipText: { fontSize: 14, color: colors.text },
   chipTextActive: { color: colors.greenDark, fontWeight: '700' },
@@ -53,4 +55,5 @@ const styles = StyleSheet.create({
   h2: { fontSize: 16, fontWeight: '700', color: colors.text },
   body: { fontSize: 15, lineHeight: 22, color: colors.text },
   small: { fontSize: 13, color: colors.muted },
+});
 });

@@ -8,7 +8,7 @@ import UserAvatar from './UserAvatar';
 import { BgSwatch } from './Background';
 import { Coin } from './icons';
 import { Button } from './ui';
-import { colors, radius } from '../theme';
+import { colors, radius, ink, registerStyles, surf } from '../theme';
 import { tr, itemTitle } from '../i18n';
 import { plural } from '../data/content';
 import { fmtDate } from '../data/holidays';
@@ -156,7 +156,9 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   full: { flex: 1, backgroundColor: colors.bg },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingRight: 16 },
   back: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, alignSelf: 'flex-start' },
@@ -173,10 +175,11 @@ const styles = StyleSheet.create({
   rare: { alignSelf: 'center', fontSize: 13, fontWeight: '900', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, overflow: 'hidden', letterSpacing: 0.5 },
   msg: { textAlign: 'center', fontSize: 15, fontWeight: '800', color: colors.greenDark, marginBottom: 8 },
   note: { textAlign: 'center', fontSize: 15, fontWeight: '700', color: colors.muted, paddingVertical: 12 },
-  inShop: { backgroundColor: '#E3F5EC', borderRadius: radius.lg, borderWidth: 2, borderColor: colors.green, paddingVertical: 12, alignItems: 'center' },
+  inShop: { backgroundColor: surf('#E3F5EC'), borderRadius: radius.lg, borderWidth: 2, borderColor: colors.green, paddingVertical: 12, alignItems: 'center' },
   inShopText: { fontSize: 18, fontWeight: '900', color: colors.greenDark },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  price: { fontSize: 24, fontWeight: '900', color: '#7A5200' },
+  price: { fontSize: 24, fontWeight: '900', color: ink('#7A5200') },
   bottom: { padding: 20, paddingBottom: 24 },
   worn: { textAlign: 'center', fontSize: 17, fontWeight: '800', color: colors.green, paddingVertical: 14 },
+});
 });

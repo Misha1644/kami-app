@@ -9,7 +9,7 @@ import { BgSwatch } from '../components/Background';
 import { MapScenery, WORLDS } from '../components/MapScenery';
 import { Coin } from '../components/icons';
 import ItemPage from '../components/ItemPage';
-import { colors, radius } from '../theme';
+import { colors, radius, ink, registerStyles, surf } from '../theme';
 import { tr, itemTitle } from '../i18n';
 import { rarityOf } from '../lib/rarity';
 import { loadItemsLastSeen } from '../lib/api';
@@ -149,7 +149,7 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
         <View style={styles.badges}>
           {mine && <Text style={[styles.badge, styles.badgeMine]}>✓ {tr('Есть')}</Text>}
           {!mine && inShop(i) && <Text style={[styles.badge, styles.badgeShop]}>🛍</Text>}
-          {!!r && <Text style={[styles.badge, { color: r.color, backgroundColor: '#FFFFFF' }]}>{r.short}</Text>}
+          {!!r && <Text style={[styles.badge, { color: r.color, backgroundColor: surf('#FFFFFF') }]}>{r.short}</Text>}
         </View>
       </Pressable>
     );
@@ -237,7 +237,9 @@ export default function CatalogScreen({ shop, student, plan, kamiColor, world, o
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   full: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
   back: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
@@ -249,7 +251,7 @@ const styles = StyleSheet.create({
   rowLabel: { fontSize: 13, fontWeight: '800', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.4 },
   chips: { gap: 8, paddingRight: 16 },
   chip: { minHeight: 38, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 999, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.card },
-  chipOn: { borderColor: colors.green, backgroundColor: '#E3F5EC' },
+  chipOn: { borderColor: colors.green, backgroundColor: surf('#E3F5EC') },
   chipText: { fontSize: 14, fontWeight: '700', color: colors.text },
   chipTextOn: { color: colors.greenDark },
   filterBtn: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 14, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 2, borderColor: colors.border },
@@ -268,10 +270,11 @@ const styles = StyleSheet.create({
   bgArt: { width: 64, height: 48, borderRadius: 8, borderWidth: 1, borderColor: colors.border },
   cardTitle: { fontSize: 12, fontWeight: '800', color: colors.text, textAlign: 'center', minHeight: 30 },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  price: { fontSize: 12, fontWeight: '800', color: '#7A5200' },
+  price: { fontSize: 12, fontWeight: '800', color: ink('#7A5200') },
   free: { fontSize: 11, fontWeight: '700', color: colors.muted },
   badges: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4, minHeight: 18 },
   badge: { fontSize: 11, fontWeight: '800', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, overflow: 'hidden' },
-  badgeMine: { color: colors.greenDark, backgroundColor: '#E3F5EC' },
-  badgeShop: { backgroundColor: '#FFF4CC' },
+  badgeMine: { color: colors.greenDark, backgroundColor: surf('#E3F5EC') },
+  badgeShop: { backgroundColor: surf('#FFF4CC') },
+});
 });

@@ -6,7 +6,7 @@ import Chest from './Chest';
 import RewardReveal from './RewardReveal';
 import { Coin, Snowflake } from './icons';
 import { Button } from './ui';
-import { colors, radius } from '../theme';
+import { colors, radius, ink, line, registerStyles, surf } from '../theme';
 import { plural } from '../data/content';
 import { tr } from '../i18n';
 
@@ -117,7 +117,7 @@ export function DailyRewardModal({ day, reset, onClaim, onOpenChest, onClose }) 
     const big = r.day === 7;
     const t = (
       <View style={[styles.tile, big && styles.tileBig, done && styles.tileDone, isNow && !claimed && styles.tileNow]}>
-        <Text style={[styles.tileDay, big && { color: '#7A4A00' }]}>{tr('День {0}', r.day)}</Text>
+        <Text style={[styles.tileDay, big && { color: ink('#7A4A00') }]}>{tr('День {0}', r.day)}</Text>
         <View style={{ opacity: done && !isNow ? 0.45 : 1 }}><DailyIcon r={r} big={big} /></View>
         <Text style={styles.tileLabel} numberOfLines={2}>
           {r.freeze ? tr('Заморозка') : r.chest && !r.coins ? tr('Сундук') : `+${r.coins}`}
@@ -187,7 +187,9 @@ export function DailyRewardModal({ day, reset, onClaim, onOpenChest, onClose }) 
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(10,14,30,0.75)', alignItems: 'center', justifyContent: 'center', padding: 18 },
   card: { width: '100%', maxWidth: 420, backgroundColor: colors.card, borderRadius: radius.lg, padding: 18, gap: 12, alignItems: 'center' },
   title: { fontSize: 24, fontWeight: '900', color: colors.text },
@@ -196,10 +198,10 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, alignSelf: 'stretch' },
   cell: { width: '30%' },
   cellBig: { width: '94%' },
-  tile: { alignItems: 'center', gap: 4, paddingVertical: 10, borderRadius: 12, backgroundColor: '#F2F4F7', borderWidth: 2, borderColor: 'transparent', minHeight: 104, justifyContent: 'center' },
-  tileBig: { backgroundColor: '#FFF4CC', borderColor: '#F5C443', minHeight: 96 },
+  tile: { alignItems: 'center', gap: 4, paddingVertical: 10, borderRadius: 12, backgroundColor: surf('#F2F4F7'), borderWidth: 2, borderColor: 'transparent', minHeight: 104, justifyContent: 'center' },
+  tileBig: { backgroundColor: surf('#FFF4CC'), borderColor: line('#F5C443'), minHeight: 96 },
   tileNow: { borderColor: colors.green, backgroundColor: colors.greenLight },
-  tileDone: { backgroundColor: '#ECFDF3' },
+  tileDone: { backgroundColor: surf('#ECFDF3') },
   tileDay: { fontSize: 12, fontWeight: '800', color: colors.muted },
   tileLabel: { fontSize: 14, fontWeight: '800', color: colors.text },
   check: { position: 'absolute', top: 6, right: 6, width: 20, height: 20, borderRadius: 10, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
@@ -207,9 +209,10 @@ const styles = StyleSheet.create({
   freeze: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#4A90D9', alignItems: 'center', justifyContent: 'center' },
   combo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   comboCoins: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  comboText: { fontSize: 16, fontWeight: '900', color: '#7A5200' },
+  comboText: { fontSize: 16, fontWeight: '900', color: ink('#7A5200') },
   fly: { position: 'absolute', top: '45%', alignSelf: 'center', fontSize: 26, fontWeight: '900', color: '#F79009' },
   got: { fontSize: 16, fontWeight: '800', color: colors.green, textAlign: 'center' },
   error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
   later: { fontSize: 15, fontWeight: '700', color: colors.muted, textAlign: 'center', paddingVertical: 8 },
+});
 });

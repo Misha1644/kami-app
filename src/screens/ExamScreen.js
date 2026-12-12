@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { Button, Card } from '../components/ui';
 import Teacher from '../components/Teacher';
-import { colors, radius } from '../theme';
+import { colors, radius, ink, line, registerStyles, surf } from '../theme';
 import { subjectByCode } from '../data/content';
 import { teacherFor } from '../data/teachers';
 import { daysUntil, whenText, isoDay } from '../lib/exams';
@@ -172,7 +172,9 @@ export default function ExamScreen({ topics, exams, plan, kamiColor, onCreate, o
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { padding: 20, gap: 12 },
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { fontSize: 16, fontWeight: '700', color: colors.green },
@@ -184,12 +186,13 @@ const styles = StyleSheet.create({
   error: { fontSize: 14, color: colors.danger },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 40, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#C9D0CB', justifyContent: 'center' },
+  chip: { minHeight: 40, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: 1.5, borderColor: line('#C9D0CB'), justifyContent: 'center' },
   chipActive: { borderColor: colors.green, backgroundColor: colors.greenLight },
   chipText: { fontSize: 14, color: colors.text },
   chipTextActive: { color: colors.greenDark, fontWeight: '700' },
   link: { fontSize: 14, fontWeight: '700', color: colors.muted, paddingVertical: 12 },
-  locked: { gap: 6, padding: 16, borderRadius: radius.lg, borderWidth: 1.5, borderColor: '#D9C8F5', backgroundColor: '#F7F2FD' },
+  locked: { gap: 6, padding: 16, borderRadius: radius.lg, borderWidth: 1.5, borderColor: line('#D9C8F5'), backgroundColor: surf('#F7F2FD') },
   lockTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
-  lockCta: { fontSize: 14, fontWeight: '800', color: '#6B3FB8' },
+  lockCta: { fontSize: 14, fontWeight: '800', color: ink('#6B3FB8') },
+});
 });

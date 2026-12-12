@@ -14,7 +14,7 @@ import UserAvatar from '../components/UserAvatar';
 import { BgSwatch } from '../components/Background';
 import { Coin } from '../components/icons';
 import { Button } from '../components/ui';
-import { colors, radius } from '../theme';
+import { colors, radius, ink, line, registerStyles, surf } from '../theme';
 import { plural } from '../data/content';
 import { tr, itemTitle } from '../i18n';
 
@@ -255,7 +255,9 @@ export default function ChestScreen({ type, left, shopItems = [], onOpen, onEqui
   );
 }
 
-const styles = StyleSheet.create({
+let styles;
+registerStyles(() => {
+  styles = StyleSheet.create({
   wrap: { flexGrow: 1, padding: 20, gap: 14 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   h1: { fontSize: 22, fontWeight: '800', color: colors.text },
@@ -274,13 +276,14 @@ const styles = StyleSheet.create({
   markerTop: { position: 'absolute', left: '50%', top: -2, marginLeft: -9, width: 18, height: 12, backgroundColor: '#F5C443', borderBottomLeftRadius: 9, borderBottomRightRadius: 9 },
   spinning: { fontSize: 16, fontWeight: '700', color: colors.muted, textAlign: 'center' },
   reward: { alignItems: 'center', gap: 6, padding: 16, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  rewardLegend: { borderColor: '#F5C443', borderWidth: 3, backgroundColor: '#FFFBEB' },
-  legend: { fontSize: 14, fontWeight: '800', letterSpacing: 1, color: '#B54708' },
+  rewardLegend: { borderColor: line('#F5C443'), borderWidth: 3, backgroundColor: surf('#FFFBEB') },
+  legend: { fontSize: 14, fontWeight: '800', letterSpacing: 1, color: ink('#B54708') },
   itemKind: { fontSize: 13, fontWeight: '700', color: colors.muted },
   itemTitle: { fontSize: 20, fontWeight: '800', color: colors.text },
   price: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
   oddsLink: { fontSize: 13, fontWeight: '700', color: colors.muted, textAlign: 'center', paddingVertical: 8, textDecorationLine: 'underline' },
   odds: { fontSize: 12, color: colors.muted, textAlign: 'center', lineHeight: 17 },
-  boost: { fontSize: 14, fontWeight: '800', color: '#9A4A10', backgroundColor: '#FDEBD9', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, textAlign: 'center', overflow: 'hidden' },
+  boost: { fontSize: 14, fontWeight: '800', color: ink('#9A4A10'), backgroundColor: surf('#FDEBD9'), borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, textAlign: 'center', overflow: 'hidden' },
+});
 });
