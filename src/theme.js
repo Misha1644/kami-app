@@ -34,8 +34,8 @@ const DARK = {
 // Цветовые темы: главный цвет (кнопки, полоски, выделение). plus — только с Ками Плюс.
 export const THEMES = [
   { id: 'kami', title: 'Ками', swatch: '#1F7A52', light: ['#1F7A52', '#165C3D', '#EEF6F1', '#2F9E6E'], dark: ['#2E9E6B', '#6FD8A2', '#17302A', '#3DBA82'] },
-  { id: 'sea', title: 'Море', swatch: '#1570EF', light: ['#1570EF', '#0B4FB3', '#EAF2FE', '#3B8BF5'], dark: ['#2E7FF0', '#8CB8FA', '#152A45', '#4C93F5'] },
-  { id: 'berry', title: 'Малина', swatch: '#C11574', light: ['#C11574', '#8E0F55', '#FCEAF4', '#DD2590'], dark: ['#D9408F', '#F5A3CC', '#3A1A2B', '#E35AA0'] },
+  { id: 'sea', title: 'Море', swatch: '#1570EF', plus: true, light: ['#1570EF', '#0B4FB3', '#EAF2FE', '#3B8BF5'], dark: ['#2E7FF0', '#8CB8FA', '#152A45', '#4C93F5'] },
+  { id: 'berry', title: 'Малина', swatch: '#C11574', plus: true, light: ['#C11574', '#8E0F55', '#FCEAF4', '#DD2590'], dark: ['#D9408F', '#F5A3CC', '#3A1A2B', '#E35AA0'] },
   { id: 'galaxy', title: 'Галактика', swatch: '#6B3FB8', plus: true, light: ['#6B3FB8', '#4E2A8E', '#F3ECFC', '#8456D6'], dark: ['#8B5CF6', '#C4B1FA', '#2A2140', '#9D74F7'] },
   { id: 'sunset', title: 'Закат', swatch: '#D9482B', plus: true, light: ['#D9482B', '#A3321C', '#FDEDE8', '#EC6A4C'], dark: ['#EC6A4C', '#F8B3A2', '#3D2019', '#F07D62'] },
   { id: 'orchard', title: 'Апельсин', swatch: '#E07B00', plus: true, light: ['#C96E00', '#8F4E00', '#FFF2E0', '#E58A12'], dark: ['#E58A12', '#FAC27A', '#3B2A14', '#F09A2A'] },

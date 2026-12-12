@@ -16,7 +16,7 @@ const LANGS = [
   { code: 'ar', label: 'العربية' },
 ];
 
-export default function StudentSetupScreen({ onCreated, lang: uiLang = 'ru', onLang }) {
+export default function StudentSetupScreen({ onCreated, onCancel, lang: uiLang = 'ru', onLang }) {
   const [nickname, setNickname] = useState('');
   const [lang, setLangState] = useState(uiLang);
   // Выбор языка сразу переключает и интерфейс.
@@ -39,6 +39,11 @@ export default function StudentSetupScreen({ onCreated, lang: uiLang = 'ru', onL
 
   return (
     <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
+      {!!onCancel && (
+        <Pressable onPress={onCancel} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
+          <Text style={{ fontSize: 16, fontWeight: '700', color: colors.green }}>{tr('‹ Назад')}</Text>
+        </Pressable>
+      )}
       <View style={{ alignItems: 'center' }}><Kami size={120} /></View>
       <Text style={styles.h1}>{tr('Кто будет учиться?')}</Text>
       <Text style={styles.muted}>{tr('Достаточно имени или псевдонима. Фамилия и фото не нужны.')}</Text>

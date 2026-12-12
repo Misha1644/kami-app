@@ -85,7 +85,7 @@ export default function ParentScreen({ student, topics, learned, streakInfo, exa
 
       <Card style={{ gap: 10 }}>
         <Text style={styles.h2}>📊 {tr('Отчёт за неделю')}</Text>
-        {activity != null && (
+        {activity != null && open && (
           <>
             <View style={styles.bars} accessible accessibilityLabel={tr('Верные ответы по дням за последние 7 дней')}>
               {now.bars.map((b, i) => {
@@ -110,7 +110,7 @@ export default function ParentScreen({ student, topics, learned, streakInfo, exa
         <Text style={styles.body}>
           {activity == null ? tr('Загрузка…') : tr('Занятия {0} {1} из 7, повторено и выучено {2} {3}.', now.days, plural(now.days, tr('день'), tr('дня'), tr('дней')), now.words, plural(now.words, tr('слово'), tr('слова'), tr('слов')))}
         </Text>
-        {activity != null && (
+        {activity != null && open && (
           <Text style={styles.small}>
             {now.days > before.days ? tr('Больше, чем на прошлой неделе ({0}) ↑', before.days)
               : now.days < before.days ? tr('Меньше, чем на прошлой неделе ({0}) ↓', before.days)

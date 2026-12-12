@@ -48,7 +48,7 @@ import {
   getStudent, loadTopics, loadLearned, loadStreak, recordAnswer, loadWordsToday,
   loadShop, buyItem, equipItem, openChest, myCheers, setFriendsEnabled, CHEERS,
   loadExams, createExam, deleteExam, saveExamScore, loadSchedule, saveScheduleDay, updateStudent, startTrial,
-  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, fixAnswer, loadLevel, markKnown, loadCurrentTopics, saveCurrentTopic,
+  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, buyPlusWithCoins, setActiveStudent, listStudents, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, fixAnswer, loadLevel, markKnown, loadCurrentTopics, saveCurrentTopic,
   updateGrade, loadDueWords,
 } from './src/lib/api';
 import { remindersSupported, remindersEnabled, rescheduleReminders, setRemindersEnabled, setReminderHolidays } from './src/lib/reminders';
@@ -82,6 +82,8 @@ export default function App() {
   const [lessonTopic, setLessonTopic] = useState(null);
 
   const [plan, setPlan] = useState({ plus: false, trialUsed: false });
+  const [kids, setKids] = useState([]); // дети аккаунта (до 3)
+  const [addingKid, setAddingKid] = useState(false);
   const [showFriends, setShowFriends] = useState(false);
   const [exams, setExams] = useState([]);
   const [examsDone, setExamsDone] = useState({}); // { [examId]: true } — сегодня уже готовился
@@ -169,8 +171,8 @@ export default function App() {
     (async () => {
       try {
         setLoadError('');
-        const [s, p] = await Promise.all([getStudent(), loadPlan()]);
-        const t = await loadTopics(s?.grade);
+        const s = await getStudent();
+        const [p, t] = await Promise.all([loadPlan(s?.id), loadTopics(s?.grade)]);
         if (cancelled) return;
         setPlan(p);
         setTopics(t);
@@ -188,6 +190,7 @@ export default function App() {
 
   // Всё, что относится к ученику. Вызывается при входе и по кнопке «Обновить».
   const loadStudentData = useCallback(async (id) => {
+    listStudents().then(setKids).catch(() => {});
     const [learnedStd, info, today, sch, shopData, due, current, remOn] = await Promise.all([
       loadLearned(id).catch(() => ({})),
       loadStreak(id),
@@ -251,8 +254,8 @@ export default function App() {
   async function refresh() {
     setRefreshing(true);
     try {
-      const [s, p] = await Promise.all([getStudent(), loadPlan()]);
-      const t = await loadTopics(s?.grade);
+      const s = await getStudent();
+      const [p, t] = await Promise.all([loadPlan(s?.id), loadTopics(s?.grade)]);
       setPlan(p);
       setTopics(t);
       setStudent(s);
@@ -504,7 +507,23 @@ export default function App() {
   }
 
   async function onStartTrial() {
-    setPlan(await startTrial());
+    await startTrial();
+    setPlan(await loadPlan(student?.id));
+  }
+
+  // Месяц Плюса за монеты.
+  async function onBuyPlusCoins() {
+    const p = await buyPlusWithCoins(student.id);
+    setPlan(p);
+    setStudent((s) => ({ ...s, coins: Math.max(0, s.coins - p.coinPrice) }));
+  }
+
+  // Несколько детей в аккаунте: переключение и добавление.
+  async function onSwitchKid(id) {
+    if (id === student?.id) return;
+    await setActiveStudent(id);
+    setTab('home');
+    await refresh();
   }
 
   async function onSaveDay(weekday, codes) {
@@ -520,6 +539,7 @@ export default function App() {
   }
 
   async function signOut() {
+    await setActiveStudent(null);
     await supabase.auth.signOut();
     setLearned({});
     setStreakInfo(EMPTY_STREAK);
@@ -573,13 +593,29 @@ export default function App() {
         <Text style={styles.link} onPress={signOut} accessibilityRole="button">{tr('Выйти и попробовать снова')}</Text>
       </View>
     );
+  } else if (addingKid && student) {
+    screen = (
+      <StudentSetupScreen
+        lang={preLang}
+        onLang={setPreLang}
+        onCancel={() => setAddingKid(false)}
+        onCreated={async (s) => {
+          await setActiveStudent(s.id);
+          setAddingKid(false);
+          setTab('home');
+          await refresh();
+        }}
+      />
+    );
   } else if (!student) {
     screen = (
       <StudentSetupScreen
         lang={preLang}
         onLang={setPreLang}
         onCreated={async (s) => {
+          await setActiveStudent(s.id);
           setTopics(await loadTopics(s.grade));
+          setPlan(await loadPlan(s.id));
           setStudent(s);
         }}
       />
@@ -614,7 +650,7 @@ export default function App() {
           setFirstLesson(false);
           setLessonTopic(null);
         }}
-        onOpenChest={(after) => { lessonChestAfter.current = after; setLessonChest(true); }}
+        onOpenChest={plan.plus ? (after) => { lessonChestAfter.current = after; setLessonChest(true); } : null}
       />
     );
     // Сундук за урок открывается поверх урока: после него урок покажет статистику, а не главную.
@@ -728,7 +764,7 @@ export default function App() {
   } else if (showPrivacy) {
     screen = <PrivacyScreen onBack={() => setShowPrivacy(false)} />;
   } else if (showPlus) {
-    screen = <PlusScreen plan={plan} toBuy={plusToBuy} onBack={() => setShowPlus(false)} onStartTrial={onStartTrial} />;
+    screen = <PlusScreen plan={plan} coins={student?.coins || 0} kidsCount={kids.length} toBuy={plusToBuy} onBack={() => setShowPlus(false)} onStartTrial={onStartTrial} onBuyPlusCoins={onBuyPlusCoins} />;
   } else if (topicsFor) {
     screen = (
       <TopicsScreen
@@ -756,13 +792,12 @@ export default function App() {
           shop={shop}
           plan={plan}
           kamiColor={kamiColor}
-          onOpenChest={setChestType}
+          onOpenChest={plan.plus ? setChestType : () => openPlus?.()}
+          chestsLocked={!plan.plus}
           onBuy={onBuy}
           onEquip={onEquip}
           onOpenPlus={openPlus}
-          plusNag={plusNag ? { free: plan.source === 'free_period' } : null}
-          onHidePlusNag={() => setPlusNagHidden(true)}
-          onBuyPlus={() => { setPlusToBuy(true); setShowPlus(true); }}
+          onBuyPlusCoins={onBuyPlusCoins}
           refreshing={refreshing}
           onRefresh={refresh}
           world={world}
@@ -827,6 +862,9 @@ export default function App() {
           onOpenFriends={() => setShowFriends(true)}
           onToggleFriends={async (on) => { await setFriendsEnabled(studentId, on); setStudent((s) => ({ ...s, friends_enabled: on })); }}
           onSignOut={signOut}
+          kids={kids}
+          onSwitchKid={onSwitchKid}
+          onAddKid={kids.length < 3 ? () => setAddingKid(true) : null}
           refreshing={refreshing}
           onRefresh={refresh}
         />
@@ -838,6 +876,9 @@ export default function App() {
           quests={quests}
           onClaimQuest={onClaimQuest}
           onOpenPlus={openPlus}
+          plusNag={plusNag ? { free: plan.source === 'free_period' } : null}
+          onHidePlusNag={() => setPlusNagHidden(true)}
+          onBuyPlus={() => { setPlusToBuy(true); setShowPlus(true); }}
           savedLessons={savedLessons}
           topics={allTopics}
           student={student}
@@ -848,7 +889,8 @@ export default function App() {
           goalBanner={goalBanner}
           schedule={schedule}
           onStartTopic={(id) => { setGoalBanner(''); setLessonTopic(id); }}
-          onOpenChest={setChestType}
+          onOpenChest={plan.plus ? setChestType : () => openPlus?.()}
+          chestsLocked={!plan.plus}
           exams={exams}
           examsDone={examsDone}
           onOpenExams={() => setShowExams(true)}

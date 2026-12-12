@@ -1,5 +1,6 @@
 // «Ками Плюс» — подписка для родителей.
-// Бесплатно работают уроки. С Плюсом — отчёты об успехах, трудные слова, цвета оформления.
+// Бесплатно — всё для учёбы. С Плюсом — магазин, сундуки, контрольные, подробные отчёты, оформление.
+// Тарифы: месяц/год на 1 ребёнка, семейный — до 3 детей. Ещё можно обменять монеты на месяц Плюса.
 // Пробный период 3 дня (один раз на аккаунт). Оплата — через App Store / Google Play,
 // пока не подключена (PAYMENTS_ENABLED). Цены — предварительные, их легко поменять в PLANS.
 import { useEffect, useRef, useState } from 'react';
@@ -11,24 +12,30 @@ import { Button, Card } from '../components/ui';
 import { colors, radius, ink, line, registerStyles, surf } from '../theme';
 import { KAMI_COLORS } from '../data/content';
 import { tr } from '../i18n';
+import PlusCoins from '../components/PlusCoins';
 
+// Обычный Плюс — на 1 ребёнка, семейный — на всех детей аккаунта (до 3).
 const PLANS = [
-  { id: 'year', title: 'Год', price: '39,99 €', note: '3,33 € в месяц · выгоднее на 33%' },
-  { id: 'month', title: 'Месяц', price: '4,99 €', note: 'можно отменить в любой момент' },
+  { id: 'year', title: 'Год · 1 ребёнок', price: '39,99 €', note: '3,33 € в месяц · выгоднее на 33%' },
+  { id: 'month', title: 'Месяц · 1 ребёнок', price: '4,99 €', note: 'можно отменить в любой момент' },
+  { id: 'family', title: 'Семья · до 3 детей', price: '9,99 €', note: 'в месяц · Плюс у всех детей в аккаунте' },
 ];
 
+// Бесплатно — всё для учёбы. С Плюсом — магазин, сундуки, контрольные, подробные отчёты, оформление.
 const BENEFITS = [
-  { title: 'Уроки, повторение, факт дня', free: '✓', plus: '✓' },
-  { title: 'Магазин, аватары, серия', free: '✓', plus: '✓' },
-  { title: 'Активность по дням', free: '—', plus: '✓' },
-  { title: 'Готовность по предметам', free: '—', plus: '✓' },
-  { title: 'Трудные слова', free: '—', plus: '✓' },
+  { title: 'Уроки, повторение, работа над ошибками', free: '✓', plus: '✓' },
+  { title: 'Расписание и темы', free: '✓', plus: '✓' },
+  { title: 'Лига с друзьями', free: '✓', plus: '✓' },
+  { title: 'Отчёт родителю', free: 'раз в месяц', plus: 'каждую неделю' },
+  { title: 'Магазин и сундуки', free: '—', plus: '✓' },
+  { title: 'Пробные контрольные', free: '—', plus: '✓' },
+  { title: 'Статистика и трудные слова', free: '—', plus: '✓' },
+  { title: 'Цвета оформления', free: '1', plus: '8' },
   { title: 'Фиолетовый Ками', free: '—', plus: '✓' },
-  { title: 'Цвета оформления', free: '3', plus: '8' },
   { title: 'Подарок при оформлении', free: '—', plus: '+500 монет' },
 ];
 
-export default function PlusScreen({ plan, onBack, onStartTrial, toBuy }) {
+export default function PlusScreen({ plan, onBack, onStartTrial, toBuy, coins = 0, kidsCount = 1, onBuyPlusCoins }) {
   const scrollRef = useRef(null);
   // «Оформить» с плашки на главной — сразу к тарифам
   useEffect(() => {
@@ -62,7 +69,7 @@ export default function PlusScreen({ plan, onBack, onStartTrial, toBuy }) {
       <View style={styles.hero}>
         <Kami size={130} color={KAMI_COLORS['color-plus']} />
         <Text style={styles.h1}>{tr('Ками Плюс')}</Text>
-        <Text style={styles.muted}>{tr('Подробные отчёты для родителей и больше красок для ребёнка.')}</Text>
+        <Text style={styles.muted}>{tr('Учиться можно бесплатно. С Плюсом — магазин, сундуки, контрольные и подробные отчёты.')}</Text>
       </View>
 
       {plan.plus && (
@@ -74,7 +81,9 @@ export default function PlusScreen({ plan, onBack, onStartTrial, toBuy }) {
               : plan.source === 'free_period'
                 ? tr('Сейчас Ками Плюс бесплатно для всех — до {0}.', new Date(plan.expiresAt).toLocaleDateString('ru-RU'))
               : plan.source === 'trial'
-                ? tr('Пробный период до {0}. Потом отчёты закроются, а уроки останутся бесплатными.', new Date(plan.expiresAt).toLocaleDateString('ru-RU'))
+                ? tr('Пробный период до {0}. Потом магазин и подробные отчёты закроются, а уроки останутся бесплатными.', new Date(plan.expiresAt).toLocaleDateString('ru-RU'))
+              : plan.source === 'coins'
+                ? tr('Куплен за монеты — до {0}.', new Date(plan.expiresAt).toLocaleDateString('ru-RU'))
               : plan.expiresAt
                 ? tr('Действует до {0}.', new Date(plan.expiresAt).toLocaleDateString('ru-RU'))
                 : tr('Подписка активна.')}
@@ -106,7 +115,7 @@ export default function PlusScreen({ plan, onBack, onStartTrial, toBuy }) {
       )}
 
       {/* Тарифы и кнопка видны и в бесплатный период — подписку можно найти и оформить заранее */}
-      {(!plan.plus || plan.source === 'free_period') && (
+      {(!plan.plus || ['free_period', 'coins'].includes(plan.source)) && (
         <>
           <View style={{ gap: 10 }}>
             {PLANS.map((p) => {
@@ -148,6 +157,13 @@ export default function PlusScreen({ plan, onBack, onStartTrial, toBuy }) {
           <Text style={styles.small}>{tr('При первом оформлении подписки ребёнку — 500 монет в подарок (один раз, пробный период не считается). Подписку оформляет и оплачивает только взрослый.')}</Text>
         </>
       )}
+      {plan.parentPlus && !plan.plus && (
+        <Card style={styles.active}>
+          <Text style={styles.small}>{tr('Подписка оформлена на первого ребёнка в аккаунте. Чтобы Плюс был у всех детей, выберите семейный тариф.')}</Text>
+        </Card>
+      )}
+      {kidsCount > 1 && <Text style={styles.small}>{tr('Детей в аккаунте: {0}. Семейный тариф открывает Плюс всем сразу.', kidsCount)}</Text>}
+      {!!onBuyPlusCoins && <PlusCoins plan={plan} coins={coins} onBuy={onBuyPlusCoins} />}
     </ScrollView>
   );
 }

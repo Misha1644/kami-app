@@ -25,7 +25,7 @@ const DAY_LETTERS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 export default function HomeScreen({
   savedLessons,
   topics, student, kamiColor, learned, streakInfo, wordsToday, goalBanner, schedule,
-  onStartTopic, onOpenSchedule, onOpenChest, exams = [], examsDone = {}, onOpenExams, onStartExam, newCheers = [], cheerLabels = {}, onOpenFriends, refreshing, onRefresh,
+  onStartTopic, onOpenSchedule, onOpenChest, chestsLocked, exams = [], examsDone = {}, onOpenExams, onStartExam, newCheers = [], cheerLabels = {}, onOpenFriends, refreshing, onRefresh,
   onStartHoliday, onOpenClassroom, onOpenLeague, league,
   currentTopics, onOpenTopics, onOpenCurrentTopics, dueCount, onStartReview,
   dayPath, holidays = [], scenery = 'meadow', onOpenYearReview, level, quests, onClaimQuest, onOpenPlus, plusNag, onHidePlusNag, onBuyPlus,
@@ -131,7 +131,7 @@ export default function HomeScreen({
             <Text style={styles.chestTitle}>
               {student.chests_lesson > 0 ? tr('Сундуки за уроки: {0}', student.chests_lesson) : tr('Сундуки со скинами: {0}', student.chests_skin)}
             </Text>
-            <Text style={styles.small}>{tr('Нажми, чтобы открыть')}</Text>
+            <Text style={styles.small}>{chestsLocked ? tr('🔒 Откроешь с Ками Плюс — сундуки не пропадут') : tr('Нажми, чтобы открыть')}</Text>
           </View>
           <Text style={styles.chestArrow}>›</Text>
         </Pressable>

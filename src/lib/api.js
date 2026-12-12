@@ -1,5 +1,6 @@
 // Все запросы к базе в одном месте. Экраны не обращаются к Supabase напрямую.
 // Монеты, серия и покупки меняются только через функции в базе (rpc) — так их нельзя накрутить.
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 import { topics as localTopics } from '../data/content';
 import { tr } from '../i18n';
@@ -38,7 +39,19 @@ export async function loadTopics(grade = '1º ESO') {
   }));
 }
 
+// В аккаунте родителя может быть до 3 детей. Кто сейчас занимается — запоминаем на этом устройстве.
+const ACTIVE_KEY = 'kami:activeStudent';
+export async function setActiveStudent(id) {
+  try { if (id) await AsyncStorage.setItem(ACTIVE_KEY, id); else await AsyncStorage.removeItem(ACTIVE_KEY); } catch (e) { /* не страшно */ }
+}
+
 export async function getStudent() {
+  let id = null;
+  try { id = await AsyncStorage.getItem(ACTIVE_KEY); } catch (e) { /* нет — берём первого */ }
+  if (id) {
+    const { data } = await supabase.from('students').select(STUDENT_FIELDS).eq('id', id).maybeSingle();
+    if (data) return data;
+  }
   const { data, error } = await supabase
     .from('students')
     .select(STUDENT_FIELDS)
@@ -49,6 +62,13 @@ export async function getStudent() {
   return data;
 }
 
+// Все дети аккаунта (для переключения в «Для взрослых»).
+export async function listStudents() {
+  const { data, error } = await supabase.from('students').select('id, nickname, grade').order('created_at');
+  if (error) throw error;
+  return data || [];
+}
+
 export async function createStudent({ nickname, nativeLang, grade = '1º ESO' }) {
   const { data: userData } = await supabase.auth.getUser();
   const { data, error } = await supabase
@@ -56,7 +76,10 @@ export async function createStudent({ nickname, nativeLang, grade = '1º ESO' })
     .insert({ parent_id: userData.user.id, nickname: nickname.trim(), native_lang: nativeLang, grade })
     .select(STUDENT_FIELDS)
     .single();
-  if (error) throw error;
+  if (error) {
+    if (String(error.message).includes('max kids')) throw new Error(tr('В одном аккаунте может быть не больше 3 детей.'));
+    throw error;
+  }
   return data;
 }
 
@@ -174,7 +197,7 @@ const SHOP_ERRORS = {
   'not enough coins': 'Не хватает монет. Учи слова — за каждое верное слово 1 монета.',
   'max freezes': 'Больше двух заморозок держать нельзя.',
   'already owned': 'Это уже куплено.',
-  'plus only': 'Эта вещь — только для Ками Плюс.',
+  'plus only': 'Магазин работает с Ками Плюс.',
   'not for sale': 'Эта вещь не продаётся.',
 };
 
@@ -285,7 +308,7 @@ export async function recordCustomAnswer(studentId, wordId, correct) {
 // Открыть сундук: type = 'lesson' | 'skin'. Что выпало — решает сервер.
 export async function openChest(studentId, type) {
   const { data, error } = await supabase.rpc('open_chest', { p_student: studentId, p_type: type });
-  if (error) throw new Error(error.message.includes('no chest') ? tr('Сундуков не осталось.') : tr('Не получилось открыть. Попробуй ещё раз.'));
+  if (error) throw new Error(error.message.includes('no chest') ? tr('Сундуков не осталось.') : error.message.includes('plus only') ? tr('Сундуки открываются с Ками Плюс. Они не пропадут — копятся, пока не откроешь.') : tr('Не получилось открыть. Попробуй ещё раз.'));
   return data;
 }
 
@@ -361,10 +384,33 @@ export async function completeLesson(studentId, perfect) {
 
 // { plus: true/false, source: 'comp'|'app_store'|'google_play'|null, expiresAt }
 // Статус подписки: { plus, source, expiresAt, trialUsed }. source: comp | trial | app_store | google_play.
-export async function loadPlan() {
-  const { data, error } = await supabase.rpc('plan_status');
-  if (error || !data) return { plus: false, source: null, expiresAt: null, trialUsed: false };
-  return { plus: !!data.plus, source: data.source, expiresAt: data.expires_at, trialUsed: !!data.trial_used };
+// Плюс считается для каждого ребёнка: подписка родителя (обычная — на 1 ребёнка, семейная — до 3),
+// пробный период, месяц за монеты или общий бесплатный период.
+const NO_PLAN = { plus: false, source: null, expiresAt: null, trialUsed: false, kids: 1, parentPlus: false, coinPrice: 15000, coinsUntil: null };
+function normPlan(d) {
+  if (!d) return NO_PLAN;
+  return {
+    plus: !!d.plus, source: d.source, expiresAt: d.expires_at, trialUsed: !!d.trial_used,
+    kids: d.kids || 1, parentPlus: !!d.parent_plus, coinPrice: d.coin_price || 15000, coinsUntil: d.coins_until || null,
+  };
+}
+export async function loadPlan(studentId) {
+  if (!studentId) return NO_PLAN;
+  const { data, error } = await supabase.rpc('student_plan', { p_student: studentId });
+  if (error || !data) return NO_PLAN;
+  return normPlan(data);
+}
+
+// Месяц Ками Плюс за монеты.
+export async function buyPlusWithCoins(studentId) {
+  const { data, error } = await supabase.rpc('buy_plus_with_coins', { p_student: studentId });
+  if (error) {
+    if (error.message.includes('not enough coins')) throw new Error(tr('Пока не хватает монет — занимайся каждый день, и накопишь!'));
+    if (error.message.includes('free period')) throw new Error(tr('Сейчас Плюс и так бесплатный — монеты пригодятся потом.'));
+    if (error.message.includes('already plus')) throw new Error(tr('Ками Плюс уже подключён.'));
+    throw new Error(tr('Не получилось. Попробуй ещё раз.'));
+  }
+  return normPlan(data);
 }
 
 // Пробный период Плюса (один раз на аккаунт).
@@ -375,7 +421,6 @@ export async function startTrial() {
     if (error.message.includes('already plus')) throw new Error(tr('Ками Плюс уже подключён.'));
     throw new Error(tr('Не получилось включить пробный период. Попробуйте позже.'));
   }
-  return loadPlan();
 }
 
 // Трудные слова для отчёта родителям: где больше всего ошибок.

@@ -64,6 +64,7 @@ export default function ProfileScreen({
   prefs, onSavePrefs, onEquip, onChangeGrade, onUpdateStudent,
   reminders, remindersSupported, onToggleReminders,
   onOpenPlus, onOpenPrivacy, onOpenParent, onOpenProgress, onOpenShop, onOpenFriends, onToggleFriends, onSignOut, refreshing, onRefresh,
+  kids = [], onSwitchKid, onAddKid,
 }) {
   const [error, setError] = useState('');
   const [adult, setAdult] = useState('closed'); // closed | gate | open
@@ -146,6 +147,8 @@ export default function ProfileScreen({
       ? tr('Плюс бесплатно до {0}', new Date(plan.expiresAt).toLocaleDateString('ru-RU'))
     : plan.source === 'trial'
       ? tr('Пробный Плюс до {0}', new Date(plan.expiresAt).toLocaleDateString('ru-RU'))
+    : plan.source === 'coins'
+      ? tr('Плюс за монеты до {0}', new Date(plan.expiresAt).toLocaleDateString('ru-RU'))
       : tr('Ками Плюс');
 
   return (
@@ -173,8 +176,8 @@ export default function ProfileScreen({
             <Text style={styles.plusTitle}>✨ {plan.plus && plan.source !== 'free_period' ? planLine : tr('Ками Плюс')}</Text>
             <Text style={styles.small}>
               {plan.source === 'free_period'
-                ? tr('Сейчас бесплатно для всех. Отчёты для родителей, трудные слова, 8 цветов оформления — тарифы и подписка здесь.')
-                : plan.plus ? tr('Отчёты и трудные слова открыты.') : plan.trialUsed ? tr('Отчёты об успехах и трудные слова.') : tr('Попробуй 3 дня бесплатно: отчёты и трудные слова.')}
+                ? tr('Сейчас бесплатно для всех. Магазин, сундуки, контрольные, подробные отчёты — тарифы и подписка здесь.')
+                : plan.plus ? tr('Магазин, сундуки и подробные отчёты открыты.') : plan.trialUsed ? tr('Магазин, сундуки, контрольные и подробные отчёты.') : tr('Попробуй 3 дня бесплатно: магазин, сундуки, контрольные и отчёты.')}
             </Text>
           </View>
           <Text style={styles.plusArrow}>›</Text>
@@ -444,6 +447,28 @@ export default function ProfileScreen({
       {adult === 'open' && (
         <Card style={{ gap: 10 }}>
           {onOpenParent && <Button title={tr('Как дела у ребёнка')} onPress={onOpenParent} />}
+          {/* Дети в аккаунте: до 3. На каждом телефоне можно выбрать, кто занимается. */}
+          <View style={{ gap: 8 }}>
+            <Text style={styles.label}>{tr('Дети в аккаунте')}</Text>
+            {kids.map((k) => {
+              const me = k.id === student.id;
+              return (
+                <Pressable
+                  key={k.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: me }}
+                  disabled={me}
+                  onPress={() => act(() => onSwitchKid(k.id))}
+                  style={[styles.kidRow, me && styles.kidRowMe]}
+                >
+                  <Text style={styles.kidName} numberOfLines={1}>{k.nickname} <Text style={styles.small}>· {k.grade}</Text></Text>
+                  <Text style={me ? styles.kidMe : styles.kidSwitch}>{me ? tr('Сейчас занимается') : tr('Переключить ›')}</Text>
+                </Pressable>
+              );
+            })}
+            {!!onAddKid && <Button title={tr('+ Добавить ребёнка')} variant="secondary" onPress={onAddKid} />}
+            <Text style={styles.small}>{tr('До 3 детей. Обычный Ками Плюс — для первого ребёнка, семейный — для всех.')}</Text>
+          </View>
           {PLUS_ENABLED && (
             <SwitchRow
               title={tr('Отчёт на почту')}
@@ -496,6 +521,11 @@ export default function ProfileScreen({
 let styles;
 registerStyles(() => {
   styles = StyleSheet.create({
+  kidRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+  kidRowMe: { borderWidth: 2, borderColor: colors.green },
+  kidName: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
+  kidMe: { fontSize: 13, fontWeight: '700', color: colors.green },
+  kidSwitch: { fontSize: 13, fontWeight: '700', color: colors.muted },
   themeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   themeItem: { width: '23%', minWidth: 70, alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: radius.md, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.card },
   themeDot: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },

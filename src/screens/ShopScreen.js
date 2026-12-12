@@ -13,8 +13,9 @@ import { Card } from '../components/ui';
 import { colors, radius, ink, line, registerStyles, surf } from '../theme';
 import { tr, itemTitle } from '../i18n';
 import { rarityOf } from '../lib/rarity';
+import PlusCoins from '../components/PlusCoins';
 
-export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEquip, onOpenPlus, onOpenChest, refreshing, onRefresh, world = 'meadow', onSelectWorld }) {
+export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEquip, onOpenPlus, onOpenChest, refreshing, onRefresh, world = 'meadow', onSelectWorld, onBuyPlusCoins }) {
   const [busy, setBusy] = useState(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -89,6 +90,8 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
                   </Pressable>
                 ) : (
                   <PriceButton
+                  locked={!plan.plus}
+                  onLocked={onOpenPlus}
                     price={item.price}
                     disabled={busy === item.id || student.coins < item.price}
                     onPress={() => run(item.id, () => onBuy(item.id), tr('Куплено!'), item)}
@@ -138,6 +141,23 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
         </View>
       </View>
       <Text style={styles.muted}>{tr('1 монета за каждое верное слово, +10 за выполненную цель дня.')}</Text>
+      {!plan.plus && (
+        <View style={styles.lock}>
+          <View style={styles.lockRow}>
+            <Kami size={64} color={kamiColor} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={styles.lockTitle}>{tr('Магазин — с Ками Плюс')}</Text>
+              <Text style={styles.small}>{tr('Смотреть можно всем, а покупать вещи и открывать сундуки — с Плюсом. Монеты за уроки копятся и не пропадают.')}</Text>
+            </View>
+          </View>
+          {!!onOpenPlus && (
+            <Pressable accessibilityRole="button" onPress={onOpenPlus} style={styles.lockBtn}>
+              <Text style={styles.lockBtnText}>✨ {tr('Узнать про Ками Плюс')}</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
+      {!plan.plus && !!onBuyPlusCoins && <PlusCoins plan={plan} coins={student.coins} onBuy={onBuyPlusCoins} />}
       {!!message && <Text style={styles.ok}>{message}</Text>}
       {!!error && <Text style={styles.error}>{error}</Text>}
 
@@ -155,6 +175,8 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
           </View>
           <View style={styles.chestRow}>
             <PriceButton
+                  locked={!plan.plus}
+                  onLocked={onOpenPlus}
               price={chest.price}
               disabled={busy === chest.id || student.coins < chest.price}
               onPress={() => run(chest.id, () => onBuy(chest.id), tr('Сундук куплен!'))}
@@ -181,6 +203,8 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
             <Text style={styles.small}>{tr('Спасает серию, если пропустишь день. У тебя: {0} из 5. Каждый месяц 1-го числа снова 5.', student.streak_freezes)}</Text>
           </View>
           <PriceButton
+                  locked={!plan.plus}
+                  onLocked={onOpenPlus}
             price={freeze.price}
             disabled={busy === freeze.id || student.streak_freezes >= 5}
             onPress={() => run(freeze.id, () => onBuy(freeze.id), tr('Заморозка куплена!'))}
@@ -224,6 +248,8 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
                 </View>
               ) : (
                 <PriceButton
+                  locked={!plan.plus}
+                  onLocked={onOpenPlus}
                   price={item.price}
                   disabled={busy === item.id || student.coins < item.price}
                   onPress={() => run(item.id, () => onBuy(item.id), tr('Куплено!'), item)}
@@ -279,6 +305,8 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
                 </Pressable>
               ) : (
                 <PriceButton
+                  locked={!plan.plus}
+                  onLocked={onOpenPlus}
                   price={item.price}
                   disabled={busy === item.id || student.coins < item.price}
                   onPress={() => run(item.id, async () => { await onBuy(item.id); onSelectWorld(item.value); }, tr('Куплено!'), item)}
@@ -323,7 +351,22 @@ function PaidPrice({ price }) {
   );
 }
 
-function PriceButton({ price, onPress, disabled }) {
+function PriceButton({ price, onPress, disabled, locked, onLocked }) {
+  // Без Плюса магазин можно смотреть, но покупать — только с Ками Плюс.
+  if (locked) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={tr('Цена {0} монет. Покупки — с Ками Плюс', price)}
+        onPress={onLocked}
+        style={({ pressed }) => [styles.price, styles.priceLocked, pressed && { transform: [{ scale: 0.97 }] }]}
+      >
+        <Text style={styles.priceLockedText}>🔒</Text>
+        <Coin size={14} />
+        <Text style={[styles.priceText, { color: colors.muted }]}>{price}</Text>
+      </Pressable>
+    );
+  }
   return (
     <Pressable
       accessibilityRole="button"
@@ -341,6 +384,13 @@ function PriceButton({ price, onPress, disabled }) {
 let styles;
 registerStyles(() => {
   styles = StyleSheet.create({
+  lock: { gap: 10, padding: 14, borderRadius: radius.lg, borderWidth: 2, borderColor: '#B07CE8', backgroundColor: surf('#F7F2FD') },
+  lockRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  lockTitle: { fontSize: 17, fontWeight: '800', color: ink('#4B2A8A') },
+  lockBtn: { minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#8B5CD6' },
+  lockBtnText: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
+  priceLocked: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  priceLockedText: { fontSize: 13 },
   allBtn: { alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 999, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.card },
   allBtnText: { fontSize: 14, fontWeight: '800', color: colors.text },
   wrap: { padding: 20, gap: 14 },
