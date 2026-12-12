@@ -882,6 +882,7 @@ export default function App() {
           level={level}
           quests={quests}
           onClaimQuest={onClaimQuest}
+          onOpenPlus={openPlus}
           savedLessons={savedLessons}
           topics={allTopics}
           student={student}

@@ -24,7 +24,8 @@ const BENEFITS = [
   { title: 'Готовность по предметам', free: '—', plus: '✓' },
   { title: 'Трудные слова', free: '—', plus: '✓' },
   { title: 'Разбор заданий по фото', free: '—', plus: '15 в день' },
-  { title: 'Фиолетовый Ками и звёздный фон', free: '—', plus: '✓' },
+  { title: 'Фиолетовый Ками', free: '—', plus: '✓' },
+  { title: 'Цвета оформления', free: '3', plus: '8' },
   { title: 'Подарок при оформлении', free: '—', plus: '+500 монет' },
 ];
 
@@ -98,7 +99,8 @@ export default function PlusScreen({ plan, onBack, onStartTrial }) {
         </Card>
       )}
 
-      {!plan.plus && (
+      {/* Тарифы и кнопка видны и в бесплатный период — подписку можно найти и оформить заранее */}
+      {(!plan.plus || plan.source === 'free_period') && (
         <>
           <View style={{ gap: 10 }}>
             {PLANS.map((p) => {

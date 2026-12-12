@@ -8,7 +8,9 @@
 //   на сервере действует бесплатный период (app_settings.plus_free_until, миграция 036).
 //   Когда подключим покупки: PAYMENTS_ENABLED = true, PLUS_ENABLED = true и поставить
 //   plus_free_until = дата выхода + 2 недели.
-export const PLUS_ENABLED = false;
+// 12 дек: подписка показана в приложении (экран, кнопки), оплата ещё не подключена — кнопка «Оформить (скоро)».
+//   Пока на сервере бесплатный период, Плюс открыт у всех, поэтому ничего не закрыто.
+export const PLUS_ENABLED = true;
 export const PAYMENTS_ENABLED = false;
 export const TRIAL_DAYS = 3;
 

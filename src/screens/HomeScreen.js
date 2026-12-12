@@ -29,7 +29,7 @@ export default function HomeScreen({
   onStartTopic, onOpenTask, onOpenSchedule, onOpenChest, exams = [], examsDone = {}, onOpenExams, onStartExam, newCheers = [], cheerLabels = {}, onOpenFriends, refreshing, onRefresh,
   rewards, onOpenStreakRewards, onOpenDaily, onStartHoliday, onOpenClassroom, onOpenLeague, league,
   currentTopics, onOpenTopics, onOpenCurrentTopics, dueCount, onStartReview,
-  dayPath, holidays = [], scenery = 'meadow', onOpenYearReview, level, quests, onClaimQuest,
+  dayPath, holidays = [], scenery = 'meadow', onOpenYearReview, level, quests, onClaimQuest, onOpenPlus,
 }) {
   const [levelOpen, setLevelOpen] = useState(false);
   const next = nextSchoolDay();
@@ -589,6 +589,11 @@ export default function HomeScreen({
       {!!onOpenTask && <Button title={tr('Разобрать задание')} variant="secondary" onPress={onOpenTask} />}
 
       <FactCard kamiColor={kamiColor} />
+      {!!onOpenPlus && (
+        <Pressable accessibilityRole="button" onPress={onOpenPlus} style={styles.plusLink} accessibilityHint={tr('Подписка для родителей')}>
+          <Text style={styles.plusLinkText}>✨ {tr('Ками Плюс — для родителей')} ›</Text>
+        </Pressable>
+      )}
       {levelOpen && !!level && (
         <Modal transparent animationType="fade" visible onRequestClose={() => setLevelOpen(false)}>
           <Pressable style={styles.lvBackdrop} onPress={() => setLevelOpen(false)} accessibilityLabel={tr('Закрыть')}>
@@ -610,6 +615,8 @@ export default function HomeScreen({
 let styles;
 registerStyles(() => {
   styles = StyleSheet.create({
+  plusLink: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+  plusLinkText: { fontSize: 14, fontWeight: '800', color: ink('#6B3FB8') },
   lvBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center', padding: 24 },
   lvCard: { alignSelf: 'stretch', backgroundColor: colors.card, borderRadius: radius.xl, padding: 22, gap: 12, alignItems: 'stretch' },
   lvBadge: { alignSelf: 'center', width: 84, height: 84, borderRadius: 42, backgroundColor: '#3D7BF2', borderWidth: 5, borderColor: line('#BFD3FB'), alignItems: 'center', justifyContent: 'center' },

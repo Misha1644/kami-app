@@ -165,6 +165,21 @@ export default function ProfileScreen({
         </View>
         {!!planLine && <Text style={styles.plusBadge}>{planLine}</Text>}
       </View>
+
+      {/* Подписка */}
+      {PLUS_ENABLED && (
+        <Pressable accessibilityRole="button" onPress={onOpenPlus} style={[styles.plus, plan.plus && styles.plusActive]}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.plusTitle}>✨ {plan.plus && plan.source !== 'free_period' ? planLine : tr('Ками Плюс')}</Text>
+            <Text style={styles.small}>
+              {plan.source === 'free_period'
+                ? tr('Сейчас бесплатно для всех. Отчёты для родителей, разбор заданий, 8 цветов оформления — тарифы и подписка здесь.')
+                : plan.plus ? tr('Отчёты и разбор заданий открыты.') : plan.trialUsed ? tr('Отчёты об успехах и разбор заданий по фото.') : tr('Попробуй 3 дня бесплатно: отчёты и разбор заданий по фото.')}
+            </Text>
+          </View>
+          <Text style={styles.plusArrow}>›</Text>
+        </Pressable>
+      )}
       {!!error && <Text style={styles.error}>{error}</Text>}
 
       {onOpenProgress && (
@@ -346,7 +361,7 @@ export default function ProfileScreen({
                   accessibilityRole="button"
                   accessibilityState={{ selected: on, disabled: locked }}
                   accessibilityLabel={`${tr(t.title)}${locked ? `, ${tr('с Ками Плюс')}` : ''}`}
-                  onPress={() => (locked ? setThemeNote(t.id) : onSavePrefs({ ...prefs, theme: t.id }))}
+                  onPress={() => (locked ? (onOpenPlus ? onOpenPlus() : setThemeNote(t.id)) : onSavePrefs({ ...prefs, theme: t.id }))}
                   style={[styles.themeItem, on && { borderColor: t.swatch }]}
                 >
                   <View style={[styles.themeDot, { backgroundColor: t.swatch }]}>
@@ -416,18 +431,6 @@ export default function ProfileScreen({
         )}
       </Card>
 
-      {/* Подписка */}
-      {PLUS_ENABLED && (
-        <Pressable accessibilityRole="button" onPress={onOpenPlus} style={[styles.plus, plan.plus && styles.plusActive]}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.plusTitle}>{plan.plus ? planLine : tr('Ками Плюс')}</Text>
-            <Text style={styles.small}>
-              {plan.plus ? tr('Отчёты и разбор заданий открыты.') : plan.trialUsed ? tr('Отчёты об успехах и разбор заданий по фото.') : tr('Попробуй 3 дня бесплатно: отчёты и разбор заданий по фото.')}
-            </Text>
-          </View>
-          <Text style={styles.plusArrow}>›</Text>
-        </Pressable>
-      )}
 
       {/* Для взрослых */}
       <Text style={styles.h2}>{tr('Для взрослых')}</Text>
