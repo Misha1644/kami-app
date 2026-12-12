@@ -6,7 +6,6 @@ import { ScrollView, View, Text, Pressable, RefreshControl, StyleSheet, Modal } 
 import Kami from '../components/Kami';
 import FactCard from '../components/FactCard';
 import Chest from '../components/Chest';
-import { milestones, claimableStreak, streakReward, rewardText } from '../components/Rewards';
 import { fmtDate, nextGrade, todayCodes } from '../data/holidays';
 import UserAvatar from '../components/UserAvatar';
 import Teacher from '../components/Teacher';
@@ -27,7 +26,7 @@ export default function HomeScreen({
   savedLessons,
   topics, student, kamiColor, learned, streakInfo, wordsToday, goalBanner, schedule,
   onStartTopic, onOpenSchedule, onOpenChest, exams = [], examsDone = {}, onOpenExams, onStartExam, newCheers = [], cheerLabels = {}, onOpenFriends, refreshing, onRefresh,
-  rewards, onOpenStreakRewards, onOpenDaily, onStartHoliday, onOpenClassroom, onOpenLeague, league,
+  onStartHoliday, onOpenClassroom, onOpenLeague, league,
   currentTopics, onOpenTopics, onOpenCurrentTopics, dueCount, onStartReview,
   dayPath, holidays = [], scenery = 'meadow', onOpenYearReview, level, quests, onClaimQuest, onOpenPlus, plusNag, onHidePlusNag, onBuyPlus,
 }) {
@@ -90,11 +89,8 @@ export default function HomeScreen({
   // ----- Карточки-«напоминалки»: над уроком показываем не больше двух самых срочных, остальное — ниже. -----
   const examNext = exams.find((e) => daysUntil(e.exam_date) >= 0);
   const examSoon = examNext && daysUntil(examNext.exam_date) <= 3;
-  const streakReady = rewards ? claimableStreak(streakInfo.streak, rewards.streak_claimed).length > 0 : false;
   const promos = [
     (student.chests_lesson > 0 || student.chests_skin > 0) && 'chest',
-    rewards && !rewards.daily.claimed_today && onOpenDaily && 'daily',
-    streakReady && onOpenStreakRewards && 'streakReward',
     onOpenLeague && league?.enabled && !!league.last_week?.reward && 'league',
     examSoon && 'exam',
     newCheers.length > 0 && 'cheer',
@@ -140,42 +136,6 @@ export default function HomeScreen({
           <Text style={styles.chestArrow}>›</Text>
         </Pressable>
       );
-      case 'daily': return (
-        <Pressable accessibilityRole="button" onPress={onOpenDaily} style={styles.dailyCard}>
-          <Coin size={36} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.chestTitle}>{tr('Ежедневная награда ждёт!')}</Text>
-            <Text style={styles.small}>{tr('День {0} из 7 · нажми, чтобы забрать', rewards.daily.day)}</Text>
-          </View>
-          <Text style={styles.chestArrow}>›</Text>
-        </Pressable>
-      );
-      case 'streakReward': return (() => {
-        const ready = claimableStreak(streakInfo.streak, rewards.streak_claimed);
-        const next = milestones(streakInfo.streak).find((d) => d > streakInfo.streak);
-        const prev = [0, ...milestones(streakInfo.streak)].filter((d) => d <= streakInfo.streak).pop();
-        const r = next && streakReward(next);
-        return (
-          <Pressable accessibilityRole="button" onPress={onOpenStreakRewards} style={[styles.streakReward, ready.length > 0 && styles.streakRewardReady]}>
-            <Flame size={30} />
-            <View style={{ flex: 1, gap: 4 }}>
-              {ready.length > 0 ? (
-                <>
-                  <Text style={styles.chestTitle}>{tr('Награда за {0} {1} серии!', ready[0], plural(ready[0], tr('день'), tr('дня'), tr('дней')))}</Text>
-                  <Text style={styles.small}>{tr('Нажми, чтобы забрать')}</Text>
-                </>
-              ) : r ? (
-                <>
-                  <Text style={styles.chestTitle}>{tr('Награда за {0} {1}', next, plural(next, tr('день'), tr('дня'), tr('дней')))}</Text>
-                  <Text style={styles.small} numberOfLines={1}>{r.item ? tr('эксклюзивная вещь') + ' + ' : ''}{rewardText(r)}</Text>
-                  <ProgressBar value={(streakInfo.streak - prev) / (next - prev)} />
-                </>
-              ) : null}
-            </View>
-            <Text style={styles.chestArrow}>›</Text>
-          </Pressable>
-        );
-      })();
       case 'league': return (() => {
         const me = (league.table || []).findIndex((r) => r.me);
         const prize = league.last_week?.reward;
@@ -552,32 +512,6 @@ export default function HomeScreen({
           <Text style={styles.chestArrow}>›</Text>
         </Pressable>
       )}
-      {!streakReady && rewards && onOpenStreakRewards && (() => {
-        const ready = claimableStreak(streakInfo.streak, rewards.streak_claimed);
-        const next = milestones(streakInfo.streak).find((d) => d > streakInfo.streak);
-        const prev = [0, ...milestones(streakInfo.streak)].filter((d) => d <= streakInfo.streak).pop();
-        const r = next && streakReward(next);
-        return (
-          <Pressable accessibilityRole="button" onPress={onOpenStreakRewards} style={[styles.streakReward, ready.length > 0 && styles.streakRewardReady]}>
-            <Flame size={30} />
-            <View style={{ flex: 1, gap: 4 }}>
-              {ready.length > 0 ? (
-                <>
-                  <Text style={styles.chestTitle}>{tr('Награда за {0} {1} серии!', ready[0], plural(ready[0], tr('день'), tr('дня'), tr('дней')))}</Text>
-                  <Text style={styles.small}>{tr('Нажми, чтобы забрать')}</Text>
-                </>
-              ) : r ? (
-                <>
-                  <Text style={styles.chestTitle}>{tr('Награда за {0} {1}', next, plural(next, tr('день'), tr('дня'), tr('дней')))}</Text>
-                  <Text style={styles.small} numberOfLines={1}>{r.item ? tr('эксклюзивная вещь') + ' + ' : ''}{rewardText(r)}</Text>
-                  <ProgressBar value={(streakInfo.streak - prev) / (next - prev)} />
-                </>
-              ) : null}
-            </View>
-            <Text style={styles.chestArrow}>›</Text>
-          </Pressable>
-        );
-      })()}
 
       {examNext && !examSoon && (() => {
         const next = examNext;

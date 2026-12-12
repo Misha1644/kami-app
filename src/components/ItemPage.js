@@ -1,6 +1,6 @@
 // Страница предмета (из профиля): большая картинка, цена и когда вещь последний раз была в магазине.
 import CoinBalance from './CoinBalance';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Modal, ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Kami from './Kami';
@@ -10,34 +10,18 @@ import { Coin } from './icons';
 import { Button } from './ui';
 import { colors, radius, ink, registerStyles, surf } from '../theme';
 import { tr, itemTitle } from '../i18n';
-import { plural } from '../data/content';
-import { fmtDate } from '../data/holidays';
-import { loadItemHistory } from '../lib/api';
 import { MapScenery } from './MapScenery';
 import RewardReveal from './RewardReveal';
 import { rarityOf } from '../lib/rarity';
 
 const KIND_NAME = { avatar: 'Аватар', bg: 'Фон', color: 'Цвет Ками', hat: 'Головной убор', world: 'Мир', music: 'Музыка' };
-const ALWAYS = ['hat', 'world']; // продаются всегда, не по витрине дня
 
-function daysAgo(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  const then = Date.UTC(y, m - 1, d);
-  const now = new Date();
-  return Math.max(1, Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - then) / 86400000));
-}
 
 export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, onClose, owned = true, canBuy = false, coins = 0, onBuy }) {
   const [msg, setMsg] = useState('');
   const [reveal, setReveal] = useState(null); // купленная вещь — крутится, как в магазине
   const rare = rarityOf(item.price);
-  const [hist, setHist] = useState(undefined); // undefined — загрузка, null — не получилось
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    loadItemHistory(item.id).then((h) => alive && setHist(h)).catch(() => alive && setHist(null));
-    return () => { alive = false; };
-  }, [item.id]);
 
   const art = item.kind === 'avatar' ? <UserAvatar value={item.value} size={150} kamiColor={kamiColor} />
     : item.kind === 'bg' ? <BgSwatch value={item.value} style={styles.bg} />
@@ -52,24 +36,8 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
   else if (item.plus_only) priceLine = tr('Только с Ками Плюс');
   else if (item.exclusive || !item.price) priceLine = tr('Награда — в магазине не продаётся');
 
-  let shopLine = null;
-  let inShop = false;
-  // Головные уборы продаются всегда (не по витрине дня).
-  if (ALWAYS.includes(item.kind) && item.price > 0 && !item.exclusive && !item.plus_only) {
-    inShop = true;
-    shopLine = item.kind === 'hat' ? tr('Головные уборы продаются всегда.') : tr('Эта вещь продаётся всегда.');
-  } else if (!isDefault && !item.exclusive && !item.plus_only && !item.retired && item.price > 0) {
-    if (hist?.in_shop_today) inShop = true;
-    if (hist === undefined) shopLine = tr('Загружаю…');
-    else if (!hist) shopLine = tr('Не получилось узнать историю. Проверь интернет.');
-    else if (hist.in_shop_today) shopLine = hist.last_day
-      ? tr('До этого был в магазине {0}.', fmtDate(hist.last_day))
-      : tr('Появился в магазине впервые.');
-    else if (hist.last_day) {
-      const n = daysAgo(hist.last_day);
-      shopLine = tr('Последний раз был в магазине {0} — {1} назад.', fmtDate(hist.last_day), `${n} ${plural(n, tr('день'), tr('дня'), tr('дней'))}`);
-    } else shopLine = tr('В магазине ещё не появлялся.');
-  }
+  // Магазин всегда одинаковый: всё, что не снято с продажи и не награда, — продаётся.
+  const inShop = !isDefault && !item.exclusive && !item.plus_only && !item.retired && item.price > 0;
 
   async function buy() {
     setBusy(true);
@@ -108,14 +76,7 @@ export default function ItemPage({ item, kamiColor, worn, isDefault, onEquip, on
           </View>
           {inShop && (
             <View style={styles.inShop} accessibilityLiveRegion="polite">
-              <Text style={styles.inShopText}>🛍 {tr('Сейчас в магазине')}</Text>
-            </View>
-          )}
-          {!!shopLine && (
-            <View style={styles.card}>
-              <Text style={styles.label}>{tr('В магазине')}</Text>
-              <Text style={styles.value}>{shopLine}</Text>
-              {!!hist?.times && <Text style={styles.small}>{tr('Всего был на витрине: {0}', `${hist.times} ${plural(hist.times, tr('раз'), tr('раза'), tr('раз'))}`)}</Text>}
+              <Text style={styles.inShopText}>🛍 {tr('Продаётся в магазине')}</Text>
             </View>
           )}
         </ScrollView>

@@ -40,9 +40,7 @@ function tint(price = 0, exclusive, pack) {
 // Чем реже вещь, тем дольше она крутится.
 const RARITY_SCREEN = {
   common: { bg: '#7B8794', ms: 1400 },
-  uncommon: { bg: '#1E9E55', ms: 1800 },
   rare: { bg: '#2F6FE4', ms: 2300 },
-  epic: { bg: '#8B5CF6', ms: 2900 },
   mythic: { bg: '#DC2626', ms: 3600 },
   legend: { bg: '#E59F00', ms: 4600 },
 };

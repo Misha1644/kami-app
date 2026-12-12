@@ -1,5 +1,5 @@
 // Магазин: монеты тратятся на заморозки серии, цвета Ками, аватары, головные уборы и миры.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { RefreshControl, ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { PLUS_ENABLED } from '../config';
 import UserAvatar from '../components/UserAvatar';
@@ -12,8 +12,6 @@ import { Coin, Snowflake } from '../components/icons';
 import { Card } from '../components/ui';
 import { colors, radius, ink, line, registerStyles, surf } from '../theme';
 import { tr, itemTitle } from '../i18n';
-import { plural } from '../data/content';
-import CatalogScreen from './CatalogScreen';
 import { rarityOf } from '../lib/rarity';
 
 export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEquip, onOpenPlus, onOpenChest, refreshing, onRefresh, world = 'meadow', onSelectWorld }) {
@@ -21,22 +19,19 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [reveal, setReveal] = useState(null); // купленная вещь — показываем большой анимацией
-  const [catalog, setCatalog] = useState(false); // «Все предметы»
 
   if (!shop) {
     return <View style={styles.wrap}><Text style={styles.muted}>{tr('Загружаем магазин…')}</Text></View>;
   }
 
   const freeze = shop.items.find((i) => i.kind === 'freeze');
-  const chest = shop.items.find((i) => i.kind === 'chest');
+  const chest = shop.items.find((i) => i.kind === 'chest' && !i.retired);
   // Вещи «только с Плюсом» видны, если подписка включена (или Плюс уже есть).
-  // Витрина дня: продаются только сегодняшние вещи (+ вещи «с Плюсом», они всегда).
-  const rot = shop.rotation || {};
-  const inShop = (i) => !i.retired && (i.plus_only ? PLUS_ENABLED || plan.plus : !!rot[i.id] && !rot[i.id].featured);
+  // Магазин всегда одинаковый: продаётся всё, что не снято с продажи (12 дек).
+  const inShop = (i) => !i.retired && !i.exclusive && (!i.plus_only || PLUS_ENABLED || plan.plus);
   const visible = (kind) => shop.items
     .filter((i) => i.kind === kind && inShop(i))
     .sort((a, b) => a.price - b.price || a.sort - b.sort);
-  const featured = shop.items.find((i) => rot[i.id]?.featured);
   const DEFAULTS = ['color-green', 'avatar-person', 'bg-default'];
   const worn = { color: student.kami_color, avatar: student.avatar, bg: student.bg };
   const WORN_TEXT = { color: tr('Надет'), avatar: tr('Выбран'), bg: tr('Выбран') };
@@ -59,8 +54,6 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
             const isWorn = worn[kind] === item.id;
             return (
               <Card key={item.id} style={[styles.colorCard, isWorn && styles.colorCardWorn, rarityCard(item.price)]}>
-                <Tag tag={rot[item.id]?.tag} away={rot[item.id]?.away} />
-                <LeftDays left={rot[item.id]?.left} />
                 <RarityLabel price={item.price} />
                 {preview(item)}
                 <Text style={styles.itemTitle} numberOfLines={1}>{itemTitle(item)}</Text>
@@ -145,70 +138,11 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
         </View>
       </View>
       <Text style={styles.muted}>{tr('1 монета за каждое верное слово, +10 за выполненную цель дня.')}</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityHint={tr('Все вещи по типам, с поиском и сортировкой')}
-        onPress={() => setCatalog(true)}
-        style={({ pressed }) => [styles.allBtn, pressed && { opacity: 0.8 }]}
-      >
-        <Text style={styles.allBtnText}>🗂 {tr('Все предметы')} ›</Text>
-      </Pressable>
-      {catalog && (
-        <CatalogScreen
-          shop={shop}
-          student={student}
-          plan={plan}
-          kamiColor={kamiColor}
-          world={world}
-          onBuy={onBuy}
-          onEquip={onEquip}
-          onSelectWorld={onSelectWorld}
-          onClose={() => setCatalog(false)}
-        />
-      )}
-
-      <View style={styles.vitrine}>
-        <Text style={styles.vitrineTitle}>{tr('🛍 Витрина дня')}</Text>
-        <Countdown to={shop.nextAt} onExpire={onRefresh} />
-      </View>
-
-      {featured && (() => {
-        const owned = shop.owned.has(featured.id);
-        const worn = [student.kami_color, student.avatar, student.bg].includes(featured.id);
-        return (
-          <Card style={styles.featured}>
-            <View style={styles.featuredHead}>
-              <Text style={styles.featuredLabel}>{tr('★ ВЕЩЬ ДНЯ')}</Text>
-              <Tag tag={rot[featured.id]?.tag} away={rot[featured.id]?.away} inline />
-            </View>
-            <View style={styles.featuredRow}>
-              {preview(featured)}
-              <View style={{ flex: 1, gap: 6 }}>
-                <RarityLabel price={featured.price} left />
-                <Text style={styles.featuredTitle}>{itemTitle(featured)}</Text>
-                <Text style={styles.small}>{tr('{0} · только сегодня', { avatar: tr('Аватар'), color: tr('Цвет Ками'), bg: tr('Фон') }[featured.kind])}</Text>
-                {worn ? <Text style={styles.worn}>{tr('Надето')}</Text> : owned ? (
-                  <View style={styles.ownedRow}>
-                    <Pressable accessibilityRole="button" onPress={() => run(featured.id, () => onEquip(featured.id), tr('Готово!'))} style={styles.equip}>
-                      <Text style={styles.equipText}>{tr('Выбрать')}</Text>
-                    </Pressable>
-                    <PaidPrice price={featured.price} />
-                  </View>
-                ) : (
-                  <PriceButton
-                    price={featured.price}
-                    disabled={busy === featured.id || student.coins < featured.price}
-                    onPress={() => run(featured.id, () => onBuy(featured.id), tr('Куплено!'), featured)}
-                  />
-                )}
-              </View>
-            </View>
-          </Card>
-        );
-      })()}
-
       {!!message && <Text style={styles.ok}>{message}</Text>}
       {!!error && <Text style={styles.error}>{error}</Text>}
+
+      {section('color', tr('🎨 Цвет Ками'))}
+      {section('avatar', tr('🙂 Аватары'))}
 
       {chest && (
         <Card style={styles.chestCard}>
@@ -256,16 +190,13 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
 
       {/* Головные уборы: всегда в продаже. Без покупки Ками ходит без шапки. */}
       <Text style={styles.h2}>{tr('🧢 Головные уборы')}</Text>
-      <Text style={styles.small}>{tr('Всегда в продаже. Надетый головной убор Ками носит везде в приложении.')}</Text>
+      <Text style={styles.small}>{tr('Надетый головной убор Ками носит везде в приложении.')}</Text>
       <View style={styles.grid}>
-        {shop.items.filter((i) => i.kind === 'hat').sort((a, b) => a.price - b.price || a.sort - b.sort).map((item) => {
+        {shop.items.filter((i) => i.kind === 'hat' && !i.retired).sort((a, b) => a.price - b.price || a.sort - b.sort).map((item) => {
           const owned = shop.owned.has(item.id);
           const isWorn = student.hat === item.id;
-          // новинка агента — первые 3 дня с меткой «НОВИНКА»
-          const fresh = item.added_at && Date.now() - new Date(item.added_at).getTime() < 3 * 86400000 && item.id.startsWith('new-');
           return (
             <Card key={item.id} style={[styles.colorCard, isWorn && styles.colorCardWorn, rarityCard(item.price)]}>
-              <Tag tag={fresh ? 'new' : null} />
               <RarityLabel price={item.price} />
               <Kami size={88} color={kamiColor} hat={item.value} />
               <Text style={styles.itemTitle} numberOfLines={1}>{itemTitle(item)}</Text>
@@ -305,20 +236,18 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
 
       {/* Миры карты тем: всегда в продаже. Поляна и Апельсиновая роща — бесплатно. */}
       <Text style={styles.h2}>{tr('🗺 Миры карты тем')}</Text>
-      <Text style={styles.small}>{tr('Мир — это пейзаж вокруг дорожки с уроками на главной и на карте тем. Всегда в продаже.')}</Text>
+      <Text style={styles.small}>{tr('Мир — это пейзаж вокруг дорожки с уроками на главной и на карте тем.')}</Text>
       <View style={styles.grid}>
         {[
           ...WORLDS.filter((w) => w.free).map((w) => ({ id: `free-${w.id}`, value: w.id, title_ru: w.title, free: true })),
-          ...shop.items.filter((i) => i.kind === 'world').sort((a, b) => (a.plus_only - b.plus_only) || a.price - b.price),
+          ...shop.items.filter((i) => i.kind === 'world' && !i.retired).sort((a, b) => (a.plus_only - b.plus_only) || a.price - b.price),
         ].map((item) => {
           const owned = item.free || shop.owned.has(item.id);
           const locked = item.plus_only && !plan.plus;
           const chosen = world === item.value;
-          const fresh = item.added_at && Date.now() - new Date(item.added_at).getTime() < 3 * 86400000 && String(item.id).startsWith('new-');
           const title = item.free ? tr(item.title_ru) : itemTitle(item);
           return (
             <Card key={item.id} style={[styles.colorCard, chosen && styles.colorCardWorn, rarityCard(item.price)]}>
-              <Tag tag={fresh ? 'new' : null} />
               <RarityLabel price={item.price} />
               <View style={styles.worldPic}>
                 <MapScenery width={112} height={76} points={[]} kind={item.value} dark={false} seed={7} preview />
@@ -361,22 +290,10 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
       </View>
 
 
-      {section('avatar', tr('Аватары'))}
-      {section('color', tr('Цвет Ками'))}
     </ScrollView>
   );
 }
 
-// «спустя 12 дней» / «спустя 2 месяца» / «спустя больше года».
-function awayText(days) {
-  if (!days) return '';
-  if (days >= 365) return tr('спустя больше года');
-  if (days >= 30) {
-    const m = Math.round(days / 30);
-    return tr('спустя {0} {1}', m, plural(m, tr('месяц'), tr('месяца'), tr('месяцев')));
-  }
-  return tr('спустя {0} {1}', days, plural(days, tr('день'), tr('дня'), tr('дней')));
-}
 
 // Фон и рамка карточки по редкости.
 function rarityCard(price) {
@@ -392,45 +309,8 @@ function RarityLabel({ price, left }) {
 }
 
 // Сколько вещь ещё пробудет на витрине.
-function LeftDays({ left }) {
-  if (!left) return null;
-  return (
-    <Text style={[styles.leftDays, left === 1 && { color: ink('#C2410C') }]}>
-      {left === 1 ? tr('Последний день') : tr('Ещё {0} {1}', left, plural(left, tr('день'), tr('дня'), tr('дней')))}
-    </Text>
-  );
-}
 
 // Метка «НОВИНКА» (вещи ещё не было на витрине) / «ВЕРНУЛОСЬ спустя …».
-function Tag({ tag, away, inline }) {
-  if (!tag) return inline ? null : <View style={styles.tagSlot} />;
-  const isNew = tag === 'new';
-  const pill = (
-    <View style={[styles.tag, isNew ? styles.tagNew : styles.tagBack]}>
-      <Text style={styles.tagText}>{isNew ? tr('НОВИНКА') : tr('ВЕРНУЛОСЬ')}</Text>
-    </View>
-  );
-  const sub = !isNew && away ? <Text style={styles.tagAway}>{awayText(away)}</Text> : null;
-  if (inline) return <View style={styles.tagInline}>{pill}{sub}</View>;
-  return <View style={styles.tagSlot}>{pill}{sub}</View>;
-}
-
-// Сколько осталось до обновления витрины.
-function Countdown({ to, onExpire }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 30000);
-    return () => clearInterval(t);
-  }, []);
-  const left = to ? new Date(to).getTime() - now : 0;
-  useEffect(() => {
-    if (to && left <= 0) onExpire?.();
-  }, [to, left <= 0]);
-  if (!to) return null;
-  const h = Math.max(0, Math.floor(left / 3600000));
-  const m = Math.max(0, Math.floor((left % 3600000) / 60000));
-  return <Text style={styles.countdown}>{tr('Обновится через {0} ч {1} мин', h, m)}</Text>;
-}
 
 // Цена уже купленной вещи — рядом с «Надеть», серым и без кнопки (чтобы было видно, сколько она стоит).
 function PaidPrice({ price }) {

@@ -12,8 +12,6 @@ import LessonScreen from './src/screens/LessonScreen';
 import ProgressScreen from './src/screens/ProgressScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import ChestScreen from './src/screens/ChestScreen';
-import StreakRewardsScreen from './src/screens/StreakRewardsScreen';
-import { DailyRewardModal } from './src/components/Rewards';
 import { holidayWords, prepWords, nextGrade, HOLIDAY_TITLE } from './src/data/holidays';
 import { KamiHatContext } from './src/components/Kami';
 import { WORLDS } from './src/components/MapScenery';
@@ -50,7 +48,7 @@ import {
   getStudent, loadTopics, loadLearned, loadStreak, recordAnswer, loadWordsToday,
   loadShop, buyItem, equipItem, openChest, myCheers, setFriendsEnabled, CHEERS,
   loadExams, createExam, deleteExam, saveExamScore, loadSchedule, saveScheduleDay, updateStudent, startTrial,
-  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadRewards, claimDailyReward, claimStreakReward, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, fixAnswer, loadLevel, markKnown, loadCurrentTopics, saveCurrentTopic,
+  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, loadHolidays, addHoliday, deleteHoliday, loadLeague, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, fixAnswer, loadLevel, markKnown, loadCurrentTopics, saveCurrentTopic,
   updateGrade, loadDueWords,
 } from './src/lib/api';
 import { remindersSupported, remindersEnabled, rescheduleReminders, setRemindersEnabled, setReminderHolidays } from './src/lib/reminders';
@@ -105,10 +103,6 @@ export default function App() {
   const [dayPath, setDayPath] = useState({}); // путь по дням: какие уроки каких дней пройдены
   const [holidaySession, setHolidaySession] = useState(null); // { title, words, quiz } — каникулярное повторение
   const [newCheers, setNewCheers] = useState([]); // непрочитанные реакции от друзей
-  const [rewards, setRewards] = useState(null); // { daily: { claimed_today, day }, streak_claimed: [...] }
-  const [showDaily, setShowDaily] = useState(false);
-  const [showStreakRewards, setShowStreakRewards] = useState(false);
-  const dailyShownFor = useRef(null); // чтобы окно само открывалось один раз за день
   const [chestType, setChestType] = useState(null); // открыт экран сундука: 'lesson' | 'skin'
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
   // Оформление: тема телефона (useColorScheme) + выбор в профиле. Применяем до отрисовки экранов,
@@ -209,15 +203,7 @@ export default function App() {
     loadLevel(id).then((l) => l && setLevel(l));
     loadQuests(id).then(setQuests);
     loadChestBoost(id).then(setChestBoost);
-    loadRewards(id).then((r) => {
-      if (!r) return;
-      setRewards(r);
-      const key = `${id}:${new Date().toDateString()}`;
-      if (!r.daily.claimed_today && dailyShownFor.current !== key) {
-        dailyShownFor.current = key;
-        setShowDaily(true);
-      }
-    }).catch(() => {});
+    // 12 дек: ежедневная награда и награда за серию убраны — их заменили задания дня.
     myCheers(id).then((c) => setNewCheers(c.filter((x) => !x.seen))).catch(() => {});
     const hol = await loadHolidays(id).catch(() => []);
     setHolidays(hol);
@@ -462,28 +448,14 @@ export default function App() {
   // Задание дня: монеты сразу, за все три — сундук за урок.
   async function onClaimQuest(id) {
     const res = await claimQuest(studentId, id);
-    setStudent((st) => ({ ...st, coins: res.coins, chests_lesson: res.chests_lesson }));
+    setStudent((st) => ({ ...st, coins: res.coins, chests_lesson: res.chests_lesson, streak_freezes: res.freezes ?? st.streak_freezes }));
+    if (res.freezes != null) setStreakInfo((info) => ({ ...info, freezes: res.freezes }));
     setQuests(await loadQuests(studentId));
     if (student?.friends_enabled) loadLeague(studentId).then(setLeague); // очки за задание — сразу в таблицу лиги
     return res;
   }
 
-  async function onClaimDaily() {
-    const res = await claimDailyReward(studentId);
-    setStudent((s) => ({ ...s, coins: res.coins, streak_freezes: res.freezes, chests_lesson: res.chests_lesson }));
-    setStreakInfo((info) => ({ ...info, freezes: res.freezes }));
-    setRewards((r) => (r ? { ...r, daily: { claimed_today: true, day: res.day, reset: false } } : r));
-    return res;
-  }
 
-  // Награда за серию.
-  async function onClaimStreak(days) {
-    const res = await claimStreakReward(studentId, days);
-    setStudent((s) => ({ ...s, coins: res.coins, chests_skin: res.chests_skin }));
-    setRewards((r) => (r ? { ...r, streak_claimed: [...r.streak_claimed, days] } : r));
-    if (res.item) setShop((sh) => (sh ? { ...sh, owned: new Set([...sh.owned, res.item.id]) } : sh));
-    return res;
-  }
 
   // topicId = null — «не знаю, по порядку программы».
   async function setCurrentTopic(code, topicId) {
@@ -555,7 +527,6 @@ export default function App() {
     setShop(null);
     setPlan({ plus: false, trialUsed: false });
     setChestType(null);
-    setRewards(null);
     setHolidays([]);
     setHolidaySession(null);
     setShowClassroom(false);
@@ -565,8 +536,6 @@ export default function App() {
     setShowProgress(false);
     setOnboarding(false);
     setFirstLesson(false);
-    setShowDaily(false);
-    setShowStreakRewards(false);
     setShowFriends(false);
     setNewCheers([]);
     setExams([]);
@@ -735,19 +704,6 @@ export default function App() {
         onBack={() => setShowClassroom(false)}
       />
     );
-  } else if (showStreakRewards) {
-    screen = (
-      <StreakRewardsScreen
-        streak={streakInfo.streak}
-        claimed={rewards?.streak_claimed || []}
-        shopItems={shop?.items || []}
-        kamiColor={kamiColor}
-        onClaim={onClaimStreak}
-        onEquip={onEquip}
-        onOpenChest={student.chests_skin > 0 ? (t) => { setShowStreakRewards(false); setChestType(t); } : null}
-        onBack={() => setShowStreakRewards(false)}
-      />
-    );
   } else if (showExams) {
     screen = (
       <ExamScreen
@@ -912,9 +868,6 @@ export default function App() {
           onOpenClassroom={() => setShowClassroom(true)}
           league={student.friends_enabled ? league : null}
           onOpenLeague={student.friends_enabled ? () => goTab('league') : null}
-          rewards={rewards}
-          onOpenStreakRewards={() => setShowStreakRewards(true)}
-          onOpenDaily={() => setShowDaily(true)}
           dayPath={dayPath}
           onOpenYearReview={yearReviewOpen ? openYearReview : null}
           holidays={holidays}
@@ -949,15 +902,6 @@ export default function App() {
           {isWinter() && prefs.snow !== false && <Snow />}
           {!!yearReview && <YearReviewScreen review={yearReview} topics={allTopics} kamiColor={kamiColor} onClose={() => setYearReview(null)} />}
         </View>
-        {showDaily && showTabs && rewards && !rewards.daily.claimed_today && (
-          <DailyRewardModal
-            day={rewards.daily.day}
-            reset={!!rewards.daily.reset}
-            onClaim={onClaimDaily}
-            onOpenChest={setChestType}
-            onClose={() => setShowDaily(false)}
-          />
-        )}
         {showTabs && (
           <View style={styles.tabs}>
             {TABS.map((t) => {
