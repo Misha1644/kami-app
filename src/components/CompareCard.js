@@ -40,15 +40,25 @@ export async function pickFact(facts) {
 }
 
 // Похвала или поддержка — по точности этого урока.
+const PERFECT = [
+  'Ни одной ошибки! Я в восторге!',
+  'Идеально! Я тобой восхищаюсь!',
+  '100% — это просто блестяще!',
+  'Без единой ошибки — ты настоящий чемпион!',
+];
 function cheerFor(acc) {
   if (acc == null) return null;
+  if (acc >= 100) return { text: PERFECT[Math.floor(Math.random() * PERFECT.length)], color: '#2E9E6B' };
   if (acc >= 90) return { text: 'Почти без ошибок — ты супер!', color: '#2E9E6B' };
   if (acc >= 70) return { text: 'Хорошая работа! Ещё чуть-чуть — и будет идеально.', color: '#3D7BF2' };
   return { text: 'Ошибки — это нормально. Повторим трудные слова — и всё получится!', color: '#E07A1F' };
 }
 
 export default function CompareCard({ data, kamiColor, accuracy, onClose }) {
-  const cheer = cheerFor(accuracy);
+  // Похвалу выбираем один раз: экран перерисовывается, пока бегут цифры.
+  const cheerRef = useRef(undefined);
+  if (cheerRef.current === undefined) cheerRef.current = cheerFor(accuracy);
+  const cheer = cheerRef.current;
   const f = LESSON_FACTS[data.kind];
   const big = data.pct != null ? data.pct : data.value;
   const pop = useRef(new Animated.Value(0)).current;
