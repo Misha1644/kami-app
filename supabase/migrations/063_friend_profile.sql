@@ -30,7 +30,7 @@ begin
                          'title_ru', i.title_ru, 'title_en', i.title_en, 'title_ar', i.title_ar, 'exclusive', i.exclusive)
                          order by i.kind, i.price desc)
                        from public.student_items si join public.shop_items i on i.id = si.item_id
-                      where si.student_id = p_other and i.kind in ('color', 'avatar', 'hat', 'world')), '[]'::jsonb)
+                      where si.student_id = p_other and i.kind in ('color', 'avatar', 'hat', 'world') and not coalesce(i.retired, false)), '[]'::jsonb)
   );
 end $$;
 grant execute on function public.friend_profile(uuid, uuid) to authenticated;
