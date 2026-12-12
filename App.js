@@ -965,7 +965,9 @@ export default function App() {
                   ) : (
                     <TabIcon name={t.key} color={active ? colors.green : colors.muted} />
                   )}
-                  {t.key === 'league' && ((student?.friends_enabled && !!league?.last_week?.reward) || !!quests?.quests?.some((q) => !q.claimed && q.progress >= q.target)) && <View style={styles.tabDot} />}
+                  {/* Точка: в лиге — награда за прошлую неделю; на главной — выполненное задание дня, награду за которое не забрали. */}
+                  {((t.key === 'league' && student?.friends_enabled && !!league?.last_week?.reward)
+                    || (t.key === 'home' && !!quests?.quests?.some((q) => !q.claimed && q.progress >= q.target))) && <View style={styles.tabDot} />}
                   <Text style={[styles.tabText, active && styles.tabTextActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{tr(t.label)}</Text>
                 </Pressable>
               );
