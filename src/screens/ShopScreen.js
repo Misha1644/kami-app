@@ -1,4 +1,4 @@
-// Магазин: монеты тратятся на заморозки серии, цвета Ками, аватары и фоны.
+// Магазин: монеты тратятся на заморозки серии, цвета Ками, аватары, головные уборы и миры.
 import { useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { PLUS_ENABLED } from '../config';
@@ -216,7 +216,7 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
             <Chest type="skin" size={80} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.itemTitle}>{itemTitle(chest)}</Text>
-              <Text style={styles.small}>{tr('Только вещи — любые из приложения: Ками, аватары, фоны, головные уборы и миры. Дорогие вещи (от 400) — с шансом 1,5%. Повторов не бывает.')}</Text>
+              <Text style={styles.small}>{tr('Только вещи — любые из приложения: Ками, аватары, головные уборы и миры. Дорогие вещи (от 400) — с шансом 1,5%. Повторов не бывает.')}</Text>
             </View>
           </View>
           <View style={styles.chestRow}>
@@ -363,7 +363,6 @@ export default function ShopScreen({ student, shop, plan, kamiColor, onBuy, onEq
 
       {section('avatar', tr('Аватары'))}
       {section('color', tr('Цвет Ками'))}
-      {section('bg', tr('Фоны'))}
     </ScrollView>
   );
 }

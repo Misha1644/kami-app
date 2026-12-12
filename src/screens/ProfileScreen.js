@@ -6,7 +6,6 @@ import Kami from '../components/Kami';
 import ItemPage from '../components/ItemPage';
 import { MapScenery, WORLDS } from '../components/MapScenery';
 import UserAvatar from '../components/UserAvatar';
-import { BgSwatch } from '../components/Background';
 import ParentalGate from '../components/ParentalGate';
 import { Button, Card } from '../components/ui';
 import { Flame } from '../components/icons';
@@ -233,31 +232,6 @@ export default function ProfileScreen({
       </View>
       {moreButton('avatar')}
 
-      <Text style={styles.h2}>{tr('Фон')}</Text>
-      <View style={styles.grid}>
-        {limit(ownedOf('bg'), 'bg').map((i) => {
-          const worn = student.bg === i.id;
-          return (
-            <Pressable
-              key={i.id}
-              accessibilityRole="button"
-              accessibilityLabel={tr('Фон {0}', itemTitle(i))}
-              accessibilityState={{ selected: worn }}
-              onPress={() => tapItem(i, worn)}
-              onLongPress={() => { clearTimeout(tapTimer.current); tapTimer.current = null; setPage(i); }}
-              accessibilityHint={tr('Надеть. Удерживай — откроется страница предмета')}
-              style={[styles.swatchWrap, worn && styles.pickActive]}
-            >
-              <BgSwatch value={i.value} style={styles.swatch} />
-              <Text style={styles.swatchText} numberOfLines={1}>{itemTitle(i)}</Text>
-            </Pressable>
-          );
-        })}
-        <Pressable accessibilityRole="button" onPress={onOpenShop} style={[styles.swatchWrap, styles.more, { height: 60, justifyContent: 'center' }]}>
-          <Text style={styles.moreText}>{tr('+ ещё')}</Text>
-        </Pressable>
-      </View>
-      {moreButton('bg')}
 
       <Text style={styles.h2}>{tr('Цвет Ками')}</Text>
       <View style={styles.grid}>

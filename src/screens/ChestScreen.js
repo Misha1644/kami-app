@@ -112,7 +112,7 @@ export default function ChestScreen({ type, left, shopItems = [], onOpen, onEqui
   const winRef = useRef(null);
 
   // Пул вещей для ленты: всё, что можно выиграть (не подписка, не бесплатное).
-  const pool = shopItems.filter((i) => ['avatar', 'color', 'bg', 'hat', 'world'].includes(i.kind) && i.price > 0 && !i.plus_only && !i.exclusive && !i.retired);
+  const pool = shopItems.filter((i) => ['avatar', 'color', 'hat', 'world'].includes(i.kind) && i.price > 0 && !i.plus_only && !i.exclusive && !i.retired);
 
   // Пока не крутили — показываем ленту-превью.
   useEffect(() => {

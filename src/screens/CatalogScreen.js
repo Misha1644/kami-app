@@ -18,7 +18,6 @@ const KINDS = [
   { id: 'all', title: 'Все' },
   { id: 'color', title: 'Цвет Ками' },
   { id: 'avatar', title: 'Аватары' },
-  { id: 'bg', title: 'Фоны' },
   { id: 'hat', title: 'Головные уборы' },
   { id: 'world', title: 'Миры' },
 ];

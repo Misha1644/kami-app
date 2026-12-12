@@ -571,7 +571,7 @@ export default function App() {
   const scenery = world === 'meadow' && isWinter() && prefs.winterMap !== false ? 'winter' : world;
   const kamiHat = student?.hat ? itemValue(student.hat) || student.hat.replace('hat-', '') : null; // головной убор (по умолчанию нет)
   const kamiColor = KAMI_COLORS[student?.kami_color] || (student && itemValue(student.kami_color)) || KAMI_COLORS['color-green'];
-  const bg = parseBg((student && itemValue(student.bg)) || colors.bg);
+  const bg = parseBg(colors.bg); // фоны убраны (12 дек): у всех стандартный
   const avatarValue = (student && itemValue(student.avatar)) || 'person';
 
   let screen;
