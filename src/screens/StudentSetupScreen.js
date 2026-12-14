@@ -105,7 +105,7 @@ export default function StudentSetupScreen({ onCreated, onCancel, lang: uiLang =
       <View style={{ gap: 8 }}>
         <Text style={styles.label}>{tr('Что учим')}</Text>
         <View style={styles.chips}>
-          {[['es', tr('🇪🇸 Испанский')], ['va', tr('🟨🟥 Валенсийский')]].map(([c, label]) => {
+          {[['es', tr('Испанский')], ['va', tr('Валенсийский')]].map(([c, label]) => {
             const active = c === course;
             return (
               <Pressable

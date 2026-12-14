@@ -319,7 +319,7 @@ export default function ProfileScreen({
           <View style={{ gap: 8 }}>
             <Text style={styles.body}>{tr('Что учим')}</Text>
             <Chips
-              options={[{ value: 'es', label: tr('🇪🇸 Испанский') }, { value: 'va', label: tr('🟨🟥 Валенсийский') }]}
+              options={[{ value: 'es', label: tr('Испанский') }, { value: 'va', label: tr('Валенсийский') }]}
               value={student.course === 'va' ? 'va' : 'es'}
               onChange={(c) => act(() => onChangeCourse(c))}
             />
