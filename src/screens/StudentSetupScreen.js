@@ -22,6 +22,7 @@ export default function StudentSetupScreen({ onCreated, onCancel, lang: uiLang =
   // Выбор языка сразу переключает и интерфейс.
   const setLang = (code) => { setLangState(code); onLang?.(uiLangFor(code)); };
   const [grade, setGrade] = useState('1º ESO');
+  const [course, setCourse] = useState('es'); // что учим: испанский или валенсийский
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -30,7 +31,7 @@ export default function StudentSetupScreen({ onCreated, onCancel, lang: uiLang =
     setBusy(true);
     setError('');
     try {
-      onCreated(await createStudent({ nickname, nativeLang: lang, grade }));
+      onCreated(await createStudent({ nickname, nativeLang: lang, grade, course }));
     } catch (e) {
       setError(e.message);
       setBusy(false);
@@ -101,6 +102,26 @@ export default function StudentSetupScreen({ onCreated, onCancel, lang: uiLang =
           })}
         </View>
       </View>
+      <View style={{ gap: 8 }}>
+        <Text style={styles.label}>{tr('Что учим')}</Text>
+        <View style={styles.chips}>
+          {[['es', tr('🇪🇸 Испанский')], ['va', tr('🟨🟥 Валенсийский')]].map(([c, label]) => {
+            const active = c === course;
+            return (
+              <Pressable
+                key={c}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: active }}
+                onPress={() => setCourse(c)}
+                style={[styles.chip, active && styles.chipActive]}
+              >
+                <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Text style={styles.hint}>{tr('В школах Валенсии часть предметов ведут на валенсийском. Язык можно сменить потом в профиле.')}</Text>
+      </View>
       {!!error && <Text style={styles.error}>{error}</Text>}
       <Button title={busy ? tr('Сохраняем…') : tr('Начать')} onPress={save} disabled={busy} />
     </ScrollView>
@@ -115,6 +136,7 @@ registerStyles(() => {
   muted: { fontSize: 15, color: colors.muted, textAlign: 'center' },
   small: { fontSize: 13, color: colors.muted },
   label: { fontSize: 14, fontWeight: '700', color: colors.text },
+  hint: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   input: { minHeight: 50, borderWidth: 1.5, borderColor: line('#C9D0CB'), borderRadius: radius.md, paddingHorizontal: 14, fontSize: 16, backgroundColor: colors.card, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.sm, borderWidth: 1.5, borderColor: line('#C9D0CB'), backgroundColor: colors.card },

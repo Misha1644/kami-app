@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { Card } from '../components/ui';
 import { colors, radius, line, registerStyles, surf } from '../theme';
-import { learnedCount, subjectByCode, plural } from '../data/content';
+import { learnedCount, subjectByCode, plural, getCourse } from '../data/content';
 import { loadHardWords, loadActivity } from '../lib/api';
 import { PLUS_ENABLED } from '../config';
 import { daysUntil, whenText } from '../lib/exams';
@@ -138,7 +138,7 @@ export default function ParentScreen({ student, topics, learned, streakInfo, exa
           {ask && (
             <Card style={{ gap: 6 }}>
               <Text style={styles.h2}>{tr('Спросите за ужином')}</Text>
-              <Text style={styles.body}>{tr('Как по-испански «{0}»?', askMeaning)}</Text>
+              <Text style={styles.body}>{getCourse() === 'va' ? tr('Как по-валенсийски «{0}»?', askMeaning) : tr('Как по-испански «{0}»?', askMeaning)}</Text>
               <Text style={styles.small}>{tr('Ответ: {0}. Это слово пока даётся трудно — один вопрос дома помогает запомнить.', ask.es)}</Text>
             </Card>
           )}

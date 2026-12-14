@@ -75,7 +75,7 @@ export function buildSlides(r, topics) {
     slides.push({ key: 'streak', bg: '#E9534A', kicker: tr('СЕРИЯ'), value: r.best_streak, icon: '🔥', title: tr('дней подряд — твоя лучшая серия'), text: tr('Выходные серию не рвут, как и в приложении.') });
     if (r.accuracy != null) slides.push({ key: 'accuracy', bg: '#2E9E6B', kicker: tr('ТОЧНОСТЬ'), value: r.accuracy, suffix: '%', title: tr('верных ответов'), text: tr('Всего верных ответов за год: {0}.', r.answers) });
     const fav = favoriteSubject(r.word_ids || [], topics);
-    slides.push({ key: 'words', bg: '#0FA3B1', kicker: tr('СЛОВА'), value: r.learned, title: tr('новых испанских слов'), text: fav ? tr('Больше всего слов — по предмету {0}.', fav) : tr('Каждое из них ты теперь узнаешь на уроке.') });
+    slides.push({ key: 'words', bg: '#0FA3B1', kicker: tr('СЛОВА'), value: r.learned, title: tr('новых слов'), text: fav ? tr('Больше всего слов — по предмету {0}.', fav) : tr('Каждое из них ты теперь узнаешь на уроке.') });
     if (r.better_than != null && r.better_than >= 30) slides.push({ key: 'better', bg: '#FFC83D', dark: true, kicker: tr('СРЕДИ УЧЕНИКОВ'), value: r.better_than, suffix: '%', title: tr('учеников Ками ответили за год меньше тебя'), text: tr('Ты в числе самых старательных!') });
   }
   slides.push({ key: 'outro', bg: '#1F7A52', title: `¡Hasta ${r.year + 1}!`, text: tr('Спасибо, что учился с Ками. В новом году будет ещё интереснее!'), last: true });

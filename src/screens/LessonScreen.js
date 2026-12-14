@@ -1091,7 +1091,7 @@ function MatchRound({ start = 0, words, kamiColor, teacher, sfx, onDone, onClose
     setSelected(id);
     setWrong(null);
     const w = pairs.find((p) => p.id === id);
-    speak(w.es);
+    speak(w.es, { lang: w.lang });
   }
 
   function pickRight(id) {
@@ -1122,7 +1122,7 @@ function MatchRound({ start = 0, words, kamiColor, teacher, sfx, onDone, onClose
         <LessonProgress value={start + (1 - start) * (matched.size / pairs.length)} />
       </View>
       <Text style={styles.question}>{tr('Соедини пары')}</Text>
-      <Text style={styles.small}>{tr('Нажми на испанское слово, потом на его перевод.')}</Text>
+      <Text style={styles.small}>{tr('Нажми на слово, потом на его перевод.')}</Text>
       <View style={styles.matchCols}>
         <View style={styles.matchCol}>
           {left.map((w) => {

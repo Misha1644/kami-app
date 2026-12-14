@@ -3,7 +3,8 @@
 import CoinBalance, { coinRow } from '../components/CoinBalance';
 import { useState } from 'react';
 import { ScrollView, View, Text, Pressable, Modal, StyleSheet } from 'react-native';
-import { CLASSROOM_TOPICS } from '../data/classroom';
+import { classroomTopicsFor } from '../data/classroom';
+import { getCourse } from '../data/content';
 import { speak } from '../lib/speech';
 import { Button } from '../components/ui';
 import { colors, radius, registerStyles, surf } from '../theme';
@@ -31,7 +32,7 @@ export default function ClassroomScreen({ gloss, onStart, onBack }) {
         {tr('Самое нужное для урока и перемены. Это дополнительные занятия: дают монеты и сундуки, но огонёк не продлевают.')}
       </Text>
 
-      {CLASSROOM_TOPICS.map((t) => {
+      {classroomTopicsFor(getCourse()).map((t) => {
         const words = t.words.map(gloss);
         const isOpen = open === t.id;
         return (

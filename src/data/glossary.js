@@ -57,9 +57,43 @@ const COMMON = [
   ['llamamos', 'мы называем', 'we call', 'نسمّي'], ['llama', 'называется', 'is called', 'يُسمّى'], ['significa', 'означает', 'means', 'يعني'],
 ];
 
+// Служебные слова валенсийского (14 дек, валенсийский курс). [va, ru, en, ar]
+const VA_COMMON = [
+  ['els', 'артикль (мн. ч.)', 'the', 'الـ'], ['les', 'артикль (мн. ч., ж. р.)', 'the', 'الـ'], ['l', 'артикль', 'the', 'الـ'],
+  ['uns', 'несколько', 'some', 'بعض'], ['unes', 'несколько', 'some', 'بعض'], ['dels', 'из (de + els)', 'of the', 'من الـ'],
+  ['als', 'к (a + els)', 'to the', 'إلى الـ'], ['pel', 'через, по (per + el)', 'through the', 'عبر الـ'], ['pels', 'через, по (per + els)', 'through the', 'عبر الـ'],
+  ['i', 'и', 'and', 'و'], ['amb', 'с', 'with', 'مع'], ['sense', 'без', 'without', 'بدون'], ['per', 'через, за, для', 'by, for', 'لـ، عبر'],
+  ['però', 'но', 'but', 'لكن'], ['què', 'что?', 'what?', 'ماذا؟'], ['com', 'как', 'how, as', 'كيف'], ['quan', 'когда', 'when', 'متى'],
+  ['on', 'где', 'where', 'أين'], ['quants', 'сколько?', 'how many?', 'كم؟'], ['quantes', 'сколько?', 'how many?', 'كم؟'], ['quin', 'какой?', 'which?', 'أي؟'],
+  ['quina', 'какая?', 'which?', 'أي؟'], ['és', 'является, есть', 'is', 'هو/هي'], ['són', 'являются', 'are', 'هم/هي'], ['està', 'находится', 'is (located)', 'يوجد'],
+  ['estan', 'находятся', 'are (located)', 'توجد'], ['hi', 'там (hi ha — есть)', 'there', 'هناك'], ['ha', 'имеет (hi ha — есть)', 'has', 'لديه'],
+  ['té', 'имеет, у него есть', 'has', 'لديه'], ['tenen', 'имеют', 'have', 'لديهم'], ['pot', 'может', 'can', 'يستطيع'], ['poden', 'могут', 'can', 'يستطيعون'],
+  ['es', 'себя, -ся', 'itself, (reflexive)', 'نفسه'], ['ens', 'нас, нам', 'us', 'نحن'], ['vos', 'вас, вам', 'you (all)', 'أنتم'],
+  ['este', 'этот', 'this', 'هذا'], ['esta', 'эта', 'this', 'هذه'], ['estos', 'эти', 'these', 'هؤلاء'], ['estes', 'эти', 'these', 'هؤلاء'],
+  ['eixe', 'тот', 'that', 'ذلك'], ['eixa', 'та', 'that', 'تلك'], ['tot', 'всё, весь', 'all', 'كل'], ['tots', 'все', 'all', 'الجميع'], ['totes', 'все', 'all', 'كل'],
+  ['mateix', 'тот же', 'same', 'نفس'], ['mateixa', 'та же', 'same', 'نفس'], ['més', 'больше, плюс', 'more, plus', 'أكثر'], ['menys', 'меньше, минус', 'less, minus', 'أقل'],
+  ['molt', 'очень, много', 'very, a lot', 'جدًا'], ['molts', 'многие', 'many', 'كثيرون'], ['moltes', 'многие', 'many', 'كثيرات'], ['poc', 'мало', 'little', 'قليل'],
+  ['cada', 'каждый', 'each', 'كل'], ['altre', 'другой', 'other', 'آخر'], ['altra', 'другая', 'other', 'أخرى'], ['part', 'часть', 'part', 'جزء'],
+  ['parts', 'части', 'parts', 'أجزاء'], ['iguals', 'равные', 'equal', 'متساوية'], ['nombre', 'число', 'number', 'عدد'], ['nombres', 'числа', 'numbers', 'أعداد'],
+  ['primer', 'первый, сначала', 'first', 'أولًا'], ['després', 'потом, после', 'then, after', 'بعد ذلك'], ['sempre', 'всегда', 'always', 'دائمًا'],
+  ['també', 'тоже', 'also', 'أيضًا'], ['només', 'только', 'only', 'فقط'], ['ja', 'уже', 'already', 'بالفعل'], ['ací', 'здесь', 'here', 'هنا'],
+  ['hui', 'сегодня', 'today', 'اليوم'], ['demà', 'завтра', 'tomorrow', 'غدًا'], ['bé', 'хорошо', 'well', 'جيدًا'], ['nostre', 'наш', 'our', 'لنا'],
+  ['nostra', 'наша', 'our', 'لنا'], ['seu', 'его, её, их', 'his, her, their', 'له، لها'], ['seua', 'его, её, их', 'his, her, their', 'له، لها'],
+  ['teu', 'твой', 'your', 'لك'], ['teua', 'твоя', 'your', 'لك'], ['meu', 'мой', 'my', 'لي'], ['meua', 'моя', 'my', 'لي'], ['meus', 'мои', 'my', 'لي'],
+  ['vostra', 'ваша', 'your (all)', 'لكم'], ['vostre', 'ваш', 'your (all)', 'لكم'], ['vostres', 'ваши', 'your (all)', 'لكم'],
+  ['mireu', 'посмотрите', 'look (all of you)', 'انظروا'], ['escriviu', 'напишите', 'write (all of you)', 'اكتبوا'], ['llegiu', 'прочитайте', 'read (all of you)', 'اقرأوا'],
+  ['feu', 'сделайте', 'do (all of you)', 'افعلوا'], ['calculeu', 'вычислите', 'calculate (all of you)', 'احسبوا'], ['dibuixeu', 'нарисуйте', 'draw (all of you)', 'ارسموا'],
+  ['traieu', 'достаньте', 'take out (all of you)', 'أخرجوا'], ['useu', 'используйте', 'use (all of you)', 'استخدموا'], ['va', 'пошёл (прошедшее: va + глагол)', 'went (past: va + verb)', 'ذهب'],
+  ['van', 'пошли (прошедшее: van + глагол)', 'went (past: van + verb)', 'ذهبوا'], ['ser', 'быть', 'to be', 'يكون'], ['fa', 'делает', 'does, makes', 'يفعل'],
+  ['dos', 'два', 'two', 'اثنان'], ['dues', 'две', 'two', 'اثنتان'], ['tres', 'три', 'three', 'ثلاثة'], ['quatre', 'четыре', 'four', 'أربعة'], ['cinc', 'пять', 'five', 'خمسة'],
+  ['aigua', 'вода', 'water', 'ماء'], ['classe', 'урок, класс', 'class', 'صف'], ['llibre', 'учебник, книга', 'book', 'كتاب'], ['pàgina', 'страница', 'page', 'صفحة'],
+  ['gran', 'большой', 'big', 'كبير'], ['xicotet', 'маленький', 'small', 'صغير'], ['xicoteta', 'маленькая', 'small', 'صغيرة'], ['nou', 'новый; девять', 'new; nine', 'جديد؛ تسعة'],
+  ['nova', 'новая', 'new', 'جديدة'], ['entre', 'между, на (делить)', 'between, by', 'بين'], ['sobre', 'о, на', 'about, on', 'عن، على'],
+];
+
 const strip = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
-const clean = (s) => (s || '').toLowerCase().replace(/[.,;:!¡?¿«»"()]/g, '').trim();
-const ARTICLE = /^(el|la|los|las|un|una|unos|unas|lo)\s+/;
+const clean = (s) => (s || '').toLowerCase().replace(/[.,;:!¡?¿«»"()]/g, '').replace(/^[ldsmn][’']/, '').replace(/[’'](l|ls|n|s|m|t|hi|ho)$/, '').trim();
+const ARTICLE = /^(el|la|los|las|un|una|unos|unas|lo|els|les)\s+/;
 
 // Словарь: ключ — слово без ударений; значение — перевод.
 export function buildGlossary(topics) {
@@ -67,6 +101,8 @@ export function buildGlossary(topics) {
   const col = lang === 'en' ? 2 : lang === 'ar' ? 3 : 1;
   const map = new Map();
   for (const row of COMMON) map.set(strip(row[0]), row[col] || row[2]);
+  // Валенсийские служебные слова: добавляем, не перебивая испанские (es/este — общие)
+  for (const row of VA_COMMON) if (!map.has(strip(row[0]))) map.set(strip(row[0]), row[col] || row[2]);
   for (const t of topics || []) {
     for (const w of t.words || []) {
       if (!w.es || !w.ru) continue;

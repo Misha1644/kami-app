@@ -5,18 +5,25 @@ import { supabase } from './supabase';
 import { topics as localTopics } from '../data/content';
 import { tr } from '../i18n';
 
-const STUDENT_FIELDS = 'id, nickname, grade, native_lang, coins, streak_freezes, kami_color, daily_goal, avatar, bg, music, hat, chests_lesson, chests_skin, friends_enabled';
+const STUDENT_FIELDS = 'id, nickname, grade, course, native_lang, coins, streak_freezes, kami_color, daily_goal, avatar, bg, music, hat, chests_lesson, chests_skin, friends_enabled';
 
 // Темы со словами. Если база недоступна — берём встроенный контент, чтобы приложение работало.
 // Язык озвучки слова: в Valencià слова валенсийские, остальное — испанский.
-export const langFor = (subjectCode) => (subjectCode === 'val' ? 'ca-ES' : 'es-ES');
+// В валенсийском курсе всё на валенсийском, кроме Lengua Castellana.
+export const langFor = (subjectCode, course = 'es') => (
+  subjectCode === 'val' || (course === 'va' && subjectCode !== 'len') ? 'ca-ES' : 'es-ES'
+);
+// Слова нужного курса: у Valencià и Lengua Castellana слова общие (course = 'es'), у остальных — свои.
+const wordInCourse = (w, subjectCode, course) => (
+  course === 'va' && subjectCode !== 'val' && subjectCode !== 'len' ? w.course === 'va' : (w.course || 'es') === 'es'
+);
 
 // Темы класса ученика + общие темы ('ESO'). Если по предмету нет тем для этого класса
 // (например, Biología во 2º ESO), берём темы того же предмета из другого класса.
-export async function loadTopics(grade = '1º ESO') {
+export async function loadTopics(grade = '1º ESO', course = 'es') {
   const { data, error } = await supabase
     .from('topics')
-    .select('id, grade, subject, subject_code, title, title_ru, title_en, title_ar, sort, words(id, es, ru, en, ar, teacher, sort)')
+    .select('id, grade, subject, subject_code, title, title_va, title_ru, title_en, title_ar, sort, words(id, es, ru, en, ar, teacher, sort, course)')
     .order('sort')
     .order('sort', { referencedTable: 'words' });
   if (error || !data?.length) return grade === '1º ESO' ? localTopics : [];
@@ -31,11 +38,11 @@ export async function loadTopics(grade = '1º ESO') {
     id: t.id,
     subject: t.subject,
     subjectCode: t.subject_code,
-    title: t.title,
+    title: course === 'va' && t.title_va ? t.title_va : t.title,
     titleRu: t.title_ru,
     titleEn: t.title_en,
     titleAr: t.title_ar,
-    words: (t.words || []).map((w) => ({ ...w, lang: langFor(t.subject_code) })),
+    words: (t.words || []).filter((w) => wordInCourse(w, t.subject_code, course)).map((w) => ({ ...w, lang: langFor(t.subject_code, course) })),
   }));
 }
 
@@ -69,11 +76,11 @@ export async function listStudents() {
   return data || [];
 }
 
-export async function createStudent({ nickname, nativeLang, grade = '1º ESO' }) {
+export async function createStudent({ nickname, nativeLang, grade = '1º ESO', course = 'es' }) {
   const { data: userData } = await supabase.auth.getUser();
   const { data, error } = await supabase
     .from('students')
-    .insert({ parent_id: userData.user.id, nickname: nickname.trim(), native_lang: nativeLang, grade })
+    .insert({ parent_id: userData.user.id, nickname: nickname.trim(), native_lang: nativeLang, grade, course })
     .select(STUDENT_FIELDS)
     .single();
   if (error) {
@@ -438,6 +445,12 @@ export async function loadHardWords(studentId) {
   return list.filter((w) => w.es).sort((a, b) => b.wrong - a.wrong).slice(0, 5);
 }
 
+// Что учит ребёнок: испанский ('es') или валенсийский ('va'). Прогресс по языкам отдельный.
+export async function updateCourse(studentId, course) {
+  const { error } = await supabase.from('students').update({ course }).eq('id', studentId);
+  if (error) throw new Error(tr('Не получилось сменить язык. Проверь интернет.'));
+}
+
 // Смена класса ученика (1º ESO / 2º ESO).
 export async function updateGrade(studentId, grade) {
   const { error } = await supabase.from('students').update({ grade }).eq('id', studentId);
@@ -445,11 +458,12 @@ export async function updateGrade(studentId, grade) {
 }
 
 // Слова, которые пора повторить (умное повторение): обычные и свои. Не больше 15 за раз.
-export async function loadDueWords(studentId) {
-  const { data } = await supabase.from('progress').select('word_id, due_at, words(id, es, ru, en, ar, teacher, topics(subject_code))')
-    .eq('student_id', studentId).lte('due_at', new Date().toISOString()).order('due_at').limit(15);
-  return (data || []).filter((r) => r.words).map(({ words: w }) => ({
-    id: w.id, es: w.es, ru: w.ru, en: w.en, ar: w.ar, teacher: w.teacher, lang: langFor(w.topics?.subject_code),
+export async function loadDueWords(studentId, course = 'es') {
+  const { data } = await supabase.from('progress').select('word_id, due_at, words(id, es, ru, en, ar, teacher, course, topics(subject_code))')
+    .eq('student_id', studentId).lte('due_at', new Date().toISOString()).order('due_at').limit(40);
+  // Повторяем только слова текущего курса (испанский и валенсийский — отдельно).
+  return (data || []).filter((r) => r.words && wordInCourse(r.words, r.words.topics?.subject_code, course)).slice(0, 15).map(({ words: w }) => ({
+    id: w.id, es: w.es, ru: w.ru, en: w.en, ar: w.ar, teacher: w.teacher, lang: langFor(w.topics?.subject_code, course),
   }));
 }
 

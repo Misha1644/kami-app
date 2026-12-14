@@ -17,12 +17,28 @@ const PRIMARIA_NAMES = {
 };
 const NOT_IN_PRIMARIA = new Set(['fyq', 'tec']);
 let PRIMARIA = false;
+// Курс ученика (14 дек): 'es' — испанский, 'va' — валенсийский. Влияет на названия предметов и подписи.
+let COURSE = 'es';
+export const COURSES = ['es', 'va'];
+export function setCourseContext(course) { COURSE = course === 'va' ? 'va' : 'es'; }
+export const getCourse = () => COURSE;
+// Предметы, которые в обоих курсах одинаковые: Valencià — всегда валенсийский, Lengua Castellana — всегда испанский.
+export const SAME_IN_BOTH = new Set(['val', 'len']);
+// Названия предметов на валенсийском (как в расписании валенсийской школы).
+const VA_NAMES = {
+  mat: 'Matemàtiques', len: 'Llengua Castellana', val: 'Valencià', ing: 'Anglés', bio: 'Biologia i Geologia',
+  geo: 'Geografia i Història', fyq: 'Física i Química', ef: 'Educació Física', mus: 'Música', tec: 'Tecnologia',
+  pla: 'Educació Plàstica', tut: 'Tutoria',
+};
+const VA_PRIMARIA = { bio: 'Ciències de la Naturalesa', geo: 'Ciències Socials', pla: 'Educació Artística' };
+function vaName(code) { return (PRIMARIA && VA_PRIMARIA[code]) || VA_NAMES[code]; }
 export const isPrimaria = (grade) => !!grade && grade.includes('Primaria');
 // Вызывается из App при смене ученика или класса.
 export function setGradeContext(grade) { PRIMARIA = isPrimaria(grade); }
 // Предметы для расписания с учётом ступени.
 export function subjectsForGrade() {
-  return PRIMARIA ? SUBJECTS.filter((s) => !NOT_IN_PRIMARIA.has(s.code)).map((s) => ({ ...s, ...(PRIMARIA_NAMES[s.code] || {}) })) : SUBJECTS;
+  const list = PRIMARIA ? SUBJECTS.filter((s) => !NOT_IN_PRIMARIA.has(s.code)).map((s) => ({ ...s, ...(PRIMARIA_NAMES[s.code] || {}) })) : SUBJECTS;
+  return COURSE === 'va' ? list.map((s) => ({ ...s, es: vaName(s.code) || s.es })) : list;
 }
 
 export const topics = [
@@ -97,7 +113,8 @@ export function subjectByCode(code) {
   if (isCustom(code)) return { code, es: code.slice(CUSTOM_PREFIX.length), ru: tr('свой предмет'), custom: true };
   const s = SUBJECTS.find((x) => x.code === code);
   if (!s) return { code, es: code, ru: '' };
-  return PRIMARIA && PRIMARIA_NAMES[code] ? { ...s, ...PRIMARIA_NAMES[code] } : s;
+  const r = PRIMARIA && PRIMARIA_NAMES[code] ? { ...s, ...PRIMARIA_NAMES[code] } : s;
+  return COURSE === 'va' && vaName(code) ? { ...r, es: vaName(code) } : r;
 }
 
 // Цвета Ками по id товара из магазина.

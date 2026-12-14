@@ -61,7 +61,7 @@ function SwitchRow({ title, note, value, onChange }) {
 export default function ProfileScreen({
   world = 'meadow', worldOwned, onOpenYearReview,
   student, plan, shop, kamiColor, streak, todayDone, learnedTotal,
-  prefs, onSavePrefs, onEquip, onChangeGrade, onUpdateStudent,
+  prefs, onSavePrefs, onEquip, onChangeGrade, onChangeCourse, onUpdateStudent,
   reminders, remindersSupported, onToggleReminders,
   onOpenPlus, onOpenPrivacy, onOpenParent, onOpenProgress, onOpenShop, onOpenFriends, onToggleFriends, onSignOut, refreshing, onRefresh,
   kids = [], onSwitchKid, onAddKid,
@@ -314,6 +314,18 @@ export default function ProfileScreen({
       {/* Учёба */}
       <Text style={styles.h2}>{tr('Учёба')}</Text>
       <Card style={{ gap: 14 }}>
+        {/* Что учим: испанский или валенсийский (14 дек). Прогресс у каждого языка свой. */}
+        {!!onChangeCourse && (
+          <View style={{ gap: 8 }}>
+            <Text style={styles.body}>{tr('Что учим')}</Text>
+            <Chips
+              options={[{ value: 'es', label: tr('🇪🇸 Испанский') }, { value: 'va', label: tr('🟨🟥 Валенсийский') }]}
+              value={student.course === 'va' ? 'va' : 'es'}
+              onChange={(c) => act(() => onChangeCourse(c))}
+            />
+            <Text style={styles.small}>{tr('Слова всех предметов будут на этом языке. Прогресс у каждого языка свой — переключаться можно в любой момент.')}</Text>
+          </View>
+        )}
         <View style={{ gap: 8 }}>
           <Text style={styles.body}>{tr('Класс')}</Text>
           <Chips options={GRADES.map((g) => ({ value: g, label: g }))} value={student.grade} onChange={(g) => act(() => onChangeGrade(g))} />

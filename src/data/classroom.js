@@ -86,6 +86,26 @@ const TOPICS = [
   },
 ];
 
+
+// Валенсийский курс (14 дек): те же фразы на валенсийском — как говорят в школах Валенсии.
+const VA = {
+  'clase-pedir': ['Demanar a classe', [
+    'Puc anar al bany?', 'Puc beure aigua?', 'Pot repetir-ho, per favor?', 'No ho entenc.', 'Pot parlar més a poc a poc?',
+    'Com es diu en valencià?', 'Què vol dir esta paraula?', 'Tinc una pregunta.', 'Em pot ajudar?', 'Ja he acabat.']],
+  'clase-deberes': ['Deures i exàmens', [
+    'Quins deures hi ha per a demà?', 'En quina pàgina estem?', 'Per a quan és?', 'Ho fem en el quadern?', 'Quan és l\'examen?',
+    'Què entra en l\'examen?', 'M\'he oblidat el llibre.', 'No he fet els deures.', 'Puc entregar-ho demà?', 'Està bé així?']],
+  'clase-profe': ['El que diu el mestre', [
+    'Obriu el llibre.', 'Traieu el quadern.', 'Silenci, per favor.', 'Alceu la mà.', 'Treballeu en parelles.',
+    'Ix a la pissarra.', 'Copieu l\'exercici.', 'Guardeu les coses.', 'Mireu ací, per favor.', 'Feu fila a la porta.']],
+  'clase-amigos': ['Amb els companys', [
+    'Hola, em dic Anna.', 'Com et dius?', 'Soc nou a la classe.', 'Em deixes un boli?', 'M\'expliques açò?',
+    'Quins deures ha posat?', 'Juguem a l\'esplai?', 'Puc seure amb tu?', 'D\'on eres?', 'Gràcies, eres molt amable!']],
+  'clase-ayuda': ['Si passa alguna cosa', [
+    'Em trobe malament.', 'Em fa mal el cap.', 'Necessite ajuda.', 'Puc telefonar als meus pares?', 'Algú m\'està molestant.',
+    'He perdut la motxilla.', 'No trobe l\'aula.', 'On és el menjador?', 'Perdó, arribe tard.', 'Ho sent, no ho he fet a propòsit.']],
+};
+
 export const CLASSROOM_SUBJECT = 'Фразы для школы';
 
 // Темы в формате уроков: слова = фразы; «Собери фразу» собирает саму фразу.
@@ -102,5 +122,19 @@ export const CLASSROOM_TOPICS = TOPICS.map((t) => ({
   custom: true,
   words: t.phrases.map(([es, ru, en, ar], i) => ({ id: `${t.id}-${i + 1}`, es, ru, en, ar, teacher: es, lang: 'es-ES' })),
 }));
+
+// Фразы для выбранного курса: 'es' — испанский (как выше), 'va' — валенсийский.
+export function classroomTopicsFor(course) {
+  if (course !== 'va') return CLASSROOM_TOPICS;
+  return CLASSROOM_TOPICS.map((t) => {
+    const v = VA[t.id];
+    if (!v) return t;
+    return {
+      ...t,
+      title: v[0],
+      words: t.words.map((w, i) => ({ ...w, id: `va-${w.id}`, es: v[1][i] || w.es, teacher: v[1][i] || w.es, lang: 'ca-ES' })),
+    };
+  });
+}
 
 export const isClassroomTopic = (id) => typeof id === 'string' && id.startsWith('clase-');

@@ -16,7 +16,7 @@ import { holidayWords, prepWords, nextGrade, HOLIDAY_TITLE } from './src/data/ho
 import { KamiHatContext } from './src/components/Kami';
 import { WORLDS } from './src/components/MapScenery';
 import YearReviewScreen from './src/screens/YearReviewScreen';
-import { CLASSROOM_TOPICS, isClassroomTopic } from './src/data/classroom';
+import { classroomTopicsFor, isClassroomTopic } from './src/data/classroom';
 import ClassroomScreen from './src/screens/ClassroomScreen';
 import LeagueScreen from './src/screens/LeagueScreen';
 import ParentScreen from './src/screens/ParentScreen';
@@ -43,12 +43,12 @@ import { loadDayPath, saveDayPath, markLessonDone, upcomingSchoolDays } from './
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors, line, registerStyles, applyTheme, THEMES, isDark } from './src/theme';
 import { supabase } from './src/lib/supabase';
-import { KAMI_COLORS, subjectByCode, setGradeContext } from './src/data/content';
+import { KAMI_COLORS, subjectByCode, setGradeContext, setCourseContext } from './src/data/content';
 import {
   getStudent, loadTopics, loadLearned, loadStreak, recordAnswer, loadWordsToday,
   loadShop, buyItem, equipItem, openChest, myCheers, setFriendsEnabled, CHEERS,
   loadExams, createExam, deleteExam, saveExamScore, loadSchedule, saveScheduleDay, updateStudent, startTrial,
-  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, buyPlusWithCoins, setActiveStudent, listStudents, loadHolidays, addHoliday, deleteHoliday, loadLeague, loadFriendProfile, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, fixAnswer, loadLevel, markKnown, loadCurrentTopics, saveCurrentTopic,
+  completeLesson, recordExtraAnswer, completeExtraLesson, loadPlan, buyPlusWithCoins, updateCourse, setActiveStudent, listStudents, loadHolidays, addHoliday, deleteHoliday, loadLeague, loadFriendProfile, claimLeagueReward, loadQuests, claimQuest, loadChestBoost, loadCompareToday, loadYearReview, loadLessonFacts, fixAnswer, loadLevel, markKnown, loadCurrentTopics, saveCurrentTopic,
   updateGrade, loadDueWords,
 } from './src/lib/api';
 import { remindersSupported, remindersEnabled, rescheduleReminders, setRemindersEnabled, setReminderHolidays } from './src/lib/reminders';
@@ -137,6 +137,10 @@ export default function App() {
   const uiLangNow = student ? uiLangFor(student.native_lang) : preLang;
   if (getLang() !== uiLangNow) setLang(uiLangNow);
   setGradeContext(student?.grade);
+  setCourseContext(student?.course);
+  // Курс нужен и в загрузке данных (повторение) — держим его в ref.
+  const courseRef = useRef('es');
+  courseRef.current = student?.course === 'va' ? 'va' : 'es';
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -172,7 +176,7 @@ export default function App() {
       try {
         setLoadError('');
         const s = await getStudent();
-        const [p, t] = await Promise.all([loadPlan(s?.id), loadTopics(s?.grade)]);
+        const [p, t] = await Promise.all([loadPlan(s?.id), loadTopics(s?.grade, s?.course)]);
         if (cancelled) return;
         setPlan(p);
         setTopics(t);
@@ -197,7 +201,7 @@ export default function App() {
       loadWordsToday(id),
       loadSchedule(id),
       loadShop(id).catch(() => null),
-      loadDueWords(id).catch(() => []),
+      loadDueWords(id, courseRef.current).catch(() => []),
       AsyncStorage.getItem(`kami.current.${id}`).catch(() => null),
       remindersEnabled(),
     ]);
@@ -255,7 +259,7 @@ export default function App() {
     setRefreshing(true);
     try {
       const s = await getStudent();
-      const [p, t] = await Promise.all([loadPlan(s?.id), loadTopics(s?.grade)]);
+      const [p, t] = await Promise.all([loadPlan(s?.id), loadTopics(s?.grade, s?.course)]);
       setPlan(p);
       setTopics(t);
       setStudent(s);
@@ -292,7 +296,7 @@ export default function App() {
   // Темы класса + сессия повторения + подготовка к контрольной.
   const lessonTopics = useMemo(() => {
     const list = [...allTopics, { id: 'review', subject: tr('Повторение'), title: tr('повторение'), titleRu: '', words: dueWords.map(gloss) }];
-    list.push(...CLASSROOM_TOPICS.map((t) => ({ ...t, titleRu: (uiLang === 'ar' && t.titleAr) || (en && t.titleEn) || t.titleRu, words: t.words.map(gloss) })));
+    list.push(...classroomTopicsFor(courseRef.current).map((t) => ({ ...t, titleRu: (uiLang === 'ar' && t.titleAr) || (en && t.titleEn) || t.titleRu, words: t.words.map(gloss) })));
     if (firstLesson && firstTopic) {
       list.push({ ...firstTopic, id: 'first', words: firstTopic.words.slice(0, 3) });
     }
@@ -386,7 +390,7 @@ export default function App() {
     if (mode === 'summer_prep') {
       const g = nextGrade(student?.grade);
       if (g) {
-        const next = await loadTopics(g).catch(() => []);
+        const next = await loadTopics(g, courseRef.current).catch(() => []);
         words = prepWords(next, schedule).map(gloss);
         quiz = false; // новые слова — сначала карточки
       }
@@ -428,7 +432,7 @@ export default function App() {
     if (res?.chest) setStudent((s) => ({ ...s, chests_lesson: (s.chests_lesson || 0) + 1 }));
     setStreakInfo(await loadStreak(studentId));
     loadQuests(studentId).then(setQuests);
-    setDueWords(await loadDueWords(studentId).catch(() => []));
+    setDueWords(await loadDueWords(studentId, courseRef.current).catch(() => []));
     return { ...(res || {}), levelUp: await checkLevel() };
   }
 
@@ -476,7 +480,17 @@ export default function App() {
   async function onChangeGrade(grade) {
     await updateGrade(studentId, grade);
     setStudent((s) => ({ ...s, grade }));
-    setTopics(await loadTopics(grade));
+    setTopics(await loadTopics(grade, courseRef.current));
+  }
+
+  // Смена языка обучения: испанский ↔ валенсийский. Прогресс у каждого языка свой.
+  async function onChangeCourse(course) {
+    if (course === courseRef.current) return;
+    await updateCourse(studentId, course);
+    courseRef.current = course;
+    setStudent((s) => ({ ...s, course }));
+    setTopics(await loadTopics(student?.grade, course));
+    setDueWords(await loadDueWords(studentId, course).catch(() => []));
   }
 
   async function onToggleReminders(on) {
@@ -614,7 +628,7 @@ export default function App() {
         onLang={setPreLang}
         onCreated={async (s) => {
           await setActiveStudent(s.id);
-          setTopics(await loadTopics(s.grade));
+          setTopics(await loadTopics(s.grade, s.course));
           setPlan(await loadPlan(s.id));
           setStudent(s);
         }}
@@ -853,6 +867,7 @@ export default function App() {
           onSavePrefs={onSavePrefs}
           onEquip={onEquip}
           onChangeGrade={onChangeGrade}
+          onChangeCourse={onChangeCourse}
           onUpdateStudent={onUpdateStudent}
           reminders={reminders}
           remindersSupported={remindersSupported}

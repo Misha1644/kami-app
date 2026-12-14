@@ -7,7 +7,7 @@ import Kami from '../components/Kami';
 import { Button, ProgressBar } from '../components/ui';
 import { colors, radius, registerStyles, surf } from '../theme';
 import { tr } from '../i18n';
-import { plural } from '../data/content';
+import { plural, getCourse } from '../data/content';
 import haptic from '../lib/haptics';
 
 const TOPICS = 8;
@@ -76,7 +76,7 @@ export default function PlacementScreen({ topics, kamiColor, onFinish, onSkip })
       <View style={styles.full}>
         <View style={styles.center}>
           <Kami size={170} color={kamiColor} mood="happy" />
-          <Text style={styles.title}>{tr('Ты уже знаешь испанский?')}</Text>
+          <Text style={styles.title}>{getCourse() === 'va' ? tr('Ты уже знаешь валенсийский?') : tr('Ты уже знаешь испанский?')}</Text>
           <Text style={styles.text}>{tr('Давай проверим за 2 минуты: {0} слов из разных тем. Что уже знаешь — пропустим, начнём с нового.', test.length)}</Text>
         </View>
         <View style={styles.bottom}>
